@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from automigrate.agent.state import MigrationState, MigrationReport
-from automigrate.agent.nodes.confidence_calculator import QUICK_REVIEW_THRESHOLD, AUTO_APPROVE_THRESHOLD
+from automigrate.agent.nodes.confidence_calculator import AUTO_APPROVE_THRESHOLD
 from automigrate.mcp_server.tools.create_review_ticket import create_review_ticket
 
 
@@ -43,14 +43,16 @@ def _generate_md(report_dict: dict, run_dir: Path) -> str:
         f"",
         f"## File Details",
         f"",
-        f"| File | Strategy | Confidence | Status |",
-        f"|---|---|---|---|",
+        f"| File | Strategy | Confidence | Retries | Status |",
+        f"|---|---|---|---|---|",
     ]
 
     for f in files:
         status = "✅ Auto-approved" if not f["human_review_required"] else "⚠️ Review required"
+        if report_dict.get("dry_run"):
+            status = "Planned"
         lines.append(
-            f"| `{f['file']}` | {f['strategy']} | {f['confidence_score']} | {status} |"
+            f"| `{f['file']}` | {f['strategy']} | {f['confidence_score']} | {f['retry_count']} | {status} |"
         )
 
     if any(f["human_review_required"] for f in files):
@@ -73,6 +75,7 @@ def report_generator_node(state: MigrationState) -> dict:
     completed = state.get("completed_files", [])
     escalated = state.get("escalated_files", [])
     total = len(completed) + len(escalated)
+    approved = 0 if state.get("dry_run") else len(completed)
     run_id = state.get("run_id", f"run_{datetime.now().strftime('%Y_%m_%d_%H%M')}")
 
     output_dir = state.get("output_dir", "reports")
@@ -81,74 +84,56 @@ def report_generator_node(state: MigrationState) -> dict:
     review_dir = run_dir / "review"
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Generate review tickets for escalated files
-    for file_path in escalated:
-        val_res = state.get("validation_results", {}).get(file_path)
-        errors = val_res.errors if val_res else []
-        test_res = state.get("test_results", {}).get(file_path)
-        test_logs = test_res.logs if test_res else ""
-        score = state.get("confidence_scores", {}).get(file_path, 0.0)
-        category = state.get("failure_categories", {}).get(file_path, "unknown")
-
-        create_review_ticket(
-            file_path=file_path,
-            confidence_score=score,
-            strategy="ambiguous",
-            diff="[Diff omitted for summary]",
-            validation_errors=errors,
-            test_logs=test_logs,
-            run_id=run_id,
-            output_dir=str(review_dir),
-        )
-
-    # 2. Compute summary stats
-    all_scores = state.get("confidence_scores", {})
-    avg_confidence = (
-        sum(all_scores.values()) / len(all_scores) if all_scores else 0.0
-    )
-
-    # 3. Build canonical report.json structure
     file_records = []
-    for fp in completed:
-        score = all_scores.get(fp, 0.0)
+    all_scores = state.get("confidence_scores", {})
+    avg_confidence = sum(all_scores.values()) / len(all_scores) if all_scores else 0
+    for fp in completed + escalated:
+        history = state["attempts"][fp]
+        last = history[-1] if history else {}
+        checks = last.get("checks", {})
+        tests = last.get("tests", {})
+        validation = {}
+        for stage, key in (("VerificationAgent", "verification"), ("AST", "ast"),
+                           ("TypeCheck", "type_check"), ("Lint", "lint"),
+                           ("SecretsScan", "secrets_scan"), ("tests", "tests")):
+            check = tests if stage == "tests" else checks.get(stage)
+            status = "skip"
+            if check and not check["skipped"]:
+                status = "pass" if check["passed"] else "fail"
+            validation[key] = status
+        score = all_scores.get(fp, 0)
+        strategy = last.get("strategy", "planned")
+        category = last.get("failure_category")
         file_records.append({
-            "file": fp,
-            "strategy": "deterministic",
-            "confidence_score": round(score, 1),
-            "validation": {
-                "ast": "pass", "type_check": "pass", "lint": "pass",
-                "secrets_scan": "pass", "tests": "pass",
-            },
+            "file": fp, "strategy": strategy, "confidence_score": score,
+            "validation": validation, "attempts": history,
             "retry_count": state.get("retry_counts", {}).get(fp, 0),
-            "failure_category": state.get("failure_categories", {}).get(fp),
-            "human_review_required": False,
+            "failure_category": category, "human_review_required": fp in escalated,
             "trace_url": None,
         })
-    for fp in escalated:
-        score = all_scores.get(fp, 0.0)
-        file_records.append({
-            "file": fp,
-            "strategy": "ambiguous",
-            "confidence_score": round(score, 1),
-            "validation": {},
-            "retry_count": state.get("retry_counts", {}).get(fp, 0),
-            "failure_category": state.get("failure_categories", {}).get(fp, "unknown"),
-            "human_review_required": True,
-            "trace_url": None,
-        })
+        if fp in escalated:
+            errors = [msg for result in checks.values() for msg in result["errors"]]
+            create_review_ticket(
+                file_path=fp, confidence_score=score, strategy=strategy,
+                diff=last["diff"], validation_errors=errors,
+                test_logs=tests["logs"], run_id=run_id, output_dir=str(review_dir),
+                retry_count=len(history) - 1, category=category,
+            )
 
     report_dict = {
         "run_id": run_id,
+        "framework": state.get("framework", "angular"),
+        "dry_run": state.get("dry_run", False),
         "timestamp": datetime.now().isoformat(),
         "project": state.get("project_path"),
         "migration_type": state.get("migration_type"),
         "files": file_records,
         "summary": {
             "total_files": total,
-            "auto_approved": len(completed),
+            "auto_approved": approved,
             "flagged_for_review": len(escalated),
             "avg_confidence": round(avg_confidence, 1),
-            "time_saved_estimate_hours": round(len(completed) * 15 / 60, 2),
+            "time_saved_estimate_hours": round(approved * 15 / 60, 2),
         },
     }
 
@@ -163,9 +148,9 @@ def report_generator_node(state: MigrationState) -> dict:
 
     report = MigrationReport(
         total_files=total,
-        successful_files=len(completed),
+        successful_files=approved,
         escalated_files=len(escalated),
-        estimated_time_saved_minutes=len(completed) * 15,
+        estimated_time_saved_minutes=approved * 15,
     )
 
     return {"report": report}

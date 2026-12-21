@@ -63,19 +63,17 @@ def run_static_validation(
         from automigrate.adapters.registry import get_adapter
         adapter = get_adapter(framework)
         validators = adapter.get_static_validators(migration_type)
-    except Exception:
-        validators = []
+    except Exception as exc:
+        results["Validator"] = ValidationResult(passed=False, stage="Validator", errors=[str(exc)])
+        return results
 
     for validator_fn in validators:
         try:
             result = validator_fn(file_path, content, project_path)
             results[result.stage] = result
-            if not result.passed:
-                break  # Stop on first hard failure
         except Exception as e:
             results["Validator"] = ValidationResult(
                 passed=False, stage="Validator", errors=[str(e)]
             )
-            break
 
     return results

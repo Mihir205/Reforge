@@ -7,7 +7,7 @@ the signals collected during the validation and testing phases.
 
 from __future__ import annotations
 
-from automigrate.agent.state import MigrationState, ValidationResult
+from automigrate.agent.state import ValidationResult
 
 import os
 
@@ -24,65 +24,10 @@ def calculate_confidence(strategy: str, validation_results: dict | ValidationRes
     if strategy == "deterministic":
         score += 40.0
         
-    # 2. Validation results
-    # If it's a single ValidationResult, just check its passed status
-    if hasattr(validation_results, "passed"):
-        if validation_results.passed:
-            score += 40.0
-    else:
-        # AST
-        ast_res = validation_results.get("AST")
-        if ast_res and ast_res.passed:
-            score += 10.0
-            
-        # TypeCheck
-        tc_res = validation_results.get("TypeCheck")
-        if tc_res and tc_res.passed:
-            score += 15.0
-            
-        # Lint
-        lint_res = validation_results.get("Lint")
-        if lint_res and lint_res.passed:
-            score += 10.0
-            
-        # Verification Agent
-        va_res = validation_results.get("VerificationAgent")
-        if va_res and va_res.passed:
-            score += 5.0
-            
-    # 3. Test Suite
-    if test_passed:
-        score += 20.0
-        
-    return score
-
-
-def confidence_calc_node(state: MigrationState) -> dict:
-    """Node that calculates confidence and sorts files."""
-    current_file = state.get("current_file")
-    if not current_file:
-        return {}
-        
-    # Extract validation and test results
-    validation_results = state.get("validation_results", {}).get(current_file.file_path, {})
-    test_result = state.get("test_results", {}).get(current_file.file_path)
-    test_passed = test_result.passed if test_result else False
-    
-    # Check if it was already escalated due to secrets
-    if current_file.file_path in state.get("escalated_files", []):
-        return {"confidence_scores": {current_file.file_path: 0.0}}
-        
-    score = calculate_confidence(
-        strategy=current_file.strategy or "ambiguous",
-        validation_results=validation_results,
-        test_passed=test_passed
-    )
-    
-    completed = [current_file.file_path] if score >= AUTO_APPROVE_THRESHOLD else []
-    escalated = [current_file.file_path] if score < AUTO_APPROVE_THRESHOLD else []
-    
-    return {
-        "confidence_scores": {current_file.file_path: score},
-        "completed_files": completed,
-        "escalated_files": escalated
-    }
+    if isinstance(validation_results, ValidationResult):
+        validation_results = {validation_results.stage: validation_results}
+    for stage, points in {"AST": 10, "TypeCheck": 15, "Lint": 10, "VerificationAgent": 5}.items():
+        result = validation_results.get(stage)
+        if result and result.passed and not result.skipped:
+            score += points
+    return score + (20 if test_passed else 0)

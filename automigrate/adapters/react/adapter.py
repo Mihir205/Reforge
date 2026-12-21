@@ -270,17 +270,18 @@ class ReactAdapter(FrameworkAdapter):
 
         def _tsc_validator(file_path: str, content: str, project_path: str):
             from automigrate.agent.state import ValidationResult
+            import shutil
             import subprocess
 
             tsconfig = Path(project_path) / "tsconfig.json"
             if not tsconfig.exists():
                 return ValidationResult(
-                    passed=True, stage="TypeCheck",
+                    passed=False, skipped=True, stage="TypeCheck",
                     errors=["[SKIPPED] No tsconfig.json"],
                 )
             try:
                 res = subprocess.run(
-                    ["npx", "tsc", "--noEmit"],
+                    [shutil.which("npx") or "npx", "tsc", "--noEmit"],
                     cwd=project_path, capture_output=True, text=True, timeout=60,
                 )
                 return ValidationResult(

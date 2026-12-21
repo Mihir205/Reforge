@@ -47,21 +47,15 @@ def run_test_suite(
 
     if cmd is None:
         return TestResult(
-            passed=True,
-            total=1,
+            passed=False, skipped=True,
+            total=0,
             failed=0,
             logs="[SKIPPED] Could not determine test command for this project.",
         )
 
-    # Append file filter if the command supports it
-    if file_filter and len(cmd) > 1:
-        # Jest-style: append pattern
-        if "jest" in " ".join(cmd) or "react-scripts" in " ".join(cmd):
-            cmd = cmd + [Path(file_filter).stem]
-        # Angular-style: --include
-        elif "ng" in cmd:
-            cmd = cmd + [f"--include=**/{Path(file_filter).name}"]
-
+    # A template filename is not a test spec. Run the full project suite.
+    import shutil
+    cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
     try:
         result = subprocess.run(
             cmd, cwd=str(path), capture_output=True, text=True, timeout=120

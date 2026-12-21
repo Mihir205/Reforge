@@ -13,5 +13,5 @@ class Model {
 @Component({ selector: 'app-root', imports: [CommonModule], templateUrl: './before.html' })
 export class Before extends Model {}
 
-@Component({ selector: 'app-root', imports: [CommonModule], templateUrl: './after.html' })
+@Component({ selector: 'app-root', host: { 'data-example': 'after' }, imports: [CommonModule], templateUrl: './after.html' })
 export class After extends Model {}

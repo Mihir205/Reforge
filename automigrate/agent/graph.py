@@ -1,227 +1,154 @@
-"""
-LangGraph State Graph definition for AutoMigrate.
-
-Constructs the directed graph of agent states.
-"""
+"""Run each candidate through a reversible validation attempt."""
 
 from __future__ import annotations
 
-import logging
-from typing import Any
+import difflib
+from pathlib import Path
 
-from langgraph.graph import StateGraph, END
-from automigrate.agent.state import MigrationState, MigrationReport
-from automigrate.agent.nodes.planner import planner_node, route_after_planner
-from automigrate.mcp_server.tools.apply_ast_transform import apply_ast_transform
-from automigrate.mcp_server.tools.static_validation import run_static_validation
-from automigrate.mcp_server.tools.run_test_suite import run_test_suite
+from langgraph.graph import END, StateGraph
 
-logger = logging.getLogger(__name__)
-
-
-def apply_transform_node(state: MigrationState) -> dict:
-    """Node to apply deterministic AST transforms."""
-    current_file = state.get("current_file")
-    if not current_file:
-        return {}
-        
-    from pathlib import Path
-    project_path = state["project_path"]
-    full_path = str(Path(project_path) / current_file.file_path)
-    
-    # Run transform
-    result = apply_ast_transform(full_path, write=True)
-    
-    return {
-        "transformed_content": result.transformed_content,
-        "diff": result.diff,
-    }
-
-
-def validate_node(state: MigrationState) -> dict:
-    """Node to run static validation."""
-    current_file = state.get("current_file")
-    if not current_file:
-        return {}
-
-    results = run_static_validation(
-        current_file.file_path,
-        state["project_path"],
-        framework=state.get("framework", "angular"),
-        migration_type=state.get("migration_type", "control_flow"),
-    )
-    return {"validation_results": {current_file.file_path: list(results.values())[-1]}}
-
-
-def run_tests_node(state: MigrationState) -> dict:
-    """Node to run the project's test suite."""
-    current_file = state.get("current_file")
-    if not current_file:
-        return {}
-
-    result = run_test_suite(
-        state["project_path"],
-        current_file.file_path,
-        framework=state.get("framework", "angular"),
-    )
-    return {"test_results": {current_file.file_path: result}}
-
-
-from automigrate.agent.nodes.confidence_calculator import confidence_calc_node, AUTO_APPROVE_THRESHOLD
-from automigrate.agent.nodes.report_generator import report_generator_node
-
-
-def record_dry_run_node(state: MigrationState) -> dict:
-    """Node for recording a dry-run result without modifying files."""
-    current_file = state.get("current_file")
-    if not current_file:
-        return {}
-        
-    # In dry run, we don't calculate full confidence, but we can estimate
-    estimated_score = 90.0 if current_file.strategy == "deterministic" else 40.0
-    
-    return {
-        "confidence_scores": {current_file.file_path: estimated_score},
-        "completed_files": [current_file.file_path] if estimated_score >= 70 else [],
-        "escalated_files": [current_file.file_path] if estimated_score < 70 else [],
-    }
-
-
+from automigrate.agent.files import save_backup, replace_bytes
+from automigrate.agent.nodes.confidence_calculator import AUTO_APPROVE_THRESHOLD, calculate_confidence
 from automigrate.agent.nodes.llm_transform import llm_transform_node
-from automigrate.mcp_server.tools.verification_agent import run_verification_agent
+from automigrate.agent.nodes.planner import planner_node, _classify_failure, _build_failure_context
+from automigrate.agent.nodes.report_generator import report_generator_node
+from automigrate.agent.state import MigrationState, ValidationResult, TestResult
+from automigrate.mcp_server.tools.apply_ast_transform import apply_ast_transform
+from automigrate.mcp_server.tools.run_test_suite import run_test_suite
 from automigrate.mcp_server.tools.secrets_scan import run_secrets_scan
+from automigrate.mcp_server.tools.static_validation import run_static_validation
+from automigrate.mcp_server.tools.verification_agent import run_verification_agent
 
 
-def verification_node(state: MigrationState) -> dict:
-    current_file = state.get("current_file")
-    transformed = state.get("transformed_content")
-    if not current_file or not transformed:
-        return {}
-        
-    result = run_verification_agent(current_file.file_path, transformed)
-    return {"validation_results": {current_file.file_path: result}}
+def propose(state, path):
+    if state["current_file"].strategy == "ambiguous":
+        return llm_transform_node(state).get("transformed_content")
+    result = apply_ast_transform(str(path), write=False)
+    if not result.success:
+        raise ValueError(result.error)
+    return result.transformed_content
 
 
-def secrets_scan_node(state: MigrationState) -> dict:
-    current_file = state.get("current_file")
-    transformed = state.get("transformed_content")
-    if not current_file or not transformed:
-        return {}
-        
-    result = run_secrets_scan(current_file.file_path, transformed)
-    # A secrets scan failure is an automatic escalation
-    escalated = [current_file.file_path] if not result.passed else []
-    
-    return {
-        "validation_results": {current_file.file_path: result},
-        "escalated_files": escalated
+def encode_candidate(original, candidate):
+    data = candidate.encode()
+    if b"\r\n" in original:
+        return data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return data
+
+
+def evaluate(state, path, original, candidate):
+    name = state["current_file"].file_path
+    root = state["project_path"]
+    framework = state.get("framework", "angular")
+    checks = {}
+    test = TestResult(passed=False, skipped=True, total=0, failed=0, logs="Tests skipped")
+    if not candidate or candidate == original.decode("utf-8").replace("\r\n", "\n"):
+        checks["Transform"] = ValidationResult(
+            passed=False, stage="Transform", errors=["No migration produced"])
+        return checks, test
+
+    checks["SecretsScan"] = run_secrets_scan(name, candidate)
+    if not checks["SecretsScan"].passed:
+        return checks, test
+    checks["VerificationAgent"] = run_verification_agent(name, candidate)
+    data = encode_candidate(original, candidate)
+    if path.read_bytes() != original:
+        raise RuntimeError(f"Source changed during migration: {name}")
+    # Persist recovery information before exposing the candidate to external tools.
+    recovery = save_backup(state, name, original, data)
+    replace_bytes(path, data)
+    try:
+        checks.update(run_static_validation(
+            name, root, framework=framework, migration_type=state["migration_type"]))
+        if all(c.passed or c.skipped for c in checks.values()):
+            test = run_test_suite(root, name, framework=framework)
+    finally:
+        if path.read_bytes() != data:
+            raise RuntimeError(f"Concurrent edit during validation: {name}")
+        replace_bytes(path, original)
+        recovery.unlink()
+        recovery.with_suffix(".bak").unlink()
+    return checks, test
+
+
+def attempt_node(state: MigrationState) -> dict:
+    task = state["current_file"]
+    name = task.file_path
+    root = Path(state["project_path"]).resolve()
+    path = (root / name).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError("Migration target outside project")
+    original = path.read_bytes()
+    history = list(state.get("attempts", {}).get(name, []))
+    candidate = ""
+    try:
+        candidate = propose(state, path) or ""
+    except Exception as exc:
+        checks = {"Transform": ValidationResult(
+            stage="Transform", passed=False, errors=[f"Transformation failed: {type(exc).__name__}"])}
+        test = TestResult(passed=False, skipped=True, total=0, failed=0, logs="Tests skipped")
+    else:
+        checks, test = evaluate(state, path, original, candidate)
+
+    failed = [c for c in checks.values() if not c.passed and not c.skipped]
+    category = _classify_failure(checks, test)
+    secret = category == "secrets_detected"
+    diff = ""
+    if candidate and not secret and "Transform" not in checks:
+        diff = "\n".join(difflib.unified_diff(
+            original.decode().splitlines(), candidate.splitlines(), f"a/{name}", f"b/{name}", lineterm=""))
+    score = 0 if secret or "Transform" in checks else calculate_confidence(task.strategy, checks, test.passed and not test.skipped)
+    approved = task.strategy == "deterministic" and not failed and test.passed and not test.skipped and score >= AUTO_APPROVE_THRESHOLD
+    retry = (not approved and not secret and len(history) < state.get("max_retries", 3)
+             and (bool(failed) or (not test.passed and not test.skipped)))
+    errors = [error for check in failed for error in check.errors]
+    history.append({
+        "strategy": task.strategy, "score": score, "diff": diff,
+        "checks": {key: value.model_dump() for key, value in checks.items()},
+        "tests": test.model_dump(), "failure_category": None if approved else category,
+    })
+    update = {
+        "attempts": {name: history}, "retry_counts": {name: len(history) - 1},
+        "confidence_scores": {name: score}, "validation_results": {name: checks},
+        "test_results": {name: test}, "diff": diff,
     }
+    if approved:
+        data = encode_candidate(original, candidate)
+        if path.read_bytes() != original:
+            raise RuntimeError(f"Source changed before approval: {name}")
+        save_backup(state, name, original, data)
+        replace_bytes(path, data)
+        update["completed_files"] = [name]
+    elif retry:
+        update["failure_context"] = {name: _build_failure_context(
+            category, errors, test.logs, state.get("framework", "angular"), state["migration_type"])}
+        update["file_queue"] = [task, *state["file_queue"]]
+    else:
+        update["failure_categories"] = {name: category}
+        update["escalated_files"] = [name]
+    return update
 
 
-def create_agent_graph() -> StateGraph:
-    """Constructs and compiles the LangGraph."""
+def record_dry_run_node(state):
+    task = state["current_file"]
+    return {"attempts": {task.file_path: []}, "completed_files": [task.file_path]}
+
+
+def route(state):
+    if not state["current_file"]:
+        return "report_generator"
+    return "record_dry_run" if state.get("dry_run") else "attempt"
+
+
+def create_agent_graph():
     graph = StateGraph(MigrationState)
-    
-    # Add nodes
     graph.add_node("planner", planner_node)
-    graph.add_node("apply_ast_transform", apply_transform_node)
-    graph.add_node("rag_retriever", llm_transform_node)  # LLM path acts as RAG node
-    graph.add_node("verification_agent", verification_node)
-    graph.add_node("static_validation", validate_node)
-    graph.add_node("secrets_scan", secrets_scan_node)
-    graph.add_node("run_tests", run_tests_node)
-    graph.add_node("confidence_calc", confidence_calc_node)
+    graph.add_node("attempt", attempt_node)
     graph.add_node("record_dry_run", record_dry_run_node)
     graph.add_node("report_generator", report_generator_node)
-    
-    # Edges
     graph.set_entry_point("planner")
-    
-    graph.add_conditional_edges(
-        "planner",
-        route_after_planner,
-        {
-            "apply_ast_transform": "apply_ast_transform",
-            "rag_retriever": "rag_retriever",
-            "record_result": "record_dry_run",
-            "report_generator": "report_generator",
-            "planner": "planner",
-        }
-    )
-    
-    # Both paths converge at verification
-    graph.add_edge("apply_ast_transform", "verification_agent")
-    graph.add_edge("rag_retriever", "verification_agent")
-    
-    # Linear validation pipeline
-    graph.add_edge("verification_agent", "static_validation")
-    graph.add_edge("static_validation", "secrets_scan")
-    
-    # Conditional edge after secrets scan: if failed, escalate; else test
-    def route_secrets(s):
-        curr = s.get("current_file")
-        if not curr: return "planner"
-        res = s.get("validation_results", {}).get(curr.file_path)
-        if res and res.stage == "SecretsScan" and not res.passed:
-            return "planner"  # Loop back (it was already marked escalated)
-        return "run_tests"
-
-    graph.add_conditional_edges(
-        "secrets_scan",
-        route_secrets,
-        {
-            "planner": "planner",
-            "run_tests": "run_tests"
-        }
-    )
-    
-    graph.add_edge("run_tests", "confidence_calc")
-
-    # After confidence calc: if approved → loop to planner for next file.
-    # If failed AND retries remain → re-queue file and loop back to planner.
-    # If failed AND retries exhausted → loop to planner which will escalate.
-    def route_after_confidence(s: MigrationState) -> str:
-        curr = s.get("current_file")
-        if not curr:
-            return "planner"
-        score = s.get("confidence_scores", {}).get(curr.file_path, 0.0)
-        if score >= AUTO_APPROVE_THRESHOLD:
-            return "planner"  # File done — planner picks up the next one
-        # Failed: increment retry count and re-add file to queue for retry
-        retries = s.get("retry_counts", {}).get(curr.file_path, 0)
-        max_retries = s.get("max_retries", 3)
-        if retries < max_retries:
-            # Re-insert the file at the front of the queue for immediate retry
-            return "retry_requeue"
-        return "planner"  # Planner will detect budget exhausted and escalate
-
-    def retry_requeue_node(s: MigrationState) -> dict:
-        """Re-insert the current file at the front of the queue with incremented retry count."""
-        curr = s.get("current_file")
-        if not curr:
-            return {}
-        queue = list(s.get("file_queue", []))
-        queue.insert(0, curr)  # Re-queue at front for immediate retry
-        retries = s.get("retry_counts", {}).get(curr.file_path, 0)
-        return {
-            "file_queue": queue,
-            "current_file": None,
-            "retry_counts": {curr.file_path: retries + 1},
-        }
-
-    graph.add_node("retry_requeue", retry_requeue_node)
-    graph.add_conditional_edges(
-        "confidence_calc",
-        route_after_confidence,
-        {
-            "planner": "planner",
-            "retry_requeue": "retry_requeue",
-        }
-    )
-    graph.add_edge("retry_requeue", "planner")
-
-    graph.add_edge("record_dry_run", "planner")  # Loop back to planner
-
+    graph.add_conditional_edges("planner", route, ["attempt", "record_dry_run", "report_generator"])
+    graph.add_edge("attempt", "planner")
+    graph.add_edge("record_dry_run", "planner")
     graph.add_edge("report_generator", END)
-
     return graph.compile()

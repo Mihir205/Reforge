@@ -58,7 +58,7 @@ class TestAgentOrchestration:
         assert test_file.read_text() == '<div *ngIf="show"></div>'
 
     def test_live_run_routing(self, tmp_path):
-        """Test that a live run applies transforms."""
+        """A project without test evidence requires review."""
         app = create_agent_graph()
         
         project_dir = tmp_path / "project2"
@@ -92,5 +92,6 @@ class TestAgentOrchestration:
         assert final_state["report"] is not None
         assert final_state["report"].total_files == 1
         
-        # Verify file was modified
-        assert "@if" in test_file.read_text()
+        assert "test2.html" in final_state["escalated_files"]
+        assert test_file.read_text() == '<div *ngIf="show"></div>'
+        assert "@if" in final_state["diff"]

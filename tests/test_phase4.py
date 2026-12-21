@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from automigrate.agent.state import FileTask, ValidationResult, TestResult
+from automigrate.agent.state import FileTask, ValidationResult
 from automigrate.agent.nodes.confidence_calculator import calculate_confidence
 from automigrate.agent.graph import create_agent_graph
 

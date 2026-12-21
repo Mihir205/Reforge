@@ -6,7 +6,6 @@ Defines the LangGraph state for the AutoMigrate agent.
 
 from __future__ import annotations
 
-import operator
 from typing import Annotated, Literal, TypedDict
 
 from pydantic import BaseModel, Field
@@ -27,6 +26,7 @@ FailureCategory = Literal[
 class ValidationResult(BaseModel):
     """Result from a static validation stage."""
     passed: bool
+    skipped: bool = False
     stage: str  # e.g., "AST", "TypeCheck", "Lint"
     errors: list[str] = Field(default_factory=list)
 
@@ -34,6 +34,7 @@ class ValidationResult(BaseModel):
 class TestResult(BaseModel):
     """Result from running the test suite."""
     passed: bool
+    skipped: bool = False
     total: int
     failed: int
     logs: str
@@ -76,6 +77,8 @@ class MigrationState(TypedDict):
     """The overall LangGraph state for a migration run."""
 
     # Run configuration
+    output_dir: str
+    attempts: Annotated[dict[str, list[dict]], reduce_dict]
     project_path: str
     framework: str        # e.g. "angular", "react", "vue" — used to look up the adapter
     migration_type: str   # e.g. "control_flow", "class_to_hooks"
@@ -99,7 +102,7 @@ class MigrationState(TypedDict):
     # Using Annotated to specify how updates are merged (reducers)
     retry_counts: Annotated[dict[str, int], reduce_dict]
     confidence_scores: Annotated[dict[str, float], reduce_dict]
-    validation_results: Annotated[dict[str, ValidationResult], reduce_dict]
+    validation_results: Annotated[dict[str, dict[str, ValidationResult]], reduce_dict]
     test_results: Annotated[dict[str, TestResult], reduce_dict]
     failure_categories: Annotated[dict[str, FailureCategory], reduce_dict]
     

@@ -120,17 +120,6 @@ def llm_transform_node(state: MigrationState) -> dict:
         )
     )
 
-    # ── Write to disk so validators can inspect the real file ─────────────────
-    if transformed and transformed != content:
-        try:
-            import shutil
-
-            p = Path(full_path)
-            shutil.copy2(p, p.with_suffix(p.suffix + ".bak"))
-            p.write_text(transformed, encoding="utf-8")
-        except OSError as e:
-            logger.warning("Could not write transformed file %s: %s", full_path, e)
-
     return {
         "transformed_content": transformed,
         "diff": diff or "No changes",

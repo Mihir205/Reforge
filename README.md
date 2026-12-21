@@ -90,7 +90,8 @@ automigrate migrate ./my-project --framework react      # explicit framework
 automigrate migrate ./my-project --framework angular --migration standalone_components
 automigrate transform ./file.html --diff-only           # single file, diff only
 automigrate report ./reports/run_2026_08_27_2133        # re-render a past run
-automigrate rollback ./my-project                       # restore from .bak files
+automigrate rollback ./my-project                       # latest backed-up run under reports/
+automigrate rollback ./my-project --run-dir ./custom/run_example
 ```
 
 #### Angular Adapter — Production Ready
@@ -130,9 +131,9 @@ Observable signals → numeric score → routing decision:
 | Test suite passed | +20 |
 | Verification agent passed | +5 |
 
-- **≥ 90** → Auto-approved
-- **< 90** → Retry (up to `--max-retries`, default 3)
-- **Retries exhausted** → Review ticket + escalated
+- Approval requires the configured threshold (90 by default), passing tests and no failed checks. Skipped checks earn zero points.
+- Failed transformations, validation or tests can retry up to `--max-retries` times (default 3). Secret findings go directly to review.
+- Insufficient evidence or exhausted retries produce a review ticket. The original file is restored.
 
 #### Failure-Aware Retry
 Failures are classified (`syntax_failure`, `type_error`, `lint_error`, `test_failure`, `secrets_detected`, `unknown`) and the retry prompt is enriched with framework-specific correction hints from the adapter — so the LLM doesn't repeat the same mistake.
@@ -147,7 +148,7 @@ reports/run_2026_08_27_2133/
 ```
 
 #### Test Suite
-Angular Phase 1 baseline — 65 passed, 3 expected failures, 1 collection warning.
+Angular Phase 2 — run the Python suite including the Phase 1 regression cases.
 ```bash
 pytest tests/ -v   # ~4s
 ```
@@ -267,7 +268,7 @@ automigrate dry-run ./my-project
 # Re-render a past run's report
 automigrate report ./reports/run_2026_08_27_2133
 
-# Rollback (restores .bak files created during migration)
+# Rollback the latest backed-up migration for this project
 automigrate rollback ./my-project
 ```
 
@@ -381,14 +382,14 @@ From the repository root, run the following in a disposable checkout because exi
 
 ```sh
 python -m pytest -q -rx
-python -m pytest tests/test_angular_baseline.py --runxfail -q
+python -m pytest tests/test_angular_baseline.py -q
 cd fixtures/angular-baseline
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm test
 ```
 
-The second Python command deliberately exposes three [known failures](tests/test_angular_baseline.py). Verification can be overwritten, one requested retry executes only the initial attempt, and a missing test command receives passing credit. Remove the corresponding strict expected-failure marker as each defect is fixed. The existing collection warning concerns the imported `TestResult` model in `test_phase4.py`.
+The Phase 1 baseline had 65 passes and three expected failures. The [regression tests](tests/test_angular_baseline.py) now require verification failures to block approval, retries to execute, and skipped tests to earn no credit.
 
 The clean install and strict Angular compilation passed. Both rendering tests passed with zero skips, including when invoked with the adapter's `--watchAll=false` argument.
 
@@ -399,6 +400,8 @@ The clean install and strict Angular compilation passed. Both rendering tests pa
 Preserve verification, static validation, secrets scan, and test results separately for each file. Record pass, fail, and skip explicitly. Block approval on failed required checks and give skipped checks no passing credit. Fix retry routing and count actual attempts. Validate candidate edits in an isolated or reversible workflow, restore original content on rejection, and associate rollback backups with their run. Generate reports and review tickets from recorded strategies, checks, attempts, and diffs. Fix custom report directories and run ID collisions. Add regression tests for these fixes.
 
 **Done when** failed required checks block approval, retries execute and are counted accurately, rejected edits leave originals intact, and rollback restores only files recorded for the selected run.
+
+Phase 2 records per-attempt checks, test output and diffs in `report.json`. Secret findings suppress the diff. During validation the candidate temporarily occupies its source path so project tools see the change. Approved edits have run-specific backups. Use `automigrate rollback PROJECT --run-dir RUN_DIRECTORY` for a specific run or custom output location. Rollback checks the project and file hashes before restoring files. Standalone and older loose `.bak` files are outside this workflow.
 
 ### Phase 3 — Build parser-backed Angular control-flow rules
 

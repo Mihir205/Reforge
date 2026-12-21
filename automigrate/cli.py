@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import sys
+from uuid import uuid4
 from datetime import datetime
 from pathlib import Path
 
@@ -42,7 +43,7 @@ console = Console()
 # ---------------------------------------------------------------------------
 
 def _build_run_id() -> str:
-    return f"run_{datetime.now().strftime('%Y_%m_%d_%H%M')}"
+    return f"run_{datetime.now().strftime('%Y_%m_%d_%H%M%S')}_{uuid4().hex}"
 
 
 def _resolve_framework_and_migration(
@@ -180,7 +181,9 @@ def _run_agent(
     ) as progress:
         task_id = progress.add_task("[cyan]Processing files...", total=len(file_queue))
 
-        for step in graph.stream(initial_state):
+        for step in graph.stream(initial_state, config={
+            "recursion_limit": 10 + 2 * len(file_queue) * (max(0, max_retries) + 1)
+        }):
             node_name = list(step.keys())[0]
             node_output = step[node_name]
 
@@ -191,7 +194,7 @@ def _run_agent(
                     node_output["confidence_scores"]
                 )
 
-            if node_name in ("confidence_calc", "record_dry_run"):
+            if node_output.get("completed_files") or node_output.get("escalated_files"):
                 progress.advance(task_id)
 
     final_state["run_id"] = run_id
@@ -487,6 +490,8 @@ def report(run_dir: str):
             if not f.get("human_review_required")
             else "[yellow]⚠️  Review[/yellow]"
         )
+        if data.get("dry_run"):
+            status = "Planned"
         table.add_row(
             f["file"], f["strategy"],
             str(f["confidence_score"]),
@@ -516,20 +521,25 @@ def report(run_dir: str):
 
 @main.command()
 @click.argument("project_path", type=click.Path(exists=True))
-def rollback(project_path: str):
-    """Rollback the last migration run using generated .bak files."""
-    import os
-    import shutil
+@click.option("--run-dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
+def rollback(project_path: str, run_dir: Path | None):
+    """Restore a selected run or the latest backed-up run for this project."""
+    from automigrate.agent.files import rollback_run
 
-    base = Path(project_path)
-    count = 0
-    for bak_file in base.rglob("*.bak"):
-        original_file = bak_file.with_suffix("")
-        shutil.copy2(bak_file, original_file)
-        os.remove(bak_file)
-        count += 1
-
-    console.print(f"[bold green]Rollback complete.[/bold green] Restored {count} files.")
+    root = Path(project_path).resolve()
+    try:
+        if run_dir is None:
+            records = Path("reports").glob("run_*/backups/*.json")
+            for record in sorted(records, key=lambda p: p.stat().st_mtime_ns, reverse=True):
+                if Path(json.loads(record.read_text(encoding="utf-8"))["project"]) == root:
+                    run_dir = record.parents[1]
+                    break
+        if run_dir is None or not (run_dir / "backups").is_dir():
+            raise click.ClickException("No run backups found. Specify --run-dir for custom reports.")
+        count = rollback_run(root, run_dir)
+    except (OSError, ValueError, KeyError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    console.print(f"Rollback complete. Restored {count} files from {run_dir}.")
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ Detection: looks for @angular/core in package.json dependencies.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Callable
@@ -285,13 +286,13 @@ class AngularAdapter(FrameworkAdapter):
             tsconfig = Path(project_path) / "tsconfig.json"
             if not tsconfig.exists():
                 return ValidationResult(
-                    passed=True,
+                    passed=False, skipped=True,
                     stage="TypeCheck",
                     errors=["[SKIPPED] No tsconfig.json found"],
                 )
             try:
                 res = subprocess.run(
-                    ["npx", "tsc", "--noEmit"],
+                    [shutil.which("npx") or "npx", "tsc", "--noEmit"],
                     cwd=project_path,
                     capture_output=True,
                     text=True,
@@ -313,13 +314,13 @@ class AngularAdapter(FrameworkAdapter):
             eslint_config = Path(project_path) / ".eslintrc.json"
             if not eslint_config.exists():
                 return ValidationResult(
-                    passed=True,
+                    passed=False, skipped=True,
                     stage="Lint",
                     errors=["[SKIPPED] No eslint config found"],
                 )
             try:
                 res = subprocess.run(
-                    ["npx", "eslint", file_path],
+                    [shutil.which("npx") or "npx", "eslint", file_path],
                     cwd=project_path,
                     capture_output=True,
                     text=True,

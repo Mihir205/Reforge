@@ -20,6 +20,8 @@ def create_review_ticket(
     test_logs: str,
     run_id: str = "run_unknown",
     output_dir: str | None = None,
+    retry_count: int = 0,
+    category: str = 'unknown',
 ) -> str:
     """Generate a markdown review ticket for a file.
 
@@ -41,6 +43,8 @@ def create_review_ticket(
 
 **Confidence Score:** {confidence_score}/100
 **Strategy Used:** {strategy}
+**Retries:** {retry_count}
+**Failure category:** {category}
 
 ## Validation Errors
 {chr(10).join(f"- {e}" for e in validation_errors) if validation_errors else "None"}
