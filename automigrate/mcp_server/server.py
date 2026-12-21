@@ -217,7 +217,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
         elif name == "secrets_scan":
             result = run_secrets_scan(
                 file_path=arguments["file_path"],
-                content=arguments["content"],
+                transformed_content=arguments["content"],
             )
             return [TextContent(type="text", text=json.dumps(result.model_dump(), indent=2))]
 
