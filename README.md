@@ -348,6 +348,62 @@ This separation means the full agent can also be exposed as a single composable 
 
 ---
 
+## Angular Control-Flow Release Plan
+
+The target is **10 weeks at 30 focused hours per week (300 hours)**, with **2 additional weeks of contingency (60 hours)**. The first release covers `*ngIf`, `*ngFor`, and `ngSwitch` in external Angular templates for the versions selected in Phase 1. Standalone component conversion and inline template editing are outside this release.
+
+Each phase below can be assigned to Codex as a separate task. Run them in order and verify the completion criteria before moving on.
+
+### Phase 1 — Define support and establish a baseline
+
+**Week 1 · 30 hours**
+
+Inspect the Angular adapter, rules, fixtures, and tests. Document the supported source and target Angular versions and the directive patterns in scope. Add a real Angular fixture with reproducible install, build, and test commands. Add before-and-after examples for simple and nested directives, aliases, shared template references, and already-migrated files. Run the Python suite and establish the Angular fixture baseline. Capture the known pipeline failures as regression cases where practical.
+
+**Done when** the support matrix and fixture commands are documented, build and test outcomes can be verified, and the known failures can be reproduced.
+
+### Phase 2 — Repair validation, retries, and rollback
+
+**Weeks 2–3 · 60 hours**
+
+Preserve verification, static validation, secrets scan, and test results separately for each file. Record pass, fail, and skip explicitly. Block approval on failed required checks and give skipped checks no passing credit. Fix retry routing and count actual attempts. Validate candidate edits in an isolated or reversible workflow, restore original content on rejection, and associate rollback backups with their run. Generate reports and review tickets from recorded strategies, checks, attempts, and diffs. Fix custom report directories and run ID collisions. Add regression tests for these fixes.
+
+**Done when** failed required checks block approval, retries execute and are counted accurately, rejected edits leave originals intact, and rollback restores only files recorded for the selected run.
+
+### Phase 3 — Build parser-backed Angular control-flow rules
+
+**Weeks 4–6 · 90 hours**
+
+Integrate Angular template parsing behind the adapter for external HTML templates. Verify how the parser exposes legacy directives and use source spans for targeted edits. Keep candidate discovery independent of deterministic rules. For each supported pattern, define the match, safety preconditions, and edit. Preserve aliases, loop locals, tracking expressions, nested elements, switch hosts where required, and shared templates. Use Angular's migration as a reference where applicable and route uncertain cases to review.
+
+**Done when** every supported pattern has a passing before-and-after fixture, migrated fixtures pass their Angular checks, a second migration makes no changes, and unsafe reference cases are preserved and reported.
+
+### Phase 4 — Make the LLM fallback usable
+
+**Week 7 · 30 hours**
+
+Fix prompt formatting so literal braces in documentation and examples are preserved. Supply the relevant template, migration guidance, and parser or reference findings. Stage and validate proposals using the same pipeline as deterministic edits. Require human review before applying model proposals for this release. Handle model unavailability, timeouts, and empty or invalid output without changing the original file or aborting the remaining queue. Test prompt construction with a mocked model response and smoke-test Ollama if it is available.
+
+**Done when** an ambiguous case reaches the model, a valid proposal produces a review ticket with its diff, and model failure leaves the source intact while the run continues.
+
+### Phase 5 — Verify the workflow on real Angular projects
+
+**Weeks 8–9 · 60 hours**
+
+Exercise framework detection, scan, dry-run, migrate, report, review, and rollback through the public CLI. Run real Angular build and test commands across the supported versions. Cover mixed deterministic and ambiguous files, failed builds, unavailable test commands, repeat runs, and rollback. Run the workflow on a second Angular project with a different layout. Fix release blockers and revise the support matrix where verification reveals limits.
+
+**Done when** the supported configurations pass the documented workflow, failure cases leave the project recoverable, and reports reflect the checks that ran.
+
+### Phase 6 — Package and prepare the release
+
+**Week 10 · 30 hours**
+
+Build the distribution and install it in a clean environment outside the source checkout. Verify that bundled Angular migration documentation is included. Repeat the documented workflow against a supported fixture using the installed CLI. Update the README, support matrix, quick start, and release notes to reflect verified behavior. Run the full Python suite and Angular release checks, record results and remaining verification limits, and prepare release artifacts for review.
+
+**Done when** a clean install completes the documented workflow, the distribution includes the migration guides, and the README agrees with the tested behavior.
+
+Re-estimate after Phase 1 once the version matrix is set, and after Phase 3 once the parser has been tested against the hardest supported templates.
+
 ## Future Improvements
 
 ### High Priority
@@ -467,7 +523,7 @@ Support for migrating only files changed since a given git commit (instead of th
 - 4-signal Angular auto-detection (package.json, angular.json, .angular/, HTML directives)
 - 37 new adapter tests, 57 total passing
 
-### 🔜 Phase 6 — Improvements (In Progress)
+### Planned improvements after the Angular release
 - Real vector RAG + reranking
 - React deterministic rules
 - Vue 3 / Next.js adapters
