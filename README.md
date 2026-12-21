@@ -147,7 +147,7 @@ reports/run_2026_08_27_2133/
 ```
 
 #### Test Suite
-57 tests, all passing:
+Angular Phase 1 baseline — 65 passed, 3 expected failures, 1 collection warning.
 ```bash
 pytest tests/ -v   # ~4s
 ```
@@ -361,6 +361,36 @@ Each phase below can be assigned to Codex as a separate task. Run them in order 
 Inspect the Angular adapter, rules, fixtures, and tests. Document the supported source and target Angular versions and the directive patterns in scope. Add a real Angular fixture with reproducible install, build, and test commands. Add before-and-after examples for simple and nested directives, aliases, shared template references, and already-migrated files. Run the Python suite and establish the Angular fixture baseline. Capture the known pipeline failures as regression cases where practical.
 
 **Done when** the support matrix and fixture commands are documented, build and test outcomes can be verified, and the known failures can be reproduced.
+
+#### Phase 1 results and support matrix
+
+The initial target is a syntax migration within **Angular 20.3.0**. Both source and target use the same dependencies so we can compare rendering independently of a framework upgrade. The fixture uses Node 22.18.0, npm 10.9.3 and TypeScript 5.9.2. Other versions remain unverified.
+
+| External template input | Target or review policy | Phase 1 evidence |
+|---|---|---|
+| Simple `*ngIf` and value alias | `@if` with the same alias scope | Visible and hidden branches rendered |
+| Nested `*ngFor` and `*ngIf` | `@for` preserving the track function and index | Second item visible at index 1 |
+| `ngSwitch` case and default | `@switch` inside the original host | Both branches preserve the section |
+| Shared `else` template | Review when reuse is uncertain | Reference output renders the same fallback twice |
+| Existing block syntax | Leave intact | Python transform returns identical text |
+| Async aliases, explicit then/else, complex loop locals | Review pending additional coverage | Examples in the older demo only |
+
+The [legacy template](fixtures/angular-baseline/before.html) and [handwritten target](fixtures/angular-baseline/after.html) compile as separate Angular components. The [server rendering tests](fixtures/angular-baseline/render.test.mjs) compare both against expected HTML for two input states. Phase 3 will test generated edits against this reference.
+
+From the repository root, run the following in a disposable checkout because existing Python tests write to `reports/run_test`.
+
+```sh
+python -m pytest -q -rx
+python -m pytest tests/test_angular_baseline.py --runxfail -q
+cd fixtures/angular-baseline
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+npm test
+```
+
+The second Python command deliberately exposes three [known failures](tests/test_angular_baseline.py). Verification can be overwritten, one requested retry executes only the initial attempt, and a missing test command receives passing credit. Remove the corresponding strict expected-failure marker as each defect is fixed. The existing collection warning concerns the imported `TestResult` model in `test_phase4.py`.
+
+The clean install and strict Angular compilation passed. Both rendering tests passed with zero skips, including when invoked with the adapter's `--watchAll=false` argument.
 
 ### Phase 2 — Repair validation, retries, and rollback
 

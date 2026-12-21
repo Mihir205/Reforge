@@ -1,0 +1,23 @@
+@if (ready) { <h1>Ready</h1> }
+@if (user; as person) {
+  <p>{{ person.name }}</p>
+} @else {
+  <ng-container [ngTemplateOutlet]="pending"></ng-container>
+}
+@if (ready) {
+  <b>Online</b>
+} @else {
+  <ng-container [ngTemplateOutlet]="pending"></ng-container>
+}
+<ng-template #pending><i>Waiting</i></ng-template>
+<ul>
+  @for (item of items; track key($index, item); let i = $index) {
+    @if (item.visible) { <li>{{ i }}:{{ item.id }}</li> }
+  }
+</ul>
+<section>
+  @switch (ready) {
+    @case (true) { <span>Yes</span> }
+    @default { <span>No</span> }
+  }
+</section>

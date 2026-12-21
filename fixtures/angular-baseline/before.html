@@ -1,0 +1,13 @@
+<h1 *ngIf="ready">Ready</h1>
+<p *ngIf="user as person; else pending">{{ person.name }}</p>
+<b *ngIf="ready; else pending">Online</b>
+<ng-template #pending><i>Waiting</i></ng-template>
+<ul>
+  <ng-container *ngFor="let item of items; index as i; trackBy: key">
+    <li *ngIf="item.visible">{{ i }}:{{ item.id }}</li>
+  </ng-container>
+</ul>
+<section [ngSwitch]="ready">
+  <span *ngSwitchCase="true">Yes</span>
+  <span *ngSwitchDefault>No</span>
+</section>
