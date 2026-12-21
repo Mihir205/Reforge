@@ -1,0 +1,6 @@
+include RELEASE_NOTES.md
+recursive-include tests *.py
+include fixtures/angular-baseline/*.html fixtures/angular-baseline/*.ts
+include fixtures/angular-baseline/*.mjs fixtures/angular-baseline/*.json
+include fixtures/angular-catalog/*.json fixtures/angular-catalog/*.mjs
+recursive-include fixtures/angular-catalog/src *.ts *.html

@@ -1,355 +1,67 @@
-# Reforge — Universal Agentic Framework Migration System
+# Reforge — Angular control-flow migration
 
-> An autonomous, tool-using AI agent that detects your framework, fetches the right migration documentation, and migrates your codebase across framework versions — validating every change through a multi-stage verification pipeline and escalating only what it isn't confident about.
+Reforge is a Python CLI that migrates external Angular templates from `*ngIf`, `*ngFor` and `ngSwitch` to block syntax. Version 0.1.0 targets **Angular 20.3.0** with an existing npm test script. The migration keeps the Angular dependency version fixed.
 
----
+[Release notes](RELEASE_NOTES.md) · [Support matrix](#phase-1-results-and-support-matrix) · [Release checks](#run-the-angular-release-checks)
 
-## What It Does
+## Install and run
 
-Every major framework release introduces breaking or recommended syntax changes — Angular's `*ngIf`/`*ngFor` → `@if`/`@for`, React class components → Hooks, Vue 2 → 3, Next.js Pages Router → App Router, and so on. Teams handle this by dedicating engineers to manually rewrite affected files, run tests after each batch, and review every diff regardless of how trivial or risky it is.
+Use Python 3.11 or later in an activated virtual environment. The reference environment uses Python 3.11, Node 22.18.0 and npm 10.9.3. Install the target project's dependencies first. Its test script should run once, build the application and return a failing exit code on errors.
 
-**Reforge automates that workflow end-to-end:**
+### From the wheel
 
-1. **Detects** the framework automatically from project files (no config required)
-2. **Scans** the codebase and classifies every pattern as deterministic (rule-based) or ambiguous (needs LLM)
-3. **Transforms** deterministic patterns with fast, reliable regex/AST rules
-4. **Falls back to LLM** for ambiguous cases, grounded with bundled migration documentation
-5. **Validates** every change — AST syntax, type check, lint, secrets scan, then real test suite
-6. **Retries** failed transforms with targeted failure context so the LLM doesn't repeat the same mistake
-7. **Escalates** only what genuinely needs a human, with a markdown review ticket
-8. **Reports** every run with a machine-readable `report.json` and human-readable `report.md`
+Run these PowerShell commands from the directory containing the wheel. The parser bridge ships in the wheel and uses a separately installed Angular compiler. Keep the compiler directory outside your migration target.
 
----
-
-## Why This Isn't "Just a Codemod"
-
-Codemods are excellent at rule-based syntax rewrites but cannot reason about behavior-changing edge cases, decide which files need special handling, or judge whether a transform actually succeeded. **Reforge treats codemods as tools, not the system** — the intelligence lives in the agent that decides *when* to use them, *what* to do when they don't apply, and *whether* to trust the result.
-
-| Capability | Codemod Alone | Reforge |
-|---|:---:|:---:|
-| Executes deterministic syntax transforms | ✅ | ✅ |
-| Auto-detects framework from project files | ❌ | ✅ |
-| Handles ambiguous / semantic cases | ❌ | ✅ LLM fallback |
-| Grounds LLM in current migration docs | ❌ | ✅ bundled RAG docs |
-| Verifies output before testing | ❌ | ✅ Verification Agent |
-| Type-checks and lints the result | ❌ | ✅ tsc, eslint |
-| Scans for leaked credentials | ❌ | ✅ Secrets scan gate |
-| Validates via real project tests | ❌ | ✅ ng test / npm test |
-| Classifies failures and retries smart | ❌ | ✅ failure-aware retry |
-| Human review only where needed | ❌ | ✅ confidence-based routing |
-| Pluggable for any framework | ❌ | ✅ adapter plugin system |
-
----
-
-## Current Status
-
-### ✅ Fully Built & Working
-
-#### Framework Adapter Plugin System
-The core architectural achievement. Every piece of framework-specific knowledge (file patterns, rules, docs, prompts, validators, test commands, failure hints) lives in a self-contained adapter. The agent pipeline itself is 100% framework-agnostic.
-
-```
-automigrate/adapters/
-├── base.py              ← FrameworkAdapter ABC (the plugin contract)
-├── registry.py          ← detect_framework(), get_adapter(), list_adapters()
-├── angular/
-│   ├── adapter.py       ← AngularAdapter — full implementation
-│   └── docs/
-│       ├── control_flow.md           ← bundled RAG docs
-│       └── standalone_components.md
-└── react/
-    ├── adapter.py       ← ReactAdapter — LLM-only path, ready to use
-    └── docs/
-        └── class_to_hooks.md         ← bundled RAG docs
+```powershell
+python -m pip install ./automigrate-0.1.0-py3-none-any.whl
+npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0
+$env:REFORGE_ANGULAR_ROOT = (Resolve-Path ./reforge-compiler).Path
+automigrate ingest --framework angular
 ```
 
-**Adding a new framework = 2 steps:**
-1. Create `adapters/<framework>/adapter.py` implementing `FrameworkAdapter`
-2. Add it to `registry.py`'s `_load_adapters()` list
+On macOS or Linux, set the same variable with `export REFORGE_ANGULAR_ROOT="$PWD/reforge-compiler"`. You can also point it to an existing installation containing `node_modules/@angular/compiler` at the verified version.
 
-#### Agent Pipeline (LangGraph)
-Full stateful agent graph with conditional routing, retry logic, and report generation:
+### From the repository
 
-```
-Planner → [deterministic: AST transform] → Verification → Static Validation
-        → [ambiguous:    LLM transform]  →   (tsc/eslint) → Secrets Scan
-                                                         → Run Tests → Confidence Calc
-                                                         → [pass] → next file
-                                                         → [fail, retries left] → retry with failure context
-                                                         → [fail, budget exhausted] → Review Ticket
-                                                         → Report Generator
+```sh
+python -m pip install -e ".[dev]"
+npm ci --prefix fixtures/angular-baseline --ignore-scripts
 ```
 
-#### CLI
-```bash
-automigrate list-frameworks                              # show all adapters and migrations
-automigrate scan    ./my-project                        # auto-detect + classify
-automigrate dry-run ./my-project                        # plan without writing
-automigrate migrate ./my-project                        # full migration run
-automigrate migrate ./my-project --framework react      # explicit framework
-automigrate migrate ./my-project --framework angular --migration standalone_components
-automigrate transform ./file.html --diff-only           # single file, diff only
-automigrate report ./reports/run_2026_08_27_2133        # re-render a past run
-automigrate rollback ./my-project                       # latest backed-up run under reports/
-automigrate rollback ./my-project --run-dir ./custom/run_example
+The checkout uses the fixture compiler by default. Build the wheel and source archive with `python -m build`. The optional `evaluation` extra installs the experimental evaluation dependencies.
+
+### Run a migration
+
+Replace `./my-project` with the application directory. Start with a clean working tree. Use the run directory printed by the migration for the last two commands.
+
+```sh
+automigrate scan ./my-project --json-output
+automigrate dry-run ./my-project
+automigrate migrate ./my-project --max-retries 1
+automigrate report ./reports/RUN_ID
+automigrate rollback ./my-project --run-dir ./reports/RUN_ID
 ```
 
-#### Angular Adapter — Control-flow release in progress
-- **Migrations:** `control_flow` (default), `standalone_components`
-- **Detection:** package.json `@angular/core`, `angular.json`, `.angular/` dir, or HTML files containing `*ngIf`/`*ngFor` (works for bare fixture directories too)
-- **Parser-backed rules** cover simple conditions, aliases, single-use static fallbacks, loops with tracking and locals, and switches with distinct literal cases. See the [Phase 3 limits](#phase-3--build-parser-backed-angular-control-flow-rules).
-- **Ambiguous:** `ngif_async_pipe` → routes to LLM with bundled docs
-- **Validators:** tsc `--noEmit`, eslint
-- **Test command:** `ng test --watch=false` → `npm test` fallback
+Dry runs write a plan under `reports/` without editing templates. Use `--output-dir` to change the destination. Check the JSON summary for `flagged_for_review` even when the CLI exits successfully. Review tickets are local Markdown files in the run's `review/` directory. A repeat scan may still list files awaiting review.
 
-#### React Adapter — Scaffold Ready
-- **Migrations:** `class_to_hooks` (default), `cra_to_vite`, `router_v5_to_v6`
-- **Detection:** `react` in package.json (excludes Angular projects)
-- **Rules:** empty registry (all patterns go through LLM) — deterministic rules to be added
-- **LLM path:** rich system prompt + few-shot examples for each migration type
-- **Bundled docs:** comprehensive React Hooks migration guide
-- **Test command:** auto-detected from package.json scripts
+## How approval works
 
-#### RAG (Context Stuffing)
-Each adapter bundles its own migration documentation. The LLM transform node loads the right docs based on `framework + migration_type` from state — no vector DB setup required for the current doc sizes.
-
-#### Validation Pipeline
-- **Verification Agent:** rule-based checks for leftover legacy directives, unbalanced braces, orphaned `ng-template` refs
-- **Static Validation:** adapter-provided validators (tsc, eslint) via `get_static_validators()`
-- **Secrets Scan:** pattern-based credential detection (gating — failure blocks regardless of other scores)
-- **Test Runner:** adapter's `get_test_command()` with heuristic fallback
-
-#### Confidence Scoring
-Observable signals → numeric score → routing decision:
+The Angular adapter parses template bindings with the Angular compiler. A LangGraph workflow stages one candidate at a time, checks the result, and either applies the edit or restores the original. The CLI calls Python tool functions directly. A separate MCP server exposes individual tools.
 
 | Signal | Points |
 |---|---:|
-| Deterministic AST transform used | +40 |
-| AST/syntax check passed | +10 |
-| Type check passed | +15 |
-| Lint passed | +10 |
-| Test suite passed | +20 |
-| Verification agent passed | +5 |
+| Deterministic edit | 40 |
+| Static warning-marker check (reported as AST) | 10 |
+| TypeScript check | 15 |
+| ESLint check when configured | 10 |
+| Project tests | 20 |
+| Template verification heuristics | 5 |
 
-- Approval requires the configured threshold (90 by default), passing tests and no failed checks. Skipped checks earn zero points.
-- Failed transformations, validation or tests can retry up to `--max-retries` times (default 3). Secret findings go directly to review.
-- Insufficient evidence or exhausted retries produce a review ticket. The original file is restored.
+The default threshold is 90. A failed check blocks approval and skipped checks earn zero points. Tests must pass. Secret findings immediately require review. The Angular compiler also reparses generated edits independently of the score. The project test script determines whether a real Angular build runs.
 
-#### Failure-Aware Retry
-Failures are classified (`syntax_failure`, `type_error`, `lint_error`, `test_failure`, `secrets_detected`, `unknown`) and the retry prompt is enriched with framework-specific correction hints from the adapter — so the LLM doesn't repeat the same mistake.
+For async-pipe proposals, configure Ollama with `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`), `OLLAMA_MODEL` (default `qwen2.5-coder:7b`) and `OLLAMA_TIMEOUT_SECONDS` (default 60 per network operation). The configured server receives template text and migration guidance. All model proposals require human review. The approval threshold for deterministic edits is configurable with `CONFIDENCE_AUTO_APPROVE_THRESHOLD`.
 
-#### Output
-```
-reports/run_2026_08_27_2133/
-├── report.json      ← canonical machine-readable (CI-gatable)
-├── report.md        ← human-readable rendering (derived, never separate)
-└── review/
-    └── REVIEW_<file>.md   ← one ticket per escalated file
-```
-
-#### Test Suite
-Angular Phase 2 — run the Python suite including the Phase 1 regression cases.
-```bash
-pytest tests/ -v   # ~4s
-```
-Covers: adapter registry, auto-detection, Angular/React adapter contracts, generic rule engine, agent routing, confidence calculator, report generation.
-
----
-
-### 🔨 Partially Built / Known Gaps
-
-| Area | Status | Notes |
-|---|---|---|
-| React deterministic rules | Scaffold only | All React patterns currently go through LLM. Regex/jscodeshift rules for common patterns (setState → useState, componentDidMount → useEffect) not yet written |
-| Vue 3 adapter | Not started | Architecture is ready, just needs a new adapter |
-| Next.js adapter | Not started | Pages Router → App Router migration would be high-value |
-| Real vector RAG | Not wired | `retriever.py` exists and `chromadb`/`sentence-transformers` are in deps, but retrieval is context-stuffing only (full doc loaded). Chunking + embedding + reranking not active |
-| LangSmith tracing | Not wired | Infra is in deps (`langsmith`) but traces aren't emitted yet |
-| Parallel file processing | Not implemented | LangGraph `Send` fan-out for independent files is designed but not built |
-| GitHub Issue tickets | Not implemented | `create_review_ticket` writes markdown locally only |
-| `standalone_components` rules | Docs bundled only | No deterministic rules yet — all LLM |
-
----
-
-## How It Works
-
-### System Architecture
-
-```
-Human runs: automigrate migrate ./my-project
-                        │
-                        ▼
-              CLI boots LangGraph agent
-                        │
-              ┌─────────▼──────────┐
-              │   Framework Detect  │  ← reads package.json, angular.json, etc.
-              │   (or --framework)  │
-              └─────────┬──────────┘
-                        │
-              ┌─────────▼──────────┐
-              │  FrameworkAdapter   │  ← provides rules, docs, prompts, validators
-              └─────────┬──────────┘
-                        │
-         ┌──────────────▼──────────────┐
-         │    LangGraph Agent Loop      │
-         │  planner → transform →       │
-         │  verify → validate → test    │
-         │  → confidence → retry/done   │
-         └──────────────┬──────────────┘
-                        │
-              ┌─────────▼──────────┐
-              │  report.json / .md  │
-              │  review tickets     │
-              └─────────────────────┘
-```
-
-### Agent Graph
-
-```mermaid
-flowchart TD
-    A[CLI: automigrate migrate] --> B[Planner Node]
-    B --> C{File queue empty?}
-    C -->|Yes| R[Report Generator]
-    C -->|No| D{Strategy?}
-    D -->|deterministic| E[AST Transform]
-    D -->|ambiguous| F[LLM Transform\nAdapter docs injected]
-    D -->|dry run| G[Record Dry Run]
-    E --> H[Verification Agent]
-    F --> H
-    H --> I[Static Validation\ntsc / eslint / ruff]
-    I --> J[Secrets Scan]
-    J -->|passed| K[Run Test Suite]
-    J -->|failed| B
-    K --> L[Confidence Calc]
-    L -->|score ≥ 90| B
-    L -->|score < 90, retries left| M[Retry Requeue\nwith failure context]
-    M --> B
-    L -->|retries exhausted| N[Review Ticket]
-    N --> B
-    G --> B
-    R --> Z[END]
-```
-
----
-
-## Installation & Quick Start
-
-```bash
-# Clone and install
-git clone https://github.com/Mihir205/Reforge.git
-cd Reforge
-pip install -e .
-npm ci --prefix fixtures/angular-baseline --ignore-scripts
-
-# (Optional) Start Ollama for LLM transforms
-ollama pull qwen2.5-coder:7b
-ollama serve
-
-# Copy env template
-cp .env.example .env
-```
-
-```bash
-# See all supported frameworks and migrations
-automigrate list-frameworks
-
-# Auto-detect framework and scan (no writes)
-automigrate scan ./my-project
-
-# Full migration — framework auto-detected from package.json / angular.json / etc.
-automigrate migrate ./my-project
-
-# Explicit framework + migration type
-automigrate migrate ./my-project --framework angular --migration control_flow
-automigrate migrate ./my-react-app --framework react --migration class_to_hooks
-
-# Dry run — plan only, no file writes
-automigrate dry-run ./my-project
-
-# Re-render a past run's report
-automigrate report ./reports/run_2026_08_27_2133
-
-# Rollback the latest backed-up migration for this project
-automigrate rollback ./my-project
-```
-
-### Environment Variables
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `OLLAMA_MODEL` | `qwen2.5-coder:7b` | LLM model for ambiguous transforms |
-| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama server URL |
-| `OLLAMA_TIMEOUT_SECONDS` | `60` | Ollama client timeout per network operation. Increase for slow local models. |
-| `CONFIDENCE_AUTO_APPROVE_THRESHOLD` | `90.0` | Score above which transforms are auto-approved |
-| `CONFIDENCE_QUICK_REVIEW_THRESHOLD` | `70.0` | Score below which human review is flagged |
-
----
-
-## Project Structure (Actual)
-
-```
-automigrate/
-├── adapters/                        ← Framework plugin system
-│   ├── base.py                      ← FrameworkAdapter ABC
-│   ├── registry.py                  ← detect_framework(), get_adapter()
-│   ├── angular/
-│   │   ├── adapter.py               ← Full Angular adapter
-│   │   └── docs/
-│   │       ├── control_flow.md
-│   │       └── standalone_components.md
-│   └── react/
-│       ├── adapter.py               ← React adapter (LLM-only path)
-│       └── docs/
-│           └── class_to_hooks.md
-├── agent/
-│   ├── graph.py                     ← LangGraph state graph
-│   ├── state.py                     ← MigrationState TypedDict
-│   └── nodes/
-│       ├── planner.py               ← Brain: queue management, retry classification
-│       ├── llm_transform.py         ← LLM node (framework-agnostic)
-│       ├── confidence_calculator.py ← Scoring
-│       └── report_generator.py      ← report.json + report.md writer
-├── mcp_server/
-│   ├── server.py                    ← MCP server (agent's internal tool interface)
-│   └── tools/
-│       ├── scan_project.py          ← Walks project, classifies patterns via adapter
-│       ├── apply_ast_transform.py   ← Deterministic transforms (engine-agnostic)
-│       ├── verification_agent.py    ← Rule-based post-transform checks
-│       ├── static_validation.py     ← Framework-aware tsc/eslint/ruff
-│       ├── secrets_scan.py          ← Credential detection gate
-│       ├── run_test_suite.py        ← Runs ng test / npm test / pytest
-│       └── create_review_ticket.py  ← Writes markdown review tickets
-├── transforms/
-│   ├── base_rules.py                ← Generic TransformRule, RuleRegistry (shared)
-│   └── angular_control_flow/
-│       └── rules.py                 ← Angular-specific regex transform rules
-├── rag/
-│   ├── retriever.py                 ← Framework-aware doc loader (adapter-backed)
-│   └── ingest.py                    ← Debug/inspection utility
-├── eval/                            ← LangSmith + Ragas (scaffolded, not wired)
-├── fixtures/
-│   └── angular-demo/               ← Test fixture with old *ngIf/*ngFor syntax
-├── reports/                         ← Migration run outputs
-├── tests/
-│   ├── test_adapter_registry.py     ← Adapter system (37 tests)
-│   ├── test_phase1.py               ← Angular rules + scan (14 tests)
-│   ├── test_phase2.py               ← Agent routing (2 tests)
-│   └── test_phase4.py               ← Confidence + report gen (2 tests)
-└── cli.py                           ← CLI entry point (console-script)
-```
-
----
-
-## Architecture Principle: CLI vs MCP
-
-A common point of confusion — **these are two different layers for two different consumers:**
-
-- **CLI = the human's entry point.** You run `automigrate migrate` in your terminal. This is the only interface a human ever touches.
-- **MCP Server = the agent's internal tool interface.** The LangGraph planner calls `scan_project`, `apply_ast_transform`, `run_test_suite` etc. as MCP tools internally. A human never calls the MCP server directly.
-
-This separation means the full agent can also be exposed as a single composable MCP tool for other AI hosts (Claude Code, Claude Desktop, etc.) — they just call `run_migration(project_path)` and the whole pipeline runs inside their workflow.
-
----
+React and standalone component adapters are experimental. Their scanners currently lack candidate discovery for those migrations. Inline templates, dependency upgrades and cross-file reference resolution are outside this release.
 
 ## Angular Control-Flow Release Plan
 
@@ -376,9 +88,10 @@ The initial target is a syntax migration within **Angular 20.3.0**. Both source 
 | `ngSwitch` case and default | `@switch` inside the original host | Both branches preserve the section |
 | Shared `else` template | Review when reuse is uncertain | Reference output renders the same fallback twice |
 | Existing block syntax | Leave intact | Python transform returns identical text |
-| Async aliases, explicit then/else, complex loop locals | Review pending additional coverage | Examples in the older demo only |
+| Async aliases | Model proposal with mandatory review | Prompt, retry and review tests |
+| Explicit then/else and unsupported loop bindings | Direct review | Outside automatic coverage |
 
-The [legacy template](fixtures/angular-baseline/before.html) and [handwritten target](fixtures/angular-baseline/after.html) compile as separate Angular components. The [server rendering tests](fixtures/angular-baseline/render.test.mjs) compare both against expected HTML for two input states. Phase 3 will test generated edits against this reference.
+The [legacy template](fixtures/angular-baseline/before.html) and [handwritten target](fixtures/angular-baseline/after.html) compile as separate Angular components. The [server rendering tests](fixtures/angular-baseline/render.test.mjs) compare both against expected HTML for two input states. The release suite also compares generated edits against this reference.
 
 From the repository root, run the following in a disposable checkout because existing Python tests write to `reports/run_test`. Install the compiler before running Python tests.
 
@@ -470,7 +183,7 @@ Re-estimate after Phase 1 once the version matrix is set, and after Phase 3 once
 ### High Priority
 
 #### 1. Real Vector RAG with Reranking
-The current RAG implementation loads the full docs file into the prompt (context stuffing). For large doc sets or when adding many migrations this won't scale. The infra is already in `pyproject.toml`:
+The current RAG implementation loads the full docs file into the prompt (context stuffing). For large doc sets or when adding many migrations this won't scale. Possible future steps include
 - Chunk docs into segments → embed with `sentence-transformers`
 - Store in ChromaDB
 - Retrieve top-k by similarity → re-rank with `BAAI/bge-reranker-v2-m3`
@@ -479,7 +192,7 @@ The current RAG implementation loads the full docs file into the prompt (context
 **Impact:** Better LLM accuracy on ambiguous transforms, lower token cost, scales to large doc sets.
 
 #### 2. React Deterministic Rules
-The React adapter currently routes all patterns through the LLM. Common class-to-hooks patterns are mechanical enough for regex/AST rules:
+The React adapter needs candidate discovery. Common class-to-hooks patterns are mechanical enough for regex/AST rules:
 - `this.state = { x }` → `const [x, setX] = useState()`
 - `componentDidMount() {}` → `useEffect(() => {}, [])`
 - `this.setState({ x: val })` → `setX(val)`
@@ -501,7 +214,7 @@ Pages Router → App Router migration is one of the most requested and complex J
 - Client component boundary (`'use client'`) detection
 
 #### 5. LangSmith Tracing
-`langsmith` is already in dependencies but traces aren't emitted. Wiring this up would give:
+`langsmith` is available through the evaluation extra but traces aren't emitted. Wiring this up would give:
 - Full step-by-step replay of any failed migration run
 - Per-node latency and token usage
 - Easy debugging without reading raw logs
@@ -592,7 +305,3 @@ Support for migrating only files changed since a given git commit (instead of th
 - Parallel file processing
 
 ---
-
-## Disclaimer
-
-Reforge is a portfolio/learning project demonstrating agentic AI orchestration (LangGraph + MCP + RAG + plugin adapters) applied to code migration. The Angular control-flow migration is production-quality. The React adapter is a working scaffold. Vue/Next.js adapters are not yet implemented. Vector RAG, LangSmith tracing, and parallel execution are scaffolded but not active.

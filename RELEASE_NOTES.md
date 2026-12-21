@@ -1,0 +1,20 @@
+# Reforge 0.1.0 — Angular control-flow preview
+
+The first release targets external HTML templates in Angular 20.3.0 applications. It migrates supported conditional, loop and switch directives, preserves uncertain templates for review and records reversible edits per run.
+
+## Installation and compatibility
+
+- Use Python 3.11 or later, Node.js and npm. The reference setup uses Windows, Python 3.11, Node 22.18.0, npm 10.9.3 and TypeScript 5.9.2.
+- The wheel includes the Angular compiler bridge and migration guides. Install `@angular/compiler@20.3.0` separately and point `REFORGE_ANGULAR_ROOT` to its npm project directory. See the [quick start](README.md#install-and-run).
+- The optional Ollama workflow sends ambiguous async-pipe templates to the configured server. Review all model-generated edits manually.
+- The default installation excludes experimental retrieval and evaluation tools. Install the `evaluation` extra for Ragas and LangSmith.
+
+## Verification and limits
+
+The release suite passed 89 tests across Python, a flat Angular fixture and a nested catalog application. The Angular fixtures use strict template compilation and server-side rendering through npm test scripts. Checks cover repeat runs, partial approval, deliberate build failure, skipped tests and rollback.
+
+The verified scope excludes inline templates, framework version upgrades, Angular CLI browser test runners, cross-file reference resolution, React migrations and standalone conversion. Review template references queried from TypeScript before applying a migration. A passing score reflects the checks actually run, including the project's own test coverage.
+
+## Recovery
+
+Read the run's `report.json` and review tickets before accepting results. Use `automigrate rollback PROJECT --run-dir RUN_DIRECTORY` to restore approved edits. Rollback refuses to overwrite subsequent edits. Legacy loose backup files are outside run-based rollback.
