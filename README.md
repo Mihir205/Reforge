@@ -279,6 +279,7 @@ automigrate rollback ./my-project
 |---|---|---|
 | `OLLAMA_MODEL` | `qwen2.5-coder:7b` | LLM model for ambiguous transforms |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama server URL |
+| `OLLAMA_TIMEOUT_SECONDS` | `60` | Ollama client timeout per network operation. Increase for slow local models. |
 | `CONFIDENCE_AUTO_APPROVE_THRESHOLD` | `90.0` | Score above which transforms are auto-approved |
 | `CONFIDENCE_QUICK_REVIEW_THRESHOLD` | `70.0` | Score below which human review is flagged |
 
@@ -425,6 +426,10 @@ Automatic fallback inlining is limited to a single use of a simple top-level tem
 Fix prompt formatting so literal braces in documentation and examples are preserved. Supply the relevant template, migration guidance, and parser or reference findings. Stage and validate proposals using the same pipeline as deterministic edits. Require human review before applying model proposals for this release. Handle model unavailability, timeouts, and empty or invalid output without changing the original file or aborting the remaining queue. Test prompt construction with a mocked model response and smoke-test Ollama if it is available.
 
 **Done when** an ambiguous case reaches the model, a valid proposal produces a review ticket with its diff, and model failure leaves the source intact while the run continues.
+
+The Angular CLI migration sends async-pipe candidates to the configured Ollama server with template text, parser findings, adapter documentation and examples. Shared references and other cases marked for direct review bypass the model. The parser checks proposed blocks before project validation. Model proposals always require human review, even if every check passes.
+
+Inspect `report.json` for attempt details and `review/REVIEW_*.md` for proposed edits. A `model_review` ticket contains a proposal for manual review. A `model_unavailable` ticket records a timeout or server error and lets the queue continue. Empty or invalid responses use the configured retry budget. Run `python -m pytest tests/test_llm_review.py -q` for offline coverage.
 
 ### Phase 5 — Verify the workflow on real Angular projects
 

@@ -9,7 +9,7 @@ from langgraph.graph import END, StateGraph
 
 from automigrate.agent.files import save_backup, replace_bytes
 from automigrate.agent.nodes.confidence_calculator import AUTO_APPROVE_THRESHOLD, calculate_confidence
-from automigrate.agent.nodes.llm_transform import llm_transform_node
+from automigrate.agent.nodes.llm_transform import ModelUnavailable, llm_transform_node
 from automigrate.agent.nodes.planner import planner_node, _classify_failure, _build_failure_context
 from automigrate.agent.nodes.report_generator import report_generator_node
 from automigrate.agent.state import MigrationState, ValidationResult, TestResult
@@ -53,6 +53,19 @@ def evaluate(state, path, original, candidate):
     if not checks["SecretsScan"].passed:
         return checks, test
     checks["VerificationAgent"] = run_verification_agent(name, candidate)
+    if (state["current_file"].strategy == "ambiguous" and framework == "angular"
+            and state["migration_type"] in {"control_flow", "angular_control_flow"}):
+        from automigrate.adapters.angular.parser import analyze
+
+        parsed = analyze(candidate)
+        errors = list(parsed["parseErrors"])
+        if parsed["matches"]:
+            errors.append("Legacy control-flow directives remain in the proposal.")
+        if not parsed["conditionalBlocks"] or "```" in candidate:
+            errors.append("Expected an Angular @if block in a complete template.")
+        if errors:
+            checks["AST"] = ValidationResult(stage="AST", passed=False, errors=errors)
+            return checks, test
     data = encode_candidate(original, candidate)
     if path.read_bytes() != original:
         raise RuntimeError(f"Source changed during migration: {name}")
@@ -83,17 +96,24 @@ def attempt_node(state: MigrationState) -> dict:
     original = path.read_bytes()
     history = list(state.get("attempts", {}).get(name, []))
     candidate = ""
+    unavailable = False
     try:
         candidate = propose(state, path) or ""
     except Exception as exc:
+        unavailable = isinstance(exc, ModelUnavailable)
+        message = str(exc) if unavailable else f"Transformation failed: {type(exc).__name__}"
         checks = {"Transform": ValidationResult(
-            stage="Transform", passed=False, errors=[f"Transformation failed: {type(exc).__name__}"])}
+            stage="Transform", passed=False, errors=[message])}
         test = TestResult(passed=False, skipped=True, total=0, failed=0, logs="Tests skipped")
     else:
         checks, test = evaluate(state, path, original, candidate)
 
     failed = [c for c in checks.values() if not c.passed and not c.skipped]
     category = _classify_failure(checks, test)
+    if unavailable:
+        category = "model_unavailable"
+    elif task.strategy == "ambiguous" and not failed and (test.passed or test.skipped):
+        category = "model_review"
     secret = category == "secrets_detected"
     diff = ""
     if candidate and not secret and "Transform" not in checks:
@@ -101,7 +121,7 @@ def attempt_node(state: MigrationState) -> dict:
             original.decode().splitlines(), candidate.splitlines(), f"a/{name}", f"b/{name}", lineterm=""))
     score = 0 if secret or "Transform" in checks else calculate_confidence(task.strategy, checks, test.passed and not test.skipped)
     approved = task.strategy == "deterministic" and not failed and test.passed and not test.skipped and score >= AUTO_APPROVE_THRESHOLD
-    retry = (not task.review_reason and not approved and not secret and len(history) < state.get("max_retries", 3)
+    retry = (not unavailable and not task.review_reason and not approved and not secret and len(history) < state.get("max_retries", 3)
              and (bool(failed) or (not test.passed and not test.skipped)))
     errors = [error for check in failed for error in check.errors]
     history.append({

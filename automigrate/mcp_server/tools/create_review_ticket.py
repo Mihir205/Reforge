@@ -39,12 +39,18 @@ def create_review_ticket(
     safe_name = file_path.replace("/", "_").replace("\\", "_")
     ticket_path = path / f"REVIEW_{safe_name}.md"
 
+    review_note = ""
+    if category == "model_review":
+        review_note = "Model proposal awaiting human review. The original file has been restored."
+
     ticket_content = f"""# Migration Review Required: `{file_path}`
 
 **Confidence Score:** {confidence_score}/100
 **Strategy Used:** {strategy}
 **Retries:** {retry_count}
-**Failure category:** {category}
+**Review reason:** {category}
+
+{review_note}
 
 ## Validation Errors
 {chr(10).join(f"- {e}" for e in validation_errors) if validation_errors else "None"}

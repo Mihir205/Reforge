@@ -15,13 +15,15 @@ the same node — the adapter controls what the LLM sees.
 
 from __future__ import annotations
 
-import difflib
 import logging
 import os
+import re
 from pathlib import Path
 
-from langchain_core.prompts import ChatPromptTemplate
+from httpx import TimeoutException
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
+from ollama import ResponseError
 
 from automigrate.agent.state import MigrationState
 
@@ -39,16 +41,14 @@ def _get_adapter(state: MigrationState):
         return get_adapter("angular")
 
 
+class ModelUnavailable(RuntimeError):
+    """A transport or configuration failure that another prompt cannot resolve."""
+
+
 def _strip_code_fence(text: str) -> str:
-    """Remove markdown code fence wrappers if the LLM added them."""
     text = text.strip()
-    for lang_tag in ("```html", "```jsx", "```tsx", "```typescript", "```ts", "```js", "```"):
-        if text.startswith(lang_tag):
-            text = text[len(lang_tag):]
-            if text.endswith("```"):
-                text = text[:-3]
-            return text.strip()
-    return text
+    match = re.fullmatch(r"```(?:html|jsx|tsx|typescript|ts|js)?\s*\n(.*?)\n```", text, re.S)
+    return match.group(1).strip() if match else text
 
 
 def llm_transform_node(state: MigrationState) -> dict:
@@ -82,45 +82,38 @@ def llm_transform_node(state: MigrationState) -> dict:
     system_prompt_template = adapter.get_llm_system_prompt(migration_type)
 
     # Inject context into the system prompt template
-    system_prompt = system_prompt_template.format(context=context)
+    system_prompt = system_prompt_template.replace("{context}", context)
 
     if failure_ctx:
         system_prompt += (
             f"\n\nPREVIOUS FAILURE CONTEXT (read carefully before rewriting):\n{failure_ctx}"
         )
 
-    # ── Build few-shot messages ───────────────────────────────────────────────
-    messages = [("system", system_prompt)]
-    for user_ex, assistant_ex in adapter.get_llm_examples(migration_type):
-        messages.append(("user", user_ex))
-        messages.append(("assistant", assistant_ex))
-    messages.append(("user", "Migrate this file:\n{code}"))
+    messages = [SystemMessage(content=system_prompt)]
+    for question, answer in adapter.get_llm_examples(migration_type):
+        messages.extend([HumanMessage(content=question), AIMessage(content=answer)])
 
-    prompt = ChatPromptTemplate.from_messages(messages)
-
-    # ── LLM call ─────────────────────────────────────────────────────────────
-    ollama_model = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
-    llm = ChatOllama(
-        model=ollama_model,
-        temperature=0,
-        base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+    findings = adapter.discover_candidates(content, migration_type)
+    summary = "\n".join(
+        f"Line {item['line']}: {item['pattern_id']} {item.get('reason', '')}"
+        for item in findings
     )
-    chain = prompt | llm
+    messages.append(HumanMessage(content=(
+        f"Parser findings:\n{summary}\nMigrate this file:\n{content}"
+    )))
 
-    response = chain.invoke({"code": content})
-    transformed = _strip_code_fence(response.content)
-
-    # ── Generate diff ─────────────────────────────────────────────────────────
-    diff = "".join(
-        difflib.unified_diff(
-            content.splitlines(keepends=True),
-            transformed.splitlines(keepends=True),
-            fromfile=f"a/{current_file.file_path}",
-            tofile=f"b/{current_file.file_path}",
+    try:
+        model = ChatOllama(
+            model=os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b"),
+            temperature=0,
+            base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+            client_kwargs={"timeout": float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "60"))},
         )
-    )
+        response = model.invoke(messages)
+    except (TimeoutException, TimeoutError) as exc:
+        raise ModelUnavailable("Ollama timed out. Check the local model and retry.") from exc
+    except (ConnectionError, ResponseError, OSError) as exc:
+        raise ModelUnavailable("Ollama unavailable. Check the server and configured model.") from exc
 
-    return {
-        "transformed_content": transformed,
-        "diff": diff or "No changes",
-    }
+    text = response.content if isinstance(response.content, str) else ""
+    return {"transformed_content": _strip_code_fence(text)}

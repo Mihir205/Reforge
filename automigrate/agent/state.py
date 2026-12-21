@@ -19,6 +19,8 @@ FailureCategory = Literal[
     "secrets_detected",
     "test_failure",
     "runtime_failure",
+    "model_unavailable",
+    "model_review",
     "unknown",
 ]
 

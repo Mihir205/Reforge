@@ -15,9 +15,11 @@ const edits = [];
 const applied = [];
 const skipped = [];
 const handled = new Set();
+let conditionalBlocks = 0;
 
 function index(nodes) {
   for (const node of nodes) {
+    if (node.branches && node.sourceSpan.toString().startsWith('@if')) conditionalBlocks++;
     if (node.templateAttrs?.length) bindings.set(node.sourceSpan.start.offset, node);
     for (const key of ['children', 'branches', 'cases']) {
       if (node[key]) index(node[key]);
@@ -172,5 +174,6 @@ if (!errors.length) {
 if (errors.length && /ngIf|ngFor|ngSwitch/.test(source)) {
   record({sourceSpan: errors[0].span}, 'invalid_template', errors[0].msg);
 }
-console.log(JSON.stringify({matches, skipped, applied: skipped.length ? [] : applied,
+console.log(JSON.stringify({matches, skipped, conditionalBlocks,
+  parseErrors: (parsed.errors ?? []).map(error => error.msg), applied: skipped.length ? [] : applied,
   output: skipped.length ? source : output}));
