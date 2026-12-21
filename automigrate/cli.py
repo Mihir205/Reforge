@@ -50,12 +50,14 @@ def _resolve_framework_and_migration(
     project_path: str,
     framework: str | None,
     migration: str | None,
+    quiet: bool = False,
 ) -> tuple[str, str]:
     """Resolve (framework, migration_type), auto-detecting if needed."""
     from automigrate.adapters.registry import detect_framework, get_adapter
 
     if framework is None:
-        console.print("[dim]No --framework specified — auto-detecting...[/dim]")
+        if not quiet:
+            console.print("[dim]No --framework specified — auto-detecting...[/dim]")
         adapter = detect_framework(project_path)
         if adapter is None:
             console.print(
@@ -64,7 +66,8 @@ def _resolve_framework_and_migration(
             )
             sys.exit(1)
         framework = adapter.name
-        console.print(f"[bold green]Detected:[/bold green] {adapter.display_name}")
+        if not quiet:
+            console.print(f"[bold green]Detected:[/bold green] {adapter.display_name}")
     else:
         adapter = get_adapter(framework)
 
@@ -72,10 +75,11 @@ def _resolve_framework_and_migration(
     if migration is None:
         default_mig = adapter.get_default_migration()
         migration_type = default_mig.id
-        console.print(
-            f"[dim]No --migration specified — using default: "
-            f"[bold]{default_mig.display_name}[/bold][/dim]"
-        )
+        if not quiet:
+            console.print(
+                f"[dim]No --migration specified — using default: "
+                f"[bold]{default_mig.display_name}[/bold][/dim]"
+            )
     else:
         # Normalise dashes to underscores (e.g., "control-flow" → "control_flow")
         migration_type = migration.replace("-", "_")
@@ -376,7 +380,7 @@ def dry_run(project_path: str, framework: str | None, migration: str | None, out
 def scan(project_path: str, framework: str | None, migration: str | None, json_output: bool):
     """Scan a project for migration targets (classification only, no transforms)."""
     resolved_framework, migration_type = _resolve_framework_and_migration(
-        project_path, framework, migration
+        project_path, framework, migration, quiet=json_output
     )
     result = scan_project(project_path, migration_type=migration_type, framework=resolved_framework)
 

@@ -439,6 +439,22 @@ Exercise framework detection, scan, dry-run, migrate, report, review, and rollba
 
 **Done when** the supported configurations pass the documented workflow, failure cases leave the project recoverable, and reports reflect the checks that ran.
 
+#### Run the Angular release checks
+
+From the repository root, use the Python environment with Reforge and pytest installed. The second command runs the opt-in [CLI release suite](tests/angular_e2e.py). It needs Node.js, npm and access to the locked npm packages. Each test installs dependencies in a disposable project, builds with the Angular compiler and runs server rendering tests before migration.
+
+```sh
+python -m pytest -q
+python -m pytest tests/angular_e2e.py -v
+```
+
+| Angular 20.3.0 project | Checks |
+|---|---|
+| [Flat template layout](fixtures/angular-baseline) | Framework detection, JSON scan, dry run, automatic migration alongside shared-reference review, rendering in both states, report display, repeat migration and run-specific rollback |
+| [Nested catalog layout](fixtures/angular-catalog) | Component-relative template path, indexed list and nested condition, rendering, clean rescan, rollback, strict template build failure with one retry, and absent test script |
+
+The catalog uses the baseline's package manifest and lockfile, copied by the release suite. Both projects run `ngc` and Node rendering tests via `npm test`. Coverage is limited to external templates on this version and npm script layout. Angular CLI workspaces using `angular.json`, browser test runners and other Angular versions remain unverified.
+
 ### Phase 6 — Package and prepare the release
 
 **Week 10 · 30 hours**

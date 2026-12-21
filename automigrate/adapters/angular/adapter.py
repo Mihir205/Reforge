@@ -272,12 +272,14 @@ class AngularAdapter(FrameworkAdapter):
     # ── Testing ───────────────────────────────────────────────────────────────
 
     def get_test_command(self, project_path: str) -> list[str] | None:
-        """Use `ng test` if angular.json exists, otherwise skip."""
+        """Use the Angular CLI or a declared package test script."""
         if (Path(project_path) / "angular.json").exists():
             return ["npx", "ng", "test", "--watch=false"]
-        if (Path(project_path) / "package.json").exists():
-            # Fallback to npm test (works with Jest-based Angular projects)
-            return ["npm", "test", "--", "--watchAll=false"]
+        package = Path(project_path) / "package.json"
+        if package.is_file():
+            scripts = json.loads(package.read_text(encoding="utf-8")).get("scripts", {})
+            if scripts.get("test"):
+                return ["npm", "test"]
         return None
 
     # ── Static validators ─────────────────────────────────────────────────────

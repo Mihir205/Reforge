@@ -1,0 +1,5 @@
+<ul aria-label="Catalog">
+  <ng-container *ngFor="let product of products; index as position">
+    <li *ngIf="product.available">{{ position + 1 }}. {{ product.name }}</li>
+  </ng-container>
+</ul>
