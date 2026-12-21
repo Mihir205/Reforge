@@ -56,6 +56,9 @@ build-backend = "setuptools.build_meta"
 where = ["."]
 include = ["automigrate*"]
 
+[tool.setuptools.package-data]
+"automigrate.adapters.angular" = ["*.mjs"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

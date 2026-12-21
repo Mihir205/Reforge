@@ -21,6 +21,8 @@ from automigrate.mcp_server.tools.verification_agent import run_verification_age
 
 
 def propose(state, path):
+    if state["current_file"].review_reason:
+        return None
     if state["current_file"].strategy == "ambiguous":
         return llm_transform_node(state).get("transformed_content")
     result = apply_ast_transform(str(path), write=False)
@@ -44,7 +46,7 @@ def evaluate(state, path, original, candidate):
     test = TestResult(passed=False, skipped=True, total=0, failed=0, logs="Tests skipped")
     if not candidate or candidate == original.decode("utf-8").replace("\r\n", "\n"):
         checks["Transform"] = ValidationResult(
-            passed=False, stage="Transform", errors=["No migration produced"])
+            passed=False, stage="Transform", errors=[state["current_file"].review_reason or "No migration produced"])
         return checks, test
 
     checks["SecretsScan"] = run_secrets_scan(name, candidate)
@@ -99,7 +101,7 @@ def attempt_node(state: MigrationState) -> dict:
             original.decode().splitlines(), candidate.splitlines(), f"a/{name}", f"b/{name}", lineterm=""))
     score = 0 if secret or "Transform" in checks else calculate_confidence(task.strategy, checks, test.passed and not test.skipped)
     approved = task.strategy == "deterministic" and not failed and test.passed and not test.skipped and score >= AUTO_APPROVE_THRESHOLD
-    retry = (not approved and not secret and len(history) < state.get("max_retries", 3)
+    retry = (not task.review_reason and not approved and not secret and len(history) < state.get("max_retries", 3)
              and (bool(failed) or (not test.passed and not test.skipped)))
     errors = [error for check in failed for error in check.errors]
     history.append({

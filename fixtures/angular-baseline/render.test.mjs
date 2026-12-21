@@ -4,7 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Before, After, READY } from './dist/app.js';
+import { Before, After, Automatic, READY } from './dist/app.js';
 
 async function render(component, ready) {
   const html = await renderApplication(
@@ -22,7 +22,7 @@ for (const ready of [true, false]) {
     const header = ready ? '<h1>Ready</h1><p>Ada</p><b>Online</b>' : '<i>Waiting</i><i>Waiting</i>';
     const expected = header + '<ul><li>1:2</li></ul><section><span>' +
       (ready ? 'Yes' : 'No') + '</span></section>';
-    for (const component of [Before, After]) {
+    for (const component of [Before, After, Automatic]) {
       assert.equal(await render(component, ready), expected);
     }
   });

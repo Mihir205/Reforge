@@ -112,7 +112,8 @@ def test_validator_exception_restores_bytes(tmp_path, monkeypatch):
 
 def test_failed_checks_override_low_threshold(tmp_path, monkeypatch):
     monkeypatch.setattr(graph, "AUTO_APPROVE_THRESHOLD", 0)
-    original = '<p *ngIf="ok">hello {</p>'
+    original = '<p *ngIf="ok">hello</p>'
+    monkeypatch.setattr(graph, "propose", lambda *_: "@if (ok) { <p>hello</p>")
     result = run_case(tmp_path, monkeypatch, original)
     checks = result["validation_results"]["case.html"]
     assert checks["SecretsScan"].passed

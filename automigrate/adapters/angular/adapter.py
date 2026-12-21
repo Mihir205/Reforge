@@ -150,6 +150,13 @@ class AngularAdapter(FrameworkAdapter):
 
     # ── Deterministic rules ───────────────────────────────────────────────────
 
+    def discover_candidates(self, source: str, migration_type: str) -> list[dict]:
+        if migration_type != "control_flow":
+            return super().discover_candidates(source, migration_type)
+        from .parser import analyze
+
+        return analyze(source)["matches"]
+
     def get_rule_registry(self, migration_type: str) -> RuleRegistry:
         if migration_type == "control_flow":
             return _angular_registry

@@ -35,7 +35,8 @@ class ScanResult:
     pattern_id: str
     classification: str  # "deterministic" | "ambiguous"
     complexity: str  # "simple" | "medium" | "complex" | "ambiguous"
-    snippet: str  # first 120 chars of the matched region
+    snippet: str
+    reason: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -46,6 +47,7 @@ class ScanResult:
             "classification": self.classification,
             "complexity": self.complexity,
             "snippet": self.snippet,
+            "reason": self.reason,
         }
 
 
@@ -122,12 +124,12 @@ def scan_project(
 
         file_patterns = adapter.get_file_patterns(resolved_migration)
         skip_dirs = _DEFAULT_SKIP_DIRS | adapter.get_skip_dirs()
-        reg = adapter.get_rule_registry(resolved_migration)
+
     else:
         # Legacy path: caller provides registry directly (used in tests)
         file_patterns = _legacy_file_patterns(migration_type)
         skip_dirs = _DEFAULT_SKIP_DIRS
-        reg = rule_registry
+
 
     # ── Walk the project ──────────────────────────────────────────────────────
     results: list[ScanResult] = []
@@ -148,7 +150,9 @@ def scan_project(
             except (OSError, UnicodeDecodeError):
                 continue
 
-            for cls in reg.classify(source):
+            candidates = (rule_registry.classify(source) if rule_registry is not None
+                          else adapter.discover_candidates(source, resolved_migration))
+            for cls in candidates:
                 results.append(
                     ScanResult(
                         file_path=str(filepath.relative_to(project)),
@@ -158,6 +162,7 @@ def scan_project(
                         classification=cls["classification"],
                         complexity=cls["complexity"],
                         snippet=cls["snippet"],
+                        reason=cls.get("reason", ""),
                     )
                 )
 

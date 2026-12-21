@@ -130,6 +130,8 @@ def _run_agent(
         task = seen[r.file_path]
         if r.classification == "ambiguous":
             task.strategy = "ambiguous"
+            if r.reason and r.pattern_id != "ngif_async_pipe":
+                task.review_reason = r.reason
         if r.complexity == "complex":
             task.complexity = "complex"
         elif r.complexity == "medium" and task.complexity == "simple":

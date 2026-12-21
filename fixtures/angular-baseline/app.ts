@@ -15,3 +15,6 @@ export class Before extends Model {}
 
 @Component({ selector: 'app-root', host: { 'data-example': 'after' }, imports: [CommonModule], templateUrl: './after.html' })
 export class After extends Model {}
+
+@Component({ selector: 'app-root', host: { 'data-example': 'automatic' }, imports: [CommonModule], templateUrl: './automatic.html' })
+export class Automatic extends Model {}

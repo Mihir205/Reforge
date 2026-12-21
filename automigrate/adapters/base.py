@@ -75,6 +75,9 @@ class FrameworkAdapter(ABC):
 
     # ---- Detection ----
 
+    def discover_candidates(self, source: str, migration_type: str) -> list[dict]:
+        return self.get_rule_registry(migration_type).classify(source)
+
     @classmethod
     @abstractmethod
     def detect(cls, project_path: str) -> bool:

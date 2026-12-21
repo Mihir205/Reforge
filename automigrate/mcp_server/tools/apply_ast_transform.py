@@ -5,9 +5,8 @@ Takes a file path and a pattern ID (or "all" to apply every applicable rule),
 runs the matching deterministic transform, and returns the transformed content
 along with a unified diff.
 
-Design note: The transform engine is abstracted behind the RuleRegistry. This
-tool doesn't care whether the underlying engine is regex-based, ast-grep,
-jscodeshift, or tree-sitter — it just calls rule.transform_fn(match, template).
+The default Angular path uses compiler source spans. Explicit custom registries
+retain the legacy rule execution interface.
 """
 
 from __future__ import annotations
@@ -70,10 +69,6 @@ def apply_ast_transform(
         A TransformResult with the original content, transformed content,
         list of applied patterns, and a unified diff.
     """
-    if rule_registry is None:
-        # Default: Angular registry for backwards compatibility with the CLI 'transform' command
-        from automigrate.transforms.angular_control_flow.rules import registry as _ang_reg
-        rule_registry = _ang_reg
     reg = rule_registry
     filepath = Path(file_path)
 
@@ -90,6 +85,13 @@ def apply_ast_transform(
             success=False,
             error=str(e),
         )
+
+    if reg is None:
+        result = _angular_result(original, str(filepath), pattern_id)
+        if write and result.success and result.was_modified:
+            shutil.copy2(filepath, filepath.with_suffix(filepath.suffix + ".bak"))
+            filepath.write_text(result.transformed_content, encoding="utf-8")
+        return result
 
     transformed = original
     applied: list[str] = []
@@ -171,8 +173,7 @@ def apply_ast_transform_to_string(
     passed in-memory.
     """
     if rule_registry is None:
-        from automigrate.transforms.angular_control_flow.rules import registry as _ang_reg
-        rule_registry = _ang_reg
+        return _angular_result(template, "<string>", pattern_id)
     reg = rule_registry
     original = template
     transformed = original
@@ -239,6 +240,18 @@ def _cleanup_orphaned_ng_templates(transformed: str, original: str) -> str:
         transformed = template_pattern.sub("\n", transformed)
 
     return transformed
+
+
+def _angular_result(source, filename, pattern):
+    from automigrate.adapters.angular.parser import analyze
+
+    result = analyze(source, None if pattern == "all" else pattern)
+    output = result["output"]
+    return TransformResult(
+        file_path=filename, original_content=source, transformed_content=output,
+        patterns_applied=result["applied"], patterns_skipped_ambiguous=result["skipped"],
+        diff=_generate_diff(source, output, filename), success=True,
+    )
 
 
 def _generate_diff(original: str, transformed: str, filepath: str) -> str:

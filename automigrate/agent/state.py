@@ -45,6 +45,7 @@ class FileTask(BaseModel):
     file_path: str
     strategy: str | None = None  # "deterministic" or "ambiguous"
     complexity: str | None = None
+    review_reason: str = ''
 
 
 class MigrationReport(BaseModel):

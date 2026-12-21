@@ -94,10 +94,10 @@ automigrate rollback ./my-project                       # latest backed-up run u
 automigrate rollback ./my-project --run-dir ./custom/run_example
 ```
 
-#### Angular Adapter — Production Ready
+#### Angular Adapter — Control-flow release in progress
 - **Migrations:** `control_flow` (default), `standalone_components`
 - **Detection:** package.json `@angular/core`, `angular.json`, `.angular/` dir, or HTML files containing `*ngIf`/`*ngFor` (works for bare fixture directories too)
-- **Deterministic rules:** `ngif_simple`, `ngif_else`, `ngif_then_else`, `ngfor_simple`, `ngfor_trackby`, `ngfor_locals`, `ngswitch`
+- **Parser-backed rules** cover simple conditions, aliases, single-use static fallbacks, loops with tracking and locals, and switches with distinct literal cases. See the [Phase 3 limits](#phase-3--build-parser-backed-angular-control-flow-rules).
 - **Ambiguous:** `ngif_async_pipe` → routes to LLM with bundled docs
 - **Validators:** tsc `--noEmit`, eslint
 - **Test command:** `ng test --watch=false` → `npm test` fallback
@@ -239,6 +239,7 @@ flowchart TD
 git clone https://github.com/Mihir205/Reforge.git
 cd Reforge
 pip install -e .
+npm ci --prefix fixtures/angular-baseline --ignore-scripts
 
 # (Optional) Start Ollama for LLM transforms
 ollama pull qwen2.5-coder:7b
@@ -378,13 +379,13 @@ The initial target is a syntax migration within **Angular 20.3.0**. Both source 
 
 The [legacy template](fixtures/angular-baseline/before.html) and [handwritten target](fixtures/angular-baseline/after.html) compile as separate Angular components. The [server rendering tests](fixtures/angular-baseline/render.test.mjs) compare both against expected HTML for two input states. Phase 3 will test generated edits against this reference.
 
-From the repository root, run the following in a disposable checkout because existing Python tests write to `reports/run_test`.
+From the repository root, run the following in a disposable checkout because existing Python tests write to `reports/run_test`. Install the compiler before running Python tests.
 
 ```sh
+npm ci --prefix fixtures/angular-baseline --ignore-scripts
 python -m pytest -q -rx
 python -m pytest tests/test_angular_baseline.py -q
 cd fixtures/angular-baseline
-npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm test
 ```
@@ -410,6 +411,12 @@ Phase 2 records per-attempt checks, test output and diffs in `report.json`. Secr
 Integrate Angular template parsing behind the adapter for external HTML templates. Verify how the parser exposes legacy directives and use source spans for targeted edits. Keep candidate discovery independent of deterministic rules. For each supported pattern, define the match, safety preconditions, and edit. Preserve aliases, loop locals, tracking expressions, nested elements, switch hosts where required, and shared templates. Use Angular's migration as a reference where applicable and route uncertain cases to review.
 
 **Done when** every supported pattern has a passing before-and-after fixture, migrated fixtures pass their Angular checks, a second migration makes no changes, and unsafe reference cases are preserved and reported.
+
+The Angular adapter uses Node and the pinned Angular compiler in `fixtures/angular-baseline`. Set `REFORGE_ANGULAR_ROOT` to another directory containing `node_modules/@angular/compiler` when running outside the checkout. The compiler supplies microsyntax bindings and HTML source spans. Reforge reparses the candidate before applying it. Explicit custom rule registries still use the legacy engine.
+
+Run `automigrate migrate fixtures/angular-baseline` on a disposable copy. The [automatic fixture](fixtures/angular-baseline/automatic.html) uses separate static fallbacks and should migrate. The [shared reference fixture](fixtures/angular-baseline/before.html) should produce a review ticket. Both are rendered alongside the handwritten target by `npm test`. A rescan should find only the shared reference fixture. Roll back with `automigrate rollback fixtures/angular-baseline`.
+
+Automatic fallback inlining is limited to a single use of a simple top-level template with static content. Reference checks cover the external HTML file only. Shared or unresolved references, implicit closing tags, and mixed or dynamic switch cases require review. One uncertain match preserves the entire file.
 
 ### Phase 4 — Make the LLM fallback usable
 
