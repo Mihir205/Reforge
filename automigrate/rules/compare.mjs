@@ -29,7 +29,7 @@ function compare({before, after}) {
   const condition = binding.value.source.trim();
   if (!target) {
     if (after) throw Error('Missing output template');
-    return {eligible: true};
+    return {eligible: true, host: host.name, condition};
   }
   const result = parseTemplate(target, 'after.html');
   const block = result.nodes[0];

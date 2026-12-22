@@ -150,6 +150,25 @@ class AngularAdapter(FrameworkAdapter):
 
     # ── Deterministic rules ───────────────────────────────────────────────────
 
+    def apply_candidate(self, rule, source: str) -> str:
+        """Execute only the reviewed, single-host conditional edit contract."""
+        from automigrate.rules.learn import inspect_pairs
+        from automigrate.rules.schema import Candidate
+        from .parser import analyze
+
+        checked = Candidate.model_validate(rule.model_dump())
+        match, = inspect_pairs([{"before": source, "after": ""}])
+        if not match.get("eligible") or checked.host not in ("*", match["host"]):
+            return source
+        parsed = analyze(source, "ngif_simple")
+        if parsed["skipped"] or parsed["applied"] != ["ngif_simple"]:
+            return source
+        output = parsed["output"]
+        proof, = inspect_pairs([{"before": source, "after": output}])
+        if not proof.get("eligible") or proof["edits"] != checked.operations:
+            raise ValueError("Generated edit did not preserve the matched element and condition")
+        return output
+
     def discover_candidates(self, source: str, migration_type: str) -> list[dict]:
         if migration_type != "control_flow":
             return super().discover_candidates(source, migration_type)

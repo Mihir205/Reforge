@@ -1,0 +1,103 @@
+"""Exercise the bounded edit on independent examples before enabling approval."""
+
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+from automigrate.adapters.registry import get_adapter
+from automigrate.analysis.index import CompilerParser
+from .learn import compare
+from .registry import check_conflicts
+
+
+def validate(db, candidate):
+    check_conflicts(db, candidate)
+    facts = compare(candidate.examples, candidate.negatives)
+    if candidate.host != "*" and any(f["host"] != candidate.host for f in facts):
+        raise ValueError("Candidate scope excludes a training example")
+    return {"schema": True, "examples": len(facts), "negatives": len(candidate.negatives)}
+
+
+def compile_fixture(template):
+    """Compile only our controlled held-out fixture. Never run model-provided tests."""
+    root = CompilerParser().root.resolve()
+    modules = root / "node_modules"
+    compiler = modules / "@angular/compiler-cli/bundles/src/bin/ngc.js"
+    version = json.loads((modules / "@angular/core/package.json").read_text())["version"]
+    if version != "20.3.0" or not compiler.is_file():
+        raise ValueError("Install the Angular 20.3.0 baseline fixture with npm ci")
+    cache = root / ".reforge"
+    cache.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=cache) as temp:
+        folder = Path(temp)
+        (folder / "package.json").write_text('{"type":"module"}')
+        (folder / "tsconfig.json").write_text(json.dumps({
+            "compilerOptions": {"target": "ES2022", "module": "NodeNext", "strict": True,
+                                "experimentalDecorators": True},
+            "angularCompilerOptions": {"strictTemplates": True}, "files": ["check.ts"],
+        }))
+        (folder / "check.html").write_text(template, encoding="utf-8")
+        (folder / "check.ts").write_text("""
+import {Component, inject, InjectionToken} from '@angular/core';
+export const VISIBLE = new InjectionToken<boolean>('visible');
+@Component({selector:'check-root', templateUrl:'./check.html'})
+export class Check {
+  visible = inject(VISIBLE);
+  label = 'Apricot';
+}
+""")
+        (folder / "render.mjs").write_text("""
+import 'zone.js/node';
+import '@angular/compiler';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideServerRendering, renderApplication } from '@angular/platform-server';
+import assert from 'node:assert/strict';
+import { Check, VISIBLE } from './check.js';
+for (const visible of [true, false]) {
+  const html = await renderApplication(
+    context => bootstrapApplication(Check, {
+      providers: [provideServerRendering(), {provide: VISIBLE, useValue: visible}]
+    }, context), {document:'<check-root></check-root>', url:'/'});
+  assert.equal(html.includes('data-rule="held-out"'), visible);
+  assert.equal(html.includes('<strong>Apricot</strong>'), visible);
+}
+""")
+        for script in (compiler, folder / "render.mjs"):
+            result = subprocess.run(["node", str(script)], cwd=folder, capture_output=True,
+                                    encoding="utf-8", timeout=90)
+            if result.returncode:
+                raise ValueError(f"{script.name} failed: {(result.stderr or result.stdout)[:1200]}")
+
+
+def exercise(db, candidate):
+    checks = validate(db, candidate)
+    transform = get_adapter(candidate.framework).apply_candidate
+    for pair in candidate.examples:
+        output = transform(candidate, pair.before)
+        if output == pair.before or transform(candidate, output) != output:
+            raise ValueError("A training case failed matching or idempotence")
+
+    tag = "section" if candidate.host == "*" else candidate.host
+    if not re.fullmatch("div|section|article|aside|span|p|main|li|header|footer|b|i|strong|h[1-6]", tag):
+        raise ValueError("No controlled render fixture for this host")
+    body = "<strong>{{ label }}</strong>"
+    source = f'<{tag} data-rule="held-out" *ngIf="visible">{body}</{tag}>'
+    expected = f'@if (visible) {{ <{tag} data-rule="held-out">{body}</{tag}> }}'
+    if any(e.before.strip() == source for e in candidate.examples):
+        raise ValueError("Held-out example overlaps training data")
+    output = transform(candidate, source)
+    if output != expected or transform(candidate, output) != output:
+        raise ValueError("Held-out output or idempotence mismatch")
+    negatives = [*candidate.negatives, f'<{tag} *ngIf="value as item">item</{tag}>',
+                 f'<{tag} *ngIf="visible; else other">Text</{tag}>',
+                 f'<{tag} *ngIf="stream | async">Text</{tag}>']
+    if candidate.host != "*":
+        other = "aside" if tag != "aside" else "span"
+        negatives.append(f'<{other} *ngIf="visible">Other</{other}>')
+    if any(transform(candidate, text) != text for text in negatives):
+        raise ValueError("Rule modified a negative case")
+    compile_fixture(output)
+    return dict(checks, held_out=1, negatives=len(negatives), idempotent=True,
+                compiled=True, render_states=2)

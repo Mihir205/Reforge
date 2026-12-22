@@ -1,4 +1,4 @@
-"""Commands for proposing, learning and inspecting inactive candidates."""
+"""Commands for learning, reviewing and applying versioned rules."""
 
 from contextlib import contextmanager
 from hashlib import sha256
@@ -10,7 +10,7 @@ import subprocess
 import click
 
 from .learn import DEFAULTS, learn, paired_examples
-from .registry import candidates, register, registry
+from .registry import approve, candidates, get_candidate, lifecycle, register, registry, transition
 from .schema import Evidence
 
 
@@ -18,7 +18,7 @@ from .schema import Evidence
 @click.option("--db", type=click.Path(path_type=Path), default=".reforge/rules.sqlite3")
 @click.pass_context
 def rules(ctx, db):
-    """Manage inactive migration rule candidates."""
+    """Manage candidate validation, approval and execution."""
     ctx.obj = db
 
 
@@ -34,7 +34,7 @@ def opened(path):
 def save(db, candidate):
     stored, outcome = register(db, candidate)
     click.echo(json.dumps(dict(id=stored.id, version=stored.version,
-                               status=stored.status, outcome=outcome)))
+                               status=lifecycle(db, stored)[0], outcome=outcome)))
 
 
 @rules.command("learn")
@@ -72,7 +72,8 @@ def generate(db, framework, migration, project, docs_db, model, rule_id):
 def list_rules(db):
     """List all candidate versions."""
     with opened(db) as conn:
-        click.echo(json.dumps([c.model_dump(include={"id", "version", "status", "host", "selector"})
+        click.echo(json.dumps([c.model_dump(include={"id", "version", "host", "selector"})
+                               | {"status": lifecycle(conn, c)[0]}
                                for c in candidates(conn)], indent=2))
 
 
@@ -83,8 +84,82 @@ def list_rules(db):
 def inspect_rule(db, rule_id, version):
     """Print the latest or selected candidate as JSON."""
     with opened(db) as conn:
-        for candidate in candidates(conn):
-            if candidate.id == rule_id and (version is None or version == candidate.version):
-                click.echo(candidate.model_dump_json(indent=2))
-                return
-        raise click.ClickException("Unknown candidate or version")
+        candidate = get_candidate(conn, rule_id, version)
+        status, checks = lifecycle(conn, candidate)
+        click.echo(json.dumps(candidate.model_dump() | {"status": status, "checks": checks}, indent=2))
+
+
+def versioned(command):
+    command = click.option("--version", type=click.IntRange(1), required=True)(command)
+    return click.argument("rule_id")(command)
+
+
+@rules.command("validate")
+@versioned
+@click.pass_obj
+def validate_rule(db, rule_id, version):
+    """Check the schema, evidence, match scope and conflicts."""
+    from .validation import validate
+
+    with opened(db) as conn:
+        click.echo(json.dumps(validate(conn, get_candidate(conn, rule_id, version))))
+
+
+@rules.command("test")
+@versioned
+@click.pass_obj
+def test_rule(db, rule_id, version):
+    """Test positive and negative cases, compile and render the held-out edit."""
+    from .validation import exercise
+
+    with opened(db) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        rule = get_candidate(conn, rule_id, version)
+        transition(conn, rule, "inactive", {})
+        conn.commit()
+        checks = exercise(conn, rule)
+        conn.execute("BEGIN IMMEDIATE")
+        if lifecycle(conn, rule)[0] != "inactive":
+            raise ValueError("Rule status changed during testing")
+        transition(conn, rule, "tested", checks)
+        click.echo(json.dumps(checks))
+
+
+@rules.command("approve")
+@versioned
+@click.pass_obj
+def approve_rule(db, rule_id, version):
+    """Explicitly activate one successfully tested version."""
+    with opened(db) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        approve(conn, get_candidate(conn, rule_id, version))
+    click.echo(f"Approved {rule_id} v{version}")
+
+
+@rules.command("disable")
+@versioned
+@click.pass_obj
+def disable_rule(db, rule_id, version):
+    """Block further use until retested and approved."""
+    with opened(db) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        rule = get_candidate(conn, rule_id, version)
+        transition(conn, rule, "disabled", lifecycle(conn, rule)[1])
+    click.echo(f"Disabled {rule_id} v{version}")
+
+
+@rules.command("apply")
+@versioned
+@click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--output-dir", default="reports", type=click.Path(path_type=Path))
+@click.pass_obj
+def apply_version(db, rule_id, version, project, output_dir):
+    """Apply an approved rule as one reversible project change."""
+    from .execution import apply_rule
+
+    with opened(db) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        result = apply_rule(conn, get_candidate(conn, rule_id, version), project, output_dir)
+    click.echo(json.dumps(result))
+    if result["status"] not in {"applied", "no_matches"}:
+        raise click.exceptions.Exit(1)

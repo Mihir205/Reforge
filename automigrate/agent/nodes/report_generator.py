@@ -47,6 +47,10 @@ def _generate_md(report_dict: dict, run_dir: Path) -> str:
         f"|---|---|---|---|---|",
     ]
 
+    if report_dict.get("rule"):
+        rule = report_dict["rule"]
+        lines.insert(5, f"**Rule:** `{rule['id']}` v{rule['version']}")
+
     for f in files:
         status = "✅ Auto-approved" if not f["human_review_required"] else "⚠️ Review required"
         if report_dict.get("dry_run"):
@@ -105,6 +109,7 @@ def report_generator_node(state: MigrationState) -> dict:
         strategy = last.get("strategy", "planned")
         category = last.get("failure_category")
         file_records.append({
+            **({"rule": state["rule"]} if state.get("rule") else {}),
             "file": fp, "strategy": strategy, "confidence_score": score,
             "validation": validation, "attempts": history,
             "retry_count": state.get("retry_counts", {}).get(fp, 0),
@@ -121,6 +126,7 @@ def report_generator_node(state: MigrationState) -> dict:
             )
 
     report_dict = {
+        **({"rule": state["rule"]} if state.get("rule") else {}),
         "run_id": run_id,
         "framework": state.get("framework", "angular"),
         "dry_run": state.get("dry_run", False),

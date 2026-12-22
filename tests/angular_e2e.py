@@ -118,3 +118,50 @@ def test_nested_project_and_failures(project):
     assert record["validation"]["tests"] == "skip"
     assert record["human_review_required"] and record["retry_count"] == 0
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize("project", ["angular-baseline"], indirect=True)
+def test_approved_rule_group(project, monkeypatch):
+    """Exercise the public rule lifecycle with actual compilation and two owned templates."""
+    monkeypatch.setenv("REFORGE_ANGULAR_ROOT", str(project))
+    work = project.parent
+    before, after = work / "inputs", work / "outputs"
+    before.mkdir()
+    after.mkdir()
+    for tag, expression in [("div", "ready"), ("p", "enabled")]:
+        (before / f"{tag}.html").write_text(f'<{tag} *ngIf="{expression}">Hello</{tag}>')
+        (after / f"{tag}.html").write_text(f'@if ({expression}) {{ <{tag}>Hello</{tag}> }}')
+    commands = ["rules", "--db", work / "rules.db"]
+    cli(*commands, "learn", "--before", before, "--after", after)
+    version = ["angular_ngif_to_if", "--version", "1"]
+    cli(*commands, "validate", *version)
+    checks = json.loads(cli(*commands, "test", *version))
+    assert checks["compiled"] and checks["render_states"] == 2
+    cli(*commands, "approve", *version)
+
+    originals = {}
+    for name in ["automatic.html", "before.html"]:
+        path = project / name
+        path.write_bytes(b'<h1 *ngIf="ready">Ready</h1>\r\n')
+        originals[path] = path.read_bytes()
+    # The original reference component still checks the full fixture.
+    render = project / "render.test.mjs"
+    render.write_text(render.read_text().replace(
+        "assert.equal(await render(component, ready), expected);",
+        "assert.equal(await render(component, ready), component === After ? expected : "
+        "(ready ? '<h1>Ready</h1>' : ''));"
+    ))
+    args = [*commands, "apply", *version, "--project", project, "--output-dir", work / "runs"]
+    result = json.loads(cli(*args))
+    assert result["changed"] == 2
+    directory = Path(result["run_dir"])
+    report = json.loads((directory / "report.json").read_text())
+    assert report["summary"]["auto_approved"] == 2
+    for item in report["files"]:
+        assert item["rule"]["id"] == version[0] and item["rule"]["version"] == 1
+        assert item["validation"]["tests"] == "pass"
+    assert all(b"@if" in path.read_bytes() for path in originals)
+    assert json.loads(cli(*args))["changed"] == 0
+    cli("rollback", project, "--run-dir", directory)
+    assert all(path.read_bytes() == original for path, original in originals.items())
+    cli(*commands, "disable", *version)

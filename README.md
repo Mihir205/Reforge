@@ -310,7 +310,7 @@ automigrate rules generate --project fixtures/angular-catalog --framework angula
 automigrate rules inspect angular_ngif_to_if
 ```
 
-The default registry is `.reforge/rules.sqlite3`. Use `rules --db PATH` to select another registry. Inspection shows the scope, constraints, examples, provenance and required checks. Identical submissions reuse the existing version. Changed evidence under the same ID creates a new inactive revision. An overlapping selector under another ID is rejected. The migration engine does not execute these candidates. Phase 5 covers held-out validation, approval and execution.
+The default registry is `.reforge/rules.sqlite3`. Use `rules --db PATH` to select another registry. Inspection shows the scope, constraints, examples, provenance and required checks. Identical submissions reuse the existing version. Changed evidence under the same ID creates a new inactive revision. An overlapping selector under another ID is rejected. The standard `migrate` command continues to use built-in rules. Learned rules require explicit approval and a separate `rules apply` invocation.
 
 ### Phase 5 — Rule validation and execution
 
@@ -319,6 +319,29 @@ The default registry is `.reforge/rules.sqlite3`. Use `rules --db PATH` to selec
 **Week 12.** Execute approved versions through adapters in dependency order. Stage multi-file edits together and roll back the whole group on failure. Record rule IDs and versions in reports. Expose `rules validate`, `rules test`, `rules approve` and `rules disable`.
 
 **Acceptance.** Failed and unapproved rules stay inactive. Human approval enables a tested version. Disabling it prevents reuse. Demonstrate recovery after a partial multi-file failure and trace every edit to its rule.
+
+#### Review and run a learned rule
+
+From the repository root, install the Angular validation fixture and use the ID and version returned by `rules learn`. The target project needs Angular 20.3.0 installed and a working test suite.
+
+```sh
+npm ci --prefix fixtures/angular-baseline
+automigrate rules validate angular_ngif_to_if --version 1
+automigrate rules test angular_ngif_to_if --version 1
+automigrate rules inspect angular_ngif_to_if --version 1
+```
+
+Validation checks the examples, scope and conflicts. Testing also verifies negative examples and repeat runs, compiles an independent template and renders it with the condition both true and false. Review the evidence and results before approving. A failed retest leaves the version inactive. Approval applies only to the tested content and version.
+
+```sh
+automigrate rules approve angular_ngif_to_if --version 1
+automigrate rules apply angular_ngif_to_if --version 1 --project ./my-project
+automigrate rules disable angular_ngif_to_if --version 1
+```
+
+Application follows graph dependency order and selects external HTML templates with exactly one known component owner and a single eligible root element. It backs up the group before writing, then checks the edits and runs the project tests. Failed or skipped tests trigger restoration. If another process changes a staged file, recovery preserves that edit and identifies the file for manual review. Each reported edit includes the rule ID, version and digest.
+
+Disabling prevents further use until retesting and approval. To undo a successful run, use `automigrate rollback ./my-project --run-dir ./reports/RUN_ID` with the directory returned by `apply`.
 
 ### Phase 6 — Integration, evaluation and release
 

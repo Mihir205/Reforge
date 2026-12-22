@@ -45,6 +45,8 @@ def test_inactive_versions_and_conflicts(tmp_path):
     assert invoke(tmp_path, *args)["version"] == 2
     assert invoke(tmp_path, "inspect", created["id"])["host"] == "div"
     assert invoke(tmp_path, "inspect", created["id"], "--version", "1") == old
+    assert old.pop("checks") == {}
+    Candidate.model_validate(old)
     for change in ({"status": "active"}, {"operations": ["exec"]}, {"code": "unexpected"},
                    {"preconditions": []}, {"captures": ["element"]}):
         with pytest.raises(ValidationError):

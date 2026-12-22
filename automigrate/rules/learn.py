@@ -39,15 +39,19 @@ def paired_examples(before, after):
     return examples, evidence
 
 
-def compare(examples, negatives):
-    pairs = [e.model_dump() for e in examples] + [{"before": text, "after": ""} for text in negatives]
+def inspect_pairs(pairs):
     result = subprocess.run(
         ["node", str(Path(__file__).with_name("compare.mjs")), str(CompilerParser().root.resolve())],
         input=json.dumps(pairs), capture_output=True, encoding="utf-8", timeout=60,
     )
     if result.returncode:
         raise ValueError("Angular comparison failed: " + result.stderr[:300])
-    facts = json.loads(result.stdout)
+    return json.loads(result.stdout)
+
+
+def compare(examples, negatives):
+    pairs = [e.model_dump() for e in examples] + [{"before": text, "after": ""} for text in negatives]
+    facts = inspect_pairs(pairs)
     for i, fact in enumerate(facts):
         if "error" in fact:
             raise ValueError(f"Example {i + 1}: {fact['error']}")
