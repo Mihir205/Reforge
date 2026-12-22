@@ -19,6 +19,9 @@ PACKAGES = {"@angular/core": "angular", "react": "react", "next": "next", "vue":
 
 
 class SourceFacts(BaseModel):
+    elements: list[dict] = Field(default_factory=list)
+    references: list[dict] = Field(default_factory=list)
+    uses: list[dict] = Field(default_factory=list)
     symbols: list[dict] = Field(default_factory=list)
     imports: list[dict] = Field(default_factory=list)
     exports: list[str] = Field(default_factory=list)

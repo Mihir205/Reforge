@@ -11,9 +11,20 @@ const { parseTemplate } = await import(pathToFileURL(resolve('@angular/compiler'
 function template(text, file) {
   const tree = parseTemplate(text, file);
   const directives = [];
+  const elements = [], references = [], uses = [];
+  function mark(name, span) {
+    return {name, line: span.start.line + 1, column: span.start.col + 1};
+  }
   function visit(nodes) {
     for (const node of nodes) {
+      if (node.name && node.startSourceSpan && node.children) {
+        elements.push(mark(node.name, node.startSourceSpan));
+      }
+      for (const ref of node.references ?? []) references.push(mark(ref.name, ref.sourceSpan));
       for (const attr of [...(node.templateAttrs ?? []), ...(node.inputs ?? [])]) {
+        if (['ngIfElse', 'ngIfThen', 'ngTemplateOutlet'].includes(attr.name) && attr.value?.source) {
+          uses.push(mark(attr.value.source.trim(), attr.sourceSpan));
+        }
         if (/^ng(If|For|Switch)/.test(attr.name)) {
           const start = attr.sourceSpan.start;
           directives.push({name: attr.name, line: start.line + 1, column: start.col + 1});
@@ -26,7 +37,7 @@ function template(text, file) {
     }
   }
   visit(tree.nodes);
-  return {directives, diagnostics: (tree.errors ?? []).map(e => e.toString())};
+  return {directives, elements, references, uses, diagnostics: (tree.errors ?? []).map(e => e.toString())};
 }
 
 function parse(file, text) {

@@ -209,6 +209,27 @@ This second six-phase cycle builds on the Angular release. Angular is the refere
 
 **Acceptance.** Compare forward, reverse and impact queries with known fixture edges. Verify cycles, missing symbols, aliases, lazy routes, export validity and incremental results against a clean rebuild.
 
+#### Using the project index and graph from source
+
+Install the checkout with `python -m pip install -e ".[dev]"` and run `npm ci --prefix fixtures/angular-baseline --ignore-scripts`. The analysis bridges use both TypeScript and the Angular compiler from this installation. If you set `REFORGE_ANGULAR_ROOT`, that directory must contain both packages. Install the target application's own dependencies for TypeScript module resolution.
+
+```sh
+automigrate inspect ./my-project --json-output
+automigrate index ./my-project
+automigrate graph ./my-project
+automigrate dependencies ./my-project --symbol UserComponent
+automigrate dependencies ./my-project --file src/app/user.ts --reverse
+automigrate impact ./my-project --file src/app/user.html
+automigrate graph ./my-project --format mermaid
+automigrate graph ./my-project --format graphml
+```
+
+`inspect` runs in memory. The other commands refresh `.reforge/index.sqlite3` in the target project. Source files stay unchanged. File paths in queries are relative to the project root. JSON edges point from consumer to dependency. Use `--reverse` to find consumers of a file or named symbol. Combine both filters to disambiguate names. Locations are one-based. Impact includes the selected file and all transitive consumers. Migration units list dependencies first and group circular imports together. These groups are planning information.
+
+The graph resolves local TypeScript declarations using the nearest `tsconfig.json` or `jsconfig.json`. It records imports, re-exports, calls, inheritance, type references and literal dynamic imports. External library files are outside the graph. Inspect `unresolved` and `diagnostics` for incomplete coverage. Angular metadata, route and injection patterns use static syntax. Selector matching supports unique element selectors across the index, and named template references use file-local matching. These inferred links can overestimate impact when component or template scopes overlap.
+
+On refresh, changed scripts and their previous consumers are resolved again. Changes to the script inventory or tracked project configuration trigger full script resolution. Template relationships are rebuilt from indexed facts. For a clean rebuild after external dependency changes, remove the generated index database when no commands are using it.
+
 ### Phase 3 — Version-aware migration knowledge
 
 **Week 6.** Ingest official guides, release notes, deprecations, existing codemods, verified examples and user documentation. Record framework, applicable version ranges, source URL or path, retrieval date and content hash.

@@ -302,6 +302,56 @@ def index_project(project_path, json_output):
     _show_index(project_path, True, json_output)
 
 
+def _dependency_snapshot(project_path, file=None):
+    import sqlite3
+    import subprocess
+    from automigrate.analysis.graph import build_graph
+
+    try:
+        snapshot = build_graph(project_path)
+    except (ValueError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if file and file.as_posix() not in snapshot["files"]:
+        raise click.BadParameter("Use an indexed project-relative file path", param_hint="--file")
+    return snapshot
+
+
+@main.command("graph")
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--format", "fmt", type=click.Choice(["json", "mermaid", "graphml"]), default="json")
+def project_graph(project_path, fmt):
+    """Refresh the dependency graph and export it to standard output."""
+    from automigrate.analysis.graph import export_graph
+
+    click.echo(export_graph(_dependency_snapshot(project_path), fmt))
+
+
+@main.command("dependencies")
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--file", type=click.Path(path_type=Path))
+@click.option("--symbol")
+@click.option("--reverse", is_flag=True, help="Find consumers instead of dependencies.")
+def project_dependencies(project_path, file, symbol, reverse):
+    """List direct relationships for a file or named symbol."""
+    from automigrate.analysis.graph import dependencies
+
+    if not file and not symbol:
+        raise click.UsageError("Specify --file or --symbol.")
+    snapshot = _dependency_snapshot(project_path, file)
+    edges = dependencies(snapshot, file.as_posix() if file else None, symbol, reverse)
+    click.echo(json.dumps(edges, indent=2))
+
+
+@main.command("impact")
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--file", required=True, type=click.Path(path_type=Path))
+def project_impact(project_path, file):
+    """Find transitive consumers and dependency-ordered migration groups."""
+    from automigrate.analysis.graph import impact
+
+    click.echo(json.dumps(impact(_dependency_snapshot(project_path, file), file.as_posix()), indent=2))
+
+
 # ---------------------------------------------------------------------------
 # list-frameworks
 # ---------------------------------------------------------------------------
