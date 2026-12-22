@@ -178,6 +178,80 @@ Build the distribution and install it in a clean environment outside the source 
 
 Re-estimate after Phase 1 once the version matrix is set, and after Phase 3 once the parser has been tested against the hardest supported templates.
 
+## Project intelligence and automatic rule generation
+
+This second six-phase cycle builds on the Angular release. Angular is the reference implementation. The parser, index and rule contracts should also support a React proof of concept. The estimates assume one developer working 30 focused hours per week, **14 weeks (420 hours) plus two contingency weeks (60 hours)**. The tasks and commands below describe planned capabilities. Run each phase in order and record the checks and limitations before starting the next.
+
+| Phase | Schedule | Hours | Deliverable |
+|---|---|---:|---|
+| 1. Structural analysis | Weeks 1–2 | 60 | Reusable project index |
+| 2. Dependencies | Weeks 3–5 | 90 | Cross-file graph and impact queries |
+| 3. Knowledge retrieval | Weeks 6–7 | 60 | Versioned migration sources |
+| 4. Rule generation | Weeks 8–10 | 90 | Declarative candidate rules |
+| 5. Validation and execution | Weeks 11–12 | 60 | Approved rule registry and coordinated edits |
+| 6. Integration and release | Weeks 13–14 | 60 | Evaluated CLI workflow and distributions |
+
+### Phase 1 — Project-wide structural analysis
+
+**Week 1.** Add a project walker and a common parser interface. Read package manifests, lockfiles and workspace configuration. Identify frameworks, declared and installed versions, application roots, entry points and source directories. Ignore dependencies and generated output. Use the TypeScript compiler for TS, JS, TSX and JSX, and reuse Angular's template parser for HTML. Keep additional language parsers pluggable.
+
+**Week 2.** Model files, declarations, functions, classes, imports, exports, decorators, modules, components and source locations. Associate inline and external templates with their owners. Store validated records in SQLite. Add `automigrate inspect PROJECT` and `automigrate index PROJECT --json-output` with incremental reuse.
+
+**Acceptance.** Index both Angular fixtures and a multi-application workspace. Verify source locations, template ownership, version evidence, parser diagnostics and a save/reload round trip. Reuse unchanged analysis, invalidate changed files, remove stale entries and run the Angular regressions.
+
+### Phase 2 — Dependency graph and symbol resolution
+
+**Week 3.** Resolve imports, exports, barrel files and path aliases through the TypeScript project configuration. Build forward and reverse edges with explicit unresolved references.
+
+**Week 4.** Use the TypeChecker and Angular template information to connect declarations, calls, inheritance, service injection, NgModules, templates, child components, shared references and routes. Preserve source locations and distinguish inferred relationships.
+
+**Week 5.** Persist the graph, group cycles into strongly connected components, plan coordinated migration units and update impacted edges incrementally. Provide `graph`, `dependencies` and `impact` commands with Mermaid and GraphML exports.
+
+**Acceptance.** Compare forward, reverse and impact queries with known fixture edges. Verify cycles, missing symbols, aliases, lazy routes, export validity and incremental results against a clean rebuild.
+
+### Phase 3 — Version-aware migration knowledge
+
+**Week 6.** Ingest official guides, release notes, deprecations, existing codemods, verified examples and user documentation. Record framework, applicable version ranges, source URL or path, retrieval date and content hash.
+
+**Week 7.** Chunk by topic, combine keyword and embedding search, filter by version and rerank results. Evaluate BM25, Sentence Transformers, ChromaDB and a cross-encoder against a simple baseline. Cache locally and expose `docs ingest`, `docs search`, `docs sync` and `docs list`.
+
+**Acceptance.** Return attributable passages for a predefined question set, reject incompatible versions, verify offline retrieval and measure retrieval quality before and after reranking.
+
+### Phase 4 — Automatic migration rule generation
+
+**Week 8.** Define a versioned Pydantic schema for JSON or YAML rules. Include applicability, AST selectors, captures, preconditions, dependency constraints, allowed edits, validation, fallback and provenance.
+
+**Week 9.** Compare parsed before-and-after examples, derive edit scripts and generalize varying subtrees into captures. Start with conditional wrapping and preserve unrelated attributes and children. Keep evaluation examples separate.
+
+**Week 10.** Supply retrieved evidence, structural differences and graph facts to the LLM. Generate candidate rules and positive and negative examples. Reject invalid schemas and detect duplicates and conflicts. Implement `rules generate`, `rules learn`, `rules list` and `rules inspect`.
+
+**Acceptance.** Generalize multiple examples into a reusable candidate with source references and explicit safety conditions. Store candidates inactive. Allow only declared transformation operations and reject executable model output.
+
+### Phase 5 — Rule validation and execution
+
+**Week 11.** Test candidates in isolated fixtures for matching, expected edits, negative examples, syntax, binding preservation, idempotence, conflicts, compilation and regression behavior. Include independently prepared unseen examples.
+
+**Week 12.** Execute approved versions through adapters in dependency order. Stage multi-file edits together and roll back the whole group on failure. Record rule IDs and versions in reports. Expose `rules validate`, `rules test`, `rules approve` and `rules disable`.
+
+**Acceptance.** Failed and unapproved rules stay inactive. Human approval enables a tested version. Disabling it prevents reuse. Demonstrate recovery after a partial multi-file failure and trace every edit to its rule.
+
+### Phase 6 — Integration, evaluation and release
+
+**Week 13.** Connect indexing, impact analysis, knowledge retrieval, rule generation, validation and execution to LangGraph, reporting and rollback. Provide a version-aware dry run that proposes missing rules and lists unsupported operations.
+
+**Week 14.** Benchmark full and incremental analysis on larger Angular projects. Measure retrieval quality, model latency and token use. Demonstrate one React migration through the same contracts. Update architecture documentation and release notes, build distributions and verify clean installation.
+
+| Proposed release metric | Target |
+|---|---:|
+| Supported file indexing coverage | ≥95% |
+| Supported dependency resolution accuracy | ≥95% |
+| Candidate detection precision | ≥95% |
+| Generated rule success on held-out examples | ≥90% |
+| Idempotence and rollback on release fixtures | 100% each |
+| Incorrect automatic approvals and existing regression failures | 0 |
+
+**Acceptance.** Publish measured results with dataset sizes, denominators and known limitations. Demonstrate the complete CLI path, graph-based impact analysis, approved rule reuse and recovery in a clean installation.
+
 ## Future Improvements
 
 ### High Priority
