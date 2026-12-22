@@ -107,13 +107,14 @@ def apply_ast_transform(
 
         applied_in_pass = False
         for rule, match in matches:
+            rule_id = getattr(rule.id, "value", rule.id)
             # If a specific pattern was requested, skip others
-            if pattern_id and rule.id.value != pattern_id:
+            if pattern_id and rule_id != pattern_id:
                 continue
 
             if not rule.is_deterministic:
-                if rule.id.value not in skipped:
-                    skipped.append(rule.id.value)
+                if rule_id not in skipped:
+                    skipped.append(rule_id)
                 continue
 
             # Apply the transform
@@ -129,12 +130,12 @@ def apply_ast_transform(
                     patterns_skipped_ambiguous=skipped,
                     diff="",
                     success=False,
-                    error=f"Transform {rule.id.value} failed: {e}",
+                    error=f"Transform {rule_id} failed: {e}",
                 )
 
             # Replace the matched region
             transformed = transformed[: match.start()] + replacement + transformed[match.end() :]
-            applied.append(rule.id.value)
+            applied.append(rule_id)
             applied_in_pass = True
             break  # restart scanning from the beginning after each transform
 
@@ -188,18 +189,19 @@ def apply_ast_transform_to_string(
 
         applied_in_pass = False
         for rule, match in matches:
-            if pattern_id and rule.id.value != pattern_id:
+            rule_id = getattr(rule.id, "value", rule.id)
+            if pattern_id and rule_id != pattern_id:
                 continue
 
             if not rule.is_deterministic:
-                if rule.id.value not in skipped:
-                    skipped.append(rule.id.value)
+                if rule_id not in skipped:
+                    skipped.append(rule_id)
                 continue
 
             assert rule.transform_fn is not None
             replacement = rule.transform_fn(match, transformed)
             transformed = transformed[: match.start()] + replacement + transformed[match.end() :]
-            applied.append(rule.id.value)
+            applied.append(rule_id)
             applied_in_pass = True
             break
 

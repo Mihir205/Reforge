@@ -128,6 +128,7 @@ def report_generator_node(state: MigrationState) -> dict:
     report_dict = {
         **({"rule": state["rule"]} if state.get("rule") else {}),
         "run_id": run_id,
+        **({"impacts": state["impacts"]} if state.get("impacts") else {}),
         "framework": state.get("framework", "angular"),
         "dry_run": state.get("dry_run", False),
         "timestamp": datetime.now().isoformat(),

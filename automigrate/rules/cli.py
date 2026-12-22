@@ -148,6 +148,22 @@ def disable_rule(db, rule_id, version):
     click.echo(f"Disabled {rule_id} v{version}")
 
 
+@rules.command("dry-run")
+@click.argument("project", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--docs-db", type=click.Path(path_type=Path), default=".reforge/knowledge.sqlite3",
+              envvar="REFORGE_DOCS_DB")
+@click.pass_obj
+def dry_run(db, project, docs_db):
+    """Preview Angular template impacts and missing rules without editing sources."""
+    from .workflow import planning
+
+    try:
+        result = planning.invoke(dict(root=project.resolve(), db=db, docs=docs_db))
+    except (ValueError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(json.dumps(result, indent=2))
+
+
 @rules.command("apply")
 @versioned
 @click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
@@ -155,11 +171,13 @@ def disable_rule(db, rule_id, version):
 @click.pass_obj
 def apply_version(db, rule_id, version, project, output_dir):
     """Apply an approved rule as one reversible project change."""
-    from .execution import apply_rule
+    from .workflow import execution
 
-    with opened(db) as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        result = apply_rule(conn, get_candidate(conn, rule_id, version), project, output_dir)
+    try:
+        result = execution.invoke(dict(db=db, rule_id=rule_id, version=version,
+                                       root=project, output=output_dir))
+    except (ValueError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
     click.echo(json.dumps(result))
     if result["status"] not in {"applied", "no_matches"}:
         raise click.exceptions.Exit(1)

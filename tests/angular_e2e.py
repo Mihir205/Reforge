@@ -152,11 +152,20 @@ def test_approved_rule_group(project, monkeypatch):
         "(ready ? '<h1>Ready</h1>' : ''));"
     ))
     args = [*commands, "apply", *version, "--project", project, "--output-dir", work / "runs"]
+    preview = ["dry-run", project, "--docs-db", work / "knowledge.db"]
+    proposed = json.loads(cli("rules", "--db", work / "empty.db", *preview))
+    assert len(proposed["proposals"][0]["files"]) == 2
+    assert json.loads(cli("rules", "--db", work / "empty.db", "list")) == []
+    planned = json.loads(cli(*commands, *preview))
+    assert not planned["proposals"] and len(planned["matches"]) == 2
+    assert all(m["rule"]["version"] == 1 and len(m["affected"]) >= 2 for m in planned["matches"])
+    assert all(path.read_bytes() == original for path, original in originals.items())
     result = json.loads(cli(*args))
     assert result["changed"] == 2
     directory = Path(result["run_dir"])
     report = json.loads((directory / "report.json").read_text())
     assert report["summary"]["auto_approved"] == 2
+    assert len(report["impacts"]) == 2
     for item in report["files"]:
         assert item["rule"]["id"] == version[0] and item["rule"]["version"] == 1
         assert item["validation"]["tests"] == "pass"

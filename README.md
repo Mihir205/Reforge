@@ -1,6 +1,6 @@
 # Reforge — Angular control-flow migration
 
-Reforge is a Python CLI that migrates external Angular templates from `*ngIf`, `*ngFor` and `ngSwitch` to block syntax. Version 0.1.0 targets **Angular 20.3.0** with an existing npm test script. The migration keeps the Angular dependency version fixed.
+Reforge is a Python CLI that migrates external Angular templates from `*ngIf`, `*ngFor` and `ngSwitch` to block syntax. Version 0.2.0 targets **Angular 20.3.0** with an existing npm test script. The migration keeps the Angular dependency version fixed.
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#phase-1-results-and-support-matrix) · [Release checks](#run-the-angular-release-checks)
 
@@ -13,8 +13,8 @@ Use Python 3.11 or later in an activated virtual environment. The reference envi
 Run these PowerShell commands from the directory containing the wheel. The parser bridge ships in the wheel and uses a separately installed Angular compiler. Keep the compiler directory outside your migration target.
 
 ```powershell
-python -m pip install ./automigrate-0.1.0-py3-none-any.whl
-npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0
+python -m pip install ./automigrate-0.2.0-py3-none-any.whl
+npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2
 $env:REFORGE_ANGULAR_ROOT = (Resolve-Path ./reforge-compiler).Path
 automigrate ingest --framework angular
 ```
@@ -359,6 +359,27 @@ Disabling prevents further use until retesting and approval. To undo a successfu
 | Incorrect automatic approvals and existing regression failures | 0 |
 
 **Acceptance.** Publish measured results with dataset sizes, denominators and known limitations. Demonstrate the complete CLI path, graph-based impact analysis, approved rule reuse and recovery in a clean installation.
+
+#### Phase 6 workflow and architecture
+
+Run `automigrate rules dry-run ./my-project` before learning a rule and again after approval. This advisory LangGraph workflow updates local indexes and caches without changing application sources or registering proposals. It reads the installed Angular version, builds the project graph, retrieves compatible guide passages and checks external HTML templates in dependency order. The JSON shows affected files, matching approved versions, uncovered simple conditionals and unsupported operations. A proposal uses bundled pairs and passes through schema and example checks. It still needs the separate learning or generation, testing and approval steps above. The planner does not contact a model.
+
+The execution graph rechecks the selected version and validates its examples. The execution step locks the registry, confirms approval again, runs the adapter and records reverse dependency impacts in `report.json`. The existing run directory supports rollback. Preview matches describe structural eligibility, so execution can still reject an edit during validation. The installed workflow needs TypeScript and the Angular compiler, runtime and server renderer listed in the wheel setup.
+
+The React Router demonstration uses `get_adapter("react").get_rule_registry("router_v5_to_v6")` and the shared `apply_ast_transform` interface. It converts a complete standalone default function returning `<Redirect to="/home" />` into one returning `<Navigate replace to="/home" />`, updating the import. Dynamic destinations, extra props and surrounding code are excluded. This is a source transformation test only. The learned-rule workflow remains Angular-specific.
+
+#### Local evaluation
+
+Run `python -m automigrate.eval.release --model qwen2.5-coder:3b` with the fixture dependencies installed. Omit the model option for offline analysis and retrieval. The benchmark creates two temporary Angular component chains, each with one external template per component and one relative import per adjacent pair. Half the templates contain a simple condition and half contain aliases. Incremental analysis changes text in one template.
+
+| Components | Indexed files | Expected local edges found | Correct positive predictions | Full analysis | Incremental |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 200/200 | 199/199 | 50/50 | 2.182 s | 0.341 s |
+| 500 | 1,000/1,000 | 999/999 | 250/250 | 5.783 s | 0.692 s |
+
+Both runs had zero extra local import or template edges and unchanged edge sets after the edit. BM25 returned the matching guide section first for 3/3 exact directive names. One local Ollama call took 4.172 s with 2,080 input and 81 output tokens. The candidate built with that proposal passed 1/1 held-out template, both render states, seven negatives and repeat application. These are single local observations on synthetic projects and a small guide. They cannot establish production accuracy, general model quality or typical latency.
+
+The release suite passed 111/111 checks. Across the three Angular scenarios (baseline, nested catalog and learned-rule group), rollback restored the original bytes in 3/3 runs. Both repeat runs made no further edits to migrated templates (2/2). The catalog rescan found zero remaining patterns. No incorrect approvals were observed among the four accepted file edits. The shared-reference case, broken binding and missing test command all stayed unapproved (3/3). These counts describe the fixtures only.
 
 ## Future Improvements
 

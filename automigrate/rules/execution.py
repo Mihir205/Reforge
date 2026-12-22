@@ -12,7 +12,7 @@ from automigrate.agent.graph import encode_candidate
 from automigrate.agent.nodes.confidence_calculator import AUTO_APPROVE_THRESHOLD, calculate_confidence
 from automigrate.agent.nodes.report_generator import report_generator_node
 from automigrate.agent.state import TestResult
-from automigrate.analysis.graph import build_graph
+from automigrate.analysis.graph import build_graph, impact
 from automigrate.mcp_server.tools.run_test_suite import run_test_suite
 from automigrate.mcp_server.tools.secrets_scan import run_secrets_scan
 from automigrate.mcp_server.tools.static_validation import run_static_validation
@@ -20,7 +20,7 @@ from automigrate.mcp_server.tools.verification_agent import run_verification_age
 from .registry import digest, lifecycle, check_conflicts
 
 
-def plan(root, rule):
+def plan(root, rule, impacts=None):
     manifest = root / "node_modules/@angular/core/package.json"
     if not manifest.is_file() or json.loads(manifest.read_text())["version"] != rule.target_version:
         raise ValueError(f"Rule requires installed Angular {rule.target_version}")
@@ -47,6 +47,8 @@ def plan(root, rule):
             if not run_secrets_scan(name, output).passed:
                 raise ValueError(f"Secrets check blocked {name}")
             edits[name] = (original, encode_candidate(original, output))
+            if impacts is not None:
+                impacts[name] = impact(graph, name)["affected"]
     return edits
 
 
@@ -55,13 +57,14 @@ def apply_rule(db, rule, project: Path, output: Path):
         raise ValueError("Only an approved, active version can be applied")
     check_conflicts(db, rule)
     root = project.resolve()
-    edits = plan(root, rule)
+    impacts = {}
+    edits = plan(root, rule, impacts)
     if not edits:
         return {"changed": 0, "status": "no_matches"}
     run_id = "run_" + uuid4().hex
     folder = output / run_id
     state = dict(project_path=str(root), framework=rule.framework, migration_type=rule.migration,
-                 output_dir=str(output), run_id=run_id, attempts={}, confidence_scores={},
+                 output_dir=str(output), run_id=run_id, attempts={}, confidence_scores={}, impacts=impacts,
                  rule={"id": rule.id, "version": rule.version, "digest": digest(rule)})
     checks = {}
     tests = TestResult(passed=False, skipped=True, failed=0, total=0, logs="Skipped")

@@ -11,7 +11,8 @@ Detection: looks for "react" in package.json dependencies.
 Current status:
   - class_to_hooks: LLM-only path (no deterministic rules yet). The LLM is
     guided by high-quality few-shot examples and bundled migration docs.
-  - Other migrations: scaffold only (docs + prompt, no rules).
+  - router_v5_to_v6: a standalone static Redirect component.
+  - cra_to_vite: scaffold only.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 from typing import Callable
 
 from automigrate.adapters.base import FrameworkAdapter, MigrationDescriptor
-from automigrate.transforms.base_rules import RuleRegistry
+from automigrate.transforms.base_rules import PatternComplexity, RuleRegistry, TransformRule
 
 _DOCS_DIR = Path(__file__).parent / "docs"
 
@@ -113,12 +114,19 @@ class ReactAdapter(FrameworkAdapter):
     # ── Deterministic rules ───────────────────────────────────────────────────
 
     def get_rule_registry(self, migration_type: str) -> RuleRegistry:
-        """No deterministic rules yet — all transformations use the LLM path.
-
-        Future: add regex/AST rules for simple patterns like:
-          - `this.state = { ... }` → useState
-          - `componentDidMount` → useEffect(() => {...}, [])
-        """
+        """Match only complete modules with a literal absolute redirect destination."""
+        if migration_type == "router_v5_to_v6":
+            return RuleRegistry([TransformRule(
+                id="static_redirect", complexity=PatternComplexity.SIMPLE,
+                description="Preserve v5 redirect history replacement in React Router v6",
+                detect_pattern=(
+                    r"""\A\s*import\s+\{\s*Redirect\s*\}\s+from\s+(['"])react-router-dom\1;\s*"""
+                    r"export default function [A-Z]\w*\(\)\s*\{\s*return\s+"
+                    r"""<Redirect\s+to=(['"])/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]*\2\s*/>;\s*\}\s*\Z"""
+                ),
+                transform_fn=lambda match, _: match[0].replace("Redirect", "Navigate", 1)
+                .replace("<Redirect", "<Navigate replace", 1),
+            )])
         return RuleRegistry(rules=[])
 
     # ── RAG docs ─────────────────────────────────────────────────────────────

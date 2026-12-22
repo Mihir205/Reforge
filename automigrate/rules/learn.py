@@ -64,7 +64,8 @@ def compare(examples, negatives):
     return positive
 
 
-def propose(model, facts, passages, graph_facts):
+def propose(model, facts, passages, graph_facts, *, metrics=None):
+    from time import perf_counter
     from langchain_ollama import ChatOllama
     from ollama import ResponseError
 
@@ -87,7 +88,10 @@ def propose(model, facts, passages, graph_facts):
         "Output the changed JSON only."
     )
     try:
+        start = perf_counter()
         response = client.invoke(prompt)
+        if metrics is not None:
+            metrics.update(seconds=round(perf_counter() - start, 3), usage=response.usage_metadata)
     except ResponseError as exc:
         raise ValueError(f"Ollama returned {exc.status_code}: {exc.error[:250]}") from exc
     except Exception as exc:

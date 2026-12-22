@@ -1,3 +1,9 @@
+# Reforge 0.2.0 — Project analysis and reviewed rules
+
+This release candidate adds incremental project indexing, dependency and impact queries, version-filtered retrieval, rule learning and optional local Ollama proposals. Use `automigrate rules dry-run PROJECT` to inspect coverage. Execution requires explicit version approval and records affected files, rule provenance and reversible backups.
+
+Learned rules currently cover single-owner external templates with one simple Angular 20.3.0 conditional. The React Router example exercises a standalone source transformation only. The [evaluation](README.md#local-evaluation) describes synthetic workloads and limitations. Use the updated [installation instructions](README.md#from-the-wheel) for compiler and rendering dependencies.
+
 # Reforge 0.1.0 — Angular control-flow preview
 
 The first release targets external HTML templates in Angular 20.3.0 applications. It migrates supported conditional, loop and switch directives, preserves uncertain templates for review and records reversible edits per run.
