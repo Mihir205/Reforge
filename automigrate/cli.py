@@ -34,6 +34,7 @@ load_dotenv()  # Load .env so OLLAMA_MODEL etc. are available
 
 from automigrate.mcp_server.tools.scan_project import scan_project
 from automigrate.knowledge.cli import docs
+from automigrate.rules.cli import rules
 from automigrate.mcp_server.tools.apply_ast_transform import apply_ast_transform
 
 console = Console()
@@ -259,6 +260,7 @@ def main():
 
 
 main.add_command(docs)
+main.add_command(rules)
 
 
 def _show_index(project_path, persist, json_output):

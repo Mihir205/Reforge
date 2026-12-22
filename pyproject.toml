@@ -42,6 +42,7 @@ include = ["automigrate*"]
 
 [tool.setuptools.package-data]
 "automigrate.analysis" = ["*.mjs"]
+"automigrate.rules" = ["*.mjs"]
 "automigrate.adapters.angular" = ["*.mjs", "docs/*.md"]
 "automigrate.adapters.react" = ["docs/*.md"]
 "automigrate.rag" = ["data/*.md"]

@@ -286,6 +286,32 @@ The migration command still uses its bundled adapter guide. Connecting retrieved
 
 **Acceptance.** Generalize multiple examples into a reusable candidate with source references and explicit safety conditions. Store candidates inactive. Allow only declared transformation operations and reject executable model output.
 
+#### Learn and inspect an inactive rule
+
+The first rule family covers one external HTML element with a simple `*ngIf` in Angular 20.3.0. The Angular compiler checks that the target is a single `@if` block with the original condition and element. The learner captures the condition and element, removes the directive and describes wrapping the host. It restricts the host to a single tag when all examples use that tag. Examples with different tags produce a wildcard host. The supported edit operations and safety conditions come from a closed schema.
+
+Create two directories containing matching relative HTML paths. Use at least two pairs with different conditions and elements. Keep independent evaluation examples in another directory.
+
+| File | Before | After |
+|---|---|---|
+| `welcome.html` | `<div *ngIf="loggedIn">Welcome</div>` | `@if (loggedIn) { <div>Welcome</div> }` |
+| `notice.html` | `<p class="notice" *ngIf="allowed">{{ title }}</p>` | `@if (allowed) { <p class="notice">{{ title }}</p> }` |
+
+```sh
+automigrate rules learn --before ./examples/before --after ./examples/after
+automigrate rules list
+automigrate rules inspect angular_ngif_to_if --version 1
+```
+
+For model-assisted generation, start Ollama with an installed model. The command uses built-in training pairs, retrieved passages and a summary of the supplied project's graph. It sends these to the configured model, checks the proposed directive and operation, and parses the model's additional positive and negative cases. Shared templates, aliases, async bindings and edits that change unrelated markup fall outside the automatic rule.
+
+```sh
+automigrate rules generate --project fixtures/angular-catalog --framework angular --migration control_flow --model qwen2.5-coder:3b
+automigrate rules inspect angular_ngif_to_if
+```
+
+The default registry is `.reforge/rules.sqlite3`. Use `rules --db PATH` to select another registry. Inspection shows the scope, constraints, examples, provenance and required checks. Identical submissions reuse the existing version. Changed evidence under the same ID creates a new inactive revision. An overlapping selector under another ID is rejected. The migration engine does not execute these candidates. Phase 5 covers held-out validation, approval and execution.
+
 ### Phase 5 — Rule validation and execution
 
 **Week 11.** Test candidates in isolated fixtures for matching, expected edits, negative examples, syntax, binding preservation, idempotence, conflicts, compilation and regression behavior. Include independently prepared unseen examples.
