@@ -28,6 +28,7 @@ reports/review_tickets/
 # --- Node (fixture projects) ---
 node_modules/
 .angular/
+.reforge/
 
 # --- OS ---
 .DS_Store

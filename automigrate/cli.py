@@ -257,6 +257,51 @@ def main():
     pass
 
 
+def _show_index(project_path, persist, json_output):
+    import sqlite3
+    import subprocess
+
+    from automigrate.analysis.index import build_index
+
+    try:
+        index = build_index(project_path, persist=persist)
+    except (ValueError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if json_output:
+        click.echo(index.model_dump_json(indent=2))
+        return
+    click.echo(f"{len(index.files)} files, {index.reused} reused")
+    for app in index.applications:
+        click.echo(f"{app['root']}  {app['name']}  {app.get('frameworks', {})}")
+    for name, facts in index.files.items():
+        click.echo(f"{name}  " + ", ".join(symbol["name"] for symbol in facts.symbols))
+        for component in facts.components:
+            for issue in component.get("inline", {}).get("diagnostics", []):
+                click.echo(f"  {component['name']}: {issue}")
+        for issue in facts.diagnostics:
+            click.echo(f"  {issue}")
+    for issue in index.diagnostics:
+        click.echo(issue)
+    if persist:
+        click.echo(f"Saved {project_path / '.reforge/index.sqlite3'}")
+
+
+@main.command("inspect")
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--json-output", "-j", is_flag=True)
+def inspect_project(project_path, json_output):
+    """Inspect project structure without writing an index."""
+    _show_index(project_path, False, json_output)
+
+
+@main.command("index")
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--json-output", "-j", is_flag=True)
+def index_project(project_path, json_output):
+    """Refresh the project's incremental SQLite index."""
+    _show_index(project_path, True, json_output)
+
+
 # ---------------------------------------------------------------------------
 # list-frameworks
 # ---------------------------------------------------------------------------
