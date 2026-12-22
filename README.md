@@ -238,6 +238,44 @@ On refresh, changed scripts and their previous consumers are resolved again. Cha
 
 **Acceptance.** Return attributable passages for a predefined question set, reject incompatible versions, verify offline retrieval and measure retrieval quality before and after reranking.
 
+#### Search migration sources
+
+Run these commands in the same working directory after installing the current checkout. The default SQLite cache is `.reforge/knowledge.sqlite3`. Set `REFORGE_DOCS_DB` or pass `automigrate docs --db PATH` before the subcommand to share a cache between projects.
+
+```sh
+automigrate docs ingest --framework angular
+automigrate docs ingest --framework react
+automigrate docs ingest fixtures/angular-baseline/after.html --kind example --migration control_flow --source-range "==20.3.0" --target-range "==20.3.0"
+automigrate docs sync --framework angular
+automigrate docs list
+automigrate docs search "ngFor trackBy" --framework angular --migration control_flow --from-version 20.3.0 --to-version 20.3.0
+```
+
+`docs ingest` reads bundled guides or one local UTF-8 file. Select `--kind guide`, `release`, `deprecation`, `codemod`, `example` or `user`. Codemods are indexed as text. Version ranges use Python packaging specifiers such as `>=17,<21`. Omitted ranges are unrestricted. Searches filter only the supplied versions, and include general sources alongside the selected migration. Source applicability is separate from the tested migration support matrix.
+
+`docs sync` downloads the control-flow and standalone guides, control-flow codemod, NgIf deprecation source and release notes from the pinned Angular 20.3.0 repository. A failed refresh rolls back the entire sync. Results include the original URL or path, section heading, starting line, retrieval date, version ranges and SHA-256 digest of indexed content.
+
+Search defaults to offline BM25. For semantic retrieval install `python -m pip install -e ".[knowledge]"`. Cache `sentence-transformers/all-MiniLM-L6-v2` and `BAAI/bge-reranker-v2-m3` locally first. Model loading is local-only. Hybrid mode combines BM25 and embedding rankings. Rerank mode scores the leading candidates with a cross-encoder. SQLite stores reusable embeddings and the optional Chroma backend builds a temporary collection from eligible passages.
+
+```sh
+automigrate docs search "preserve item identity" --mode hybrid
+automigrate docs search "preserve item identity" --mode rerank
+automigrate docs search "preserve item identity" --mode hybrid --backend chroma
+python -m tests.evaluate_knowledge
+```
+
+The [offline benchmark](tests/evaluate_knowledge.py) uses six Angular and four React questions against bundled guides. Each question has one expected heading. These counts measure passage retrieval on this small corpus. Migration accuracy requires a separate evaluation.
+
+| Retrieval mode | Expected heading first | Expected heading in top three |
+|---|---:|---:|
+| Keyword overlap | 6/10 | 8/10 |
+| BM25 | 8/10 | 9/10 |
+| Hybrid, SQLite vectors | 8/10 | 9/10 |
+| Hybrid, Chroma vectors | 8/10 | 9/10 |
+| Hybrid with cross-encoder | 10/10 | 10/10 |
+
+The migration command still uses its bundled adapter guide. Connecting retrieved passages to rule generation and the planner is scheduled for Phases 4 and 6.
+
 ### Phase 4 — Automatic migration rule generation
 
 **Week 8.** Define a versioned Pydantic schema for JSON or YAML rules. Include applicability, AST selectors, captures, preconditions, dependency constraints, allowed edits, validation, fallback and provenance.

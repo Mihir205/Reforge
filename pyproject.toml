@@ -5,6 +5,7 @@ description = "Agentic Framework Migration & Validation System"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "packaging>=23",
     "networkx>=3.2,<4",
     "langgraph>=1,<2",
     "langchain-core>=1,<2",
@@ -19,6 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+knowledge = ["sentence-transformers>=3,<6", "chromadb>=1,<2"]
 evaluation = ["langsmith>=0.1", "ragas>=0.2"]
 dev = [
     "build>=1",
