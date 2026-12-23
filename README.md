@@ -391,6 +391,10 @@ This next release aims to upgrade selected Angular 16–20 applications one majo
 
 **Acceptance.** Show 16 → 17 → 18 → 19 → 20 with per-step prerequisites, commands and verification. Report missing or ambiguous versions and reject unsupported targets. Planning must leave project files unchanged.
 
+Run `automigrate angular-plan ./my-project --target 20` from an activated checkout. The command prints JSON and never runs the suggested updates. Point it at one npm package root. Installed versions take precedence over the npm lockfile and exact manifest versions. A range alone cannot establish the Angular minor. Node comes from the current shell.
+
+Review warnings before proceeding. Each step compares the original environment with the latest listed minor for that major in the [Angular compatibility table](https://angular.dev/reference/versions). Use a Node version compatible with both sides of each step. Coordinate TypeScript changes with the [Angular CLI update](https://angular.dev/cli/update), then build, test and rerun the planner before continuing. Check third-party peer dependencies and the [Angular update guide](https://angular.dev/update-guide) separately. Historical version ranges do not guarantee continued upstream support.
+
 ### Phase 2 — Template migration
 
 **Weeks 3–5 · 90 hours.** Extend compiler-based edits to inline TypeScript templates and external HTML. Cover nested conditions, loops, switches, `ng-template`, `ng-container` and shared references. Preserve bindings, events, escaping and tracking functions.
