@@ -1,8 +1,8 @@
-# Reforge — Angular control-flow migration
+# Reforge — Angular application migration
 
-Reforge is a Python CLI that migrates external Angular templates from `*ngIf`, `*ngFor` and `ngSwitch` to block syntax. Version 0.2.0 targets **Angular 20.3.0** with an existing npm test script. The migration keeps the Angular dependency version fixed.
+Reforge 0.3.0 is a Python CLI for Angular template, standalone and API migrations. It plans upgrades from Angular 16 through 20. Source transformations are verified on **Angular 20.3.0** and keep the dependency version fixed.
 
-[Release notes](RELEASE_NOTES.md) · [Support matrix](#phase-1-results-and-support-matrix) · [Release checks](#run-the-angular-release-checks)
+[Release notes](RELEASE_NOTES.md) · [Support matrix](#angular-030-release-checks) · [Release checks](#run-the-angular-release-checks)
 
 ## Install and run
 
@@ -13,7 +13,7 @@ Use Python 3.11 or later in an activated virtual environment. The reference envi
 Run these PowerShell commands from the directory containing the wheel. The parser bridge ships in the wheel and uses a separately installed Angular compiler. Keep the compiler directory outside your migration target.
 
 ```powershell
-python -m pip install ./automigrate-0.2.0-py3-none-any.whl
+python -m pip install ./automigrate-0.3.0-py3-none-any.whl
 npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2
 $env:REFORGE_ANGULAR_ROOT = (Resolve-Path ./reforge-compiler).Path
 automigrate ingest --framework angular
@@ -61,7 +61,7 @@ The default threshold is 90. A failed check blocks approval and skipped checks e
 
 For async-pipe proposals, configure Ollama with `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`), `OLLAMA_MODEL` (default `qwen2.5-coder:7b`) and `OLLAMA_TIMEOUT_SECONDS` (default 60 per network operation). The configured server receives template text and migration guidance. All model proposals require human review. The approval threshold for deterministic edits is configurable with `CONFIDENCE_AUTO_APPROVE_THRESHOLD`.
 
-The 0.2.0 wheel covers external Angular HTML. The current checkout adds [inline template support](#phase-2--template-migration), [standalone conversion](#phase-3--typescript-and-standalone-migration) and upgrade planning. It does not execute dependency upgrades. React remains experimental.
+The 0.3.0 wheel includes [inline templates](#phase-2--template-migration), [standalone conversion](#phase-3--typescript-and-standalone-migration), [modern APIs](#phase-4--modern-angular-features-and-apis) and [paired rules](#phase-5--advanced-automatic-rule-generation). React remains experimental.
 
 ## Angular Control-Flow Release Plan
 
@@ -166,7 +166,7 @@ python -m pytest tests/angular_e2e.py -v
 | [Flat template layout](fixtures/angular-baseline) | Framework detection, JSON scan, dry run, automatic migration alongside shared-reference review, rendering in both states, report display, repeat migration and run-specific rollback |
 | [Nested catalog layout](fixtures/angular-catalog) | Component-relative template path, indexed list and nested condition, rendering, clean rescan, rollback, strict template build failure with one retry, and absent test script |
 
-The catalog uses the baseline's package manifest and lockfile, copied by the release suite. Both projects run `ngc` and Node rendering tests via `npm test`. Coverage is limited to external templates on this version and npm script layout. Angular CLI workspaces using `angular.json`, browser test runners and other Angular versions remain unverified.
+The catalog uses the baseline's package manifest and lockfile, copied by the release suite. Both projects run `ngc` and Node rendering tests via `npm test`. These two fixtures cover external HTML. See the release matrix below for additional coverage.
 
 ### Phase 6 — Package and prepare the release
 
@@ -383,7 +383,7 @@ The release suite passed 111/111 checks. Across the three Angular scenarios (bas
 
 ## Angular application migration roadmap
 
-This next release aims to upgrade selected Angular 16–20 applications one major at a time. The current 0.2.0 release keeps Angular fixed. The estimate assumes 30 hours per week for 18 weeks (540 hours), plus four contingency weeks. Each phase ends with a testable deliverable. Optional modernization requires separate selection.
+This roadmap covers upgrade planning and selected fixed-version migrations. The estimate assumes 30 hours per week for 18 weeks (540 hours), plus four contingency weeks. Each phase ends with a testable deliverable. Optional modernization requires separate selection.
 
 ### Phase 1 — Version detection and upgrade planning
 
@@ -506,6 +506,30 @@ Run `python -m pytest tests/test_signal_rule.py tests/angular_e2e.py -k signal_r
 **Weeks 16–18 · 90 hours.** Exercise supported upgrade paths on multiple real Angular applications. Compare builds, unit tests and browser behavior before and after migration. Measure performance, test failure recovery and improve reports.
 
 **Acceptance.** Publish measured results, unsupported cases and a verified version matrix. Build the distribution and repeat the documented workflow from a clean installation.
+
+#### Angular 0.3.0 release checks
+
+The release candidate was installed from a wheel outside the source checkout on Windows x64. The initial run passed 139 tests in 352.43 seconds, including seven Angular integration scenarios. These cover external and inline templates, a nested catalog, standalone bootstrap, modern APIs, both learned rule families and recovery. The standalone and modern API scenarios use jsdom.
+
+The separate [browser harness](tests/release/browser.py) compiled Angular's [Tour of Heroes](https://github.com/angular/angular/tree/16.2.12/aio/content/examples/toh-pt2) and [Hero Form](https://github.com/angular/angular/tree/16.2.12/aio/content/examples/forms) examples on five toolchains. It uses the same pinned source files with a small bootstrap harness. For Angular 19 and 20 the harness explicitly sets `standalone: false` on module declarations. The following [measurements](tests/release/results.json) are single runs in headless Chrome 159.0.8154.110. Times include compilation and browser assertions, excluding dependency installation.
+
+| Angular | Node / TypeScript | Heroes | Form | Planned steps to 20 | Source migration tested |
+|---|---|---:|---:|---:|---|
+| 16.2.12 | 18.20.8 / 5.1.6 | 4.61 s | 4.12 s | 4 | No |
+| 17.3.12 | 18.20.8 / 5.4.5 | 4.64 s | 4.50 s | 3 | No |
+| 18.2.14 | 22.18.0 / 5.5.4 | 4.20 s | 4.45 s | 2 | No |
+| 19.2.15 | 22.18.0 / 5.8.3 | 6.26 s | 5.34 s | 1 | No |
+| 20.3.0 | 22.18.0 / 5.9.2 | 4.74 s | 5.09 s | 0 | Control flow in both apps |
+
+All 10 builds, browser scenarios and plan checks passed. Chrome verified selection and renaming, required-field validation and form submission. On 20.3.0 the installed CLI migrated Heroes in 11.53 seconds and Form in 12.65 seconds, including project validation. Both matched their original browser snapshots, rescanned cleanly and rolled back byte-for-byte. Deliberate test failures kept both originals intact and sent both edits to review.
+
+These are public tutorial applications with independent toolchains. No in-place dependency upgrades were executed. Production repositories, custom builders, multi-project workspaces and cross-browser compatibility remain unverified. Check the [Angular compatibility table](https://angular.dev/reference/versions) before choosing a runtime.
+
+To reproduce on Windows x64, install the wheel in a fresh environment, install Chrome, use Node 22.18.0 and run from the source archive or checkout. Choose an empty work directory. The harness downloads and checks source hashes, installs npm dependencies and writes a separate results file. It uses locally installed Chrome through Playwright.
+
+```powershell
+python tests/release/browser.py "$env:TEMP/reforge-angular-matrix"
+```
 
 ## Future Improvements
 

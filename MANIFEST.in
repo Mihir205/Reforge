@@ -8,3 +8,5 @@ include fixtures/angular-standalone/*.json fixtures/angular-standalone/*.cjs
 recursive-include fixtures/angular-standalone/src *.ts
 include fixtures/angular-modern/*.cjs
 recursive-include fixtures/angular-modern/src *.ts *.html
+include tests/release/check.cjs tests/release/sources.json
+include tests/release/results.json

@@ -1,0 +1,78 @@
+[
+  {
+    "case": "toh-pt2",
+    "angular": "16.2.12",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.61,
+    "planned_steps": 4
+  },
+  {
+    "case": "forms",
+    "angular": "16.2.12",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.12,
+    "planned_steps": 4
+  },
+  {
+    "case": "toh-pt2",
+    "angular": "17.3.12",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.64,
+    "planned_steps": 3
+  },
+  {
+    "case": "forms",
+    "angular": "17.3.12",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.5,
+    "planned_steps": 3
+  },
+  {
+    "case": "toh-pt2",
+    "angular": "18.2.14",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.2,
+    "planned_steps": 2
+  },
+  {
+    "case": "forms",
+    "angular": "18.2.14",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.45,
+    "planned_steps": 2
+  },
+  {
+    "case": "toh-pt2",
+    "angular": "19.2.15",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 6.26,
+    "planned_steps": 1
+  },
+  {
+    "case": "forms",
+    "angular": "19.2.15",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 5.34,
+    "planned_steps": 1
+  },
+  {
+    "case": "toh-pt2",
+    "angular": "20.3.0",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 4.74,
+    "planned_steps": 0,
+    "migration_s": 11.53,
+    "rollback": true,
+    "failure_recovery": true
+  },
+  {
+    "case": "forms",
+    "angular": "20.3.0",
+    "browser": "159.0.8154.110",
+    "build_browser_s": 5.09,
+    "planned_steps": 0,
+    "migration_s": 12.65,
+    "rollback": true,
+    "failure_recovery": true
+  }
+]

@@ -262,7 +262,7 @@ def _print_summary(final_state: dict) -> None:
 # ---------------------------------------------------------------------------
 
 @click.group()
-@click.version_option(version="0.2.0")
+@click.version_option(version="0.3.0")
 def main():
     """Reforge — Universal Agentic Framework Migration System.
 
@@ -592,7 +592,7 @@ def transform(file_path: str, pattern: str | None, write: bool, diff_only: bool)
 @main.command()
 @click.argument("run_dir", type=click.Path(exists=True))
 def report(run_dir: str):
-    """Re-render a past run's report.json as markdown and print it to the console."""
+    """Display a saved migration report, including validation and review details."""
     json_path = Path(run_dir) / "report.json"
     if not json_path.exists():
         console.print(f"[bold red]No report.json found in {run_dir}[/bold red]")
@@ -614,16 +614,29 @@ def report(run_dir: str):
             if not f.get("human_review_required") and data.get("status") != "blocked"
             else "[yellow]⚠️  Review[/yellow]"
         )
-        if data.get("dry_run"):
+        if data.get("status") == "blocked":
+            status = "[red]Blocked[/red]"
+        elif data.get("dry_run"):
             status = "Planned"
         table.add_row(
             f["file"], f["strategy"],
-            str(f["confidence_score"]),
+            str(f["confidence_score"]) if f.get("confidence_score") is not None else "n/a",
             str(f.get("retry_count", 0)),
             status,
         )
 
     console.print(table)
+    if data.get("status"):
+        console.print(f"Run status: {data['status']}", markup=False)
+    if data.get("rule"):
+        rule = data["rule"]
+        console.print(f"Rule: {rule['id']} v{rule['version']}", markup=False)
+    for name, value in data.get("checks", {}).items():
+        console.print(f"{name}: {value}", markup=False)
+    for item in data.get("review", []):
+        console.print(f"{item['file']}:{item['line']} — {item['reason']}", markup=False)
+    if data.get("error"):
+        console.print(data["error"], style="red", markup=False)
     console.print(
         Panel(
             f"[bold]Framework:[/bold] {data.get('framework', 'n/a')}\n"
@@ -631,8 +644,8 @@ def report(run_dir: str):
             f"[bold]Total:[/bold] {summary.get('total_files', 0)}\n"
             f"[bold green]Auto-approved:[/bold green] {summary.get('auto_approved', 0)}\n"
             f"[bold yellow]Flagged:[/bold yellow] {summary.get('flagged_for_review', 0)}\n"
-            f"[bold]Avg confidence:[/bold] {summary.get('avg_confidence', 0)}\n"
-            f"[bold]Time saved:[/bold] {summary.get('time_saved_estimate_hours', 0)} h",
+            f"[bold]Avg confidence:[/bold] {summary.get('avg_confidence', 'n/a')}\n"
+            f"[bold]Time saved (hours):[/bold] {summary.get('time_saved_estimate_hours', 'n/a')}",
             title="[bold cyan]Summary[/bold cyan]",
             expand=False,
         )

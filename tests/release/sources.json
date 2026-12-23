@@ -1,0 +1,19 @@
+{
+  "toh-pt2/app.module.ts": "c47c9190fb3bddd43a6cf7634cc4687748f1687d8ee0e0e839c4030b06393950",
+  "toh-pt2/hero.ts": "1afbdbc3acf793e989f37501dcb9346057e0c8a2679ed6398e9bb1766473d2db",
+  "toh-pt2/mock-heroes.ts": "7f6789f71f7fada2cc74a5035f71a1e87f2bb8908eca6ae6cc5c75d0abd36faf",
+  "toh-pt2/app.component.ts": "de33a2653ad4a047a5a75e7e73104cd508f51cc94ba960a818617523f4b84221",
+  "toh-pt2/app.component.html": "b2d5c2f9f0640e92e6f7167b0f35f70cb3a15b482410467e1b1b436899f12096",
+  "toh-pt2/app.component.css": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "toh-pt2/heroes/heroes.component.ts": "692256e60e29862898cc0b073bef6f3fda98512af6ea313b03895bfdb4247cc8",
+  "toh-pt2/heroes/heroes.component.html": "afcee64b59e0d546943e907d156a9fb79be94d54daa6e3b52317290df373ba10",
+  "toh-pt2/heroes/heroes.component.css": "259b92c03665fc038cabaaa3a45f8e023fbbb37399d67cbb92f281e8a639c1e3",
+  "forms/app.module.ts": "415b99890ef71212ca88f828a4644622eb55413038616271f88d7caf09903cf8",
+  "forms/hero.ts": "fa3285fd365ccfee317ac99a2b7784ec4a650e01581b7bfc57a34150744cc795",
+  "forms/app.component.ts": "969290cb251b8a1a195a64a6133ac06e4d844c0c80a4657ffb9e1512a87b81ca",
+  "forms/app.component.html": "83d978da199fe746a89ef3540c9590a3dbb57a78a730b076b93403dfaa403b98",
+  "forms/app.component.css": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "forms/hero-form/hero-form.component.ts": "0a874c94999b61c7af1fc2bf9ecc985e0d0d3aade65eeccacff029c8dbad0f2a",
+  "forms/hero-form/hero-form.component.html": "5d01e7591922a085eec428597a80420ab81b7c3a9ef0713abd42345d111b287a",
+  "forms/hero-form/hero-form.component.css": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

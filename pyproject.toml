@@ -1,6 +1,6 @@
 [project]
 name = "automigrate"
-version = "0.2.0"
+version = "0.3.0"
 description = "Agentic Framework Migration & Validation System"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -57,3 +57,4 @@ select = ["E", "F", "I", "W"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

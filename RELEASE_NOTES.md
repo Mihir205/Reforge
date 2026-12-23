@@ -1,3 +1,9 @@
+# Reforge 0.3.0 — Angular migration release candidate
+
+This candidate adds Angular 16–20 upgrade planning, inline template edits, staged standalone conversion, modern API conversions and approved TypeScript/HTML signal-input rules. The report command shows blocked runs, validation checks, review locations and rule versions.
+
+Use [the installation guide](README.md#install-and-run) and [verified matrix](README.md#angular-030-release-checks). Source migrations target Angular 20.3.0. Standalone and modern API dry runs execute project tooling in a temporary workspace, so use trusted projects. Automatic dependency upgrades and production-scale validation remain open.
+
 # Reforge 0.2.0 — Project analysis and reviewed rules
 
 This release candidate adds incremental project indexing, dependency and impact queries, version-filtered retrieval, rule learning and optional local Ollama proposals. Use `automigrate rules dry-run PROJECT` to inspect coverage. Execution requires explicit version approval and records affected files, rule provenance and reversible backups.
