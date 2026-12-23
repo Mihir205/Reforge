@@ -4,9 +4,6 @@ import json
 import os
 import shutil
 import subprocess
-from pathlib import Path
-
-import click
 
 from automigrate.upgrades import copy_project as copy_project
 from automigrate.upgrades import run_stages
@@ -88,6 +85,7 @@ def install(folder, major, initial, env):
 
 class AngularUpgrade:
     name = "angular"
+    plan = staticmethod(plan)
     excludes = {".angular"}
     # Preserve 0.4.0 settings files, which predate framework selection.
     legacy_settings = True
@@ -129,41 +127,3 @@ def run_upgrade(
     return run_stages(
         AngularUpgrade(node18), root, output, target, transform, resume, rollback, model
     )
-
-
-@click.command("upgrade")
-@click.argument("project", type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--target", required=True, type=click.IntRange(16, 20))
-@click.option("--output", type=click.Path(path_type=Path))
-@click.option("--node18", type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--dry-run", is_flag=True)
-@click.option(
-    "--control-flow",
-    "transform",
-    is_flag=True,
-    help="Convert eligible templates on reaching Angular 20",
-)
-@click.option("--resume", is_flag=True)
-@click.option("--rollback-to", "rollback", type=click.IntRange(16, 20))
-@click.option("--suggest", "model", help="Local Ollama model for failure guidance")
-def upgrade(project, target, output, node18, dry_run, transform, resume, rollback, model):
-    """Upgrade a trusted npm workspace in a separate output directory."""
-    try:
-        if sum((dry_run, resume, rollback is not None)) > 1:
-            raise ValueError("Choose only one of dry-run, resume or rollback")
-        if dry_run:
-            result = plan(project, target)
-        else:
-            result = run_upgrade(
-                project,
-                output or project.resolve().with_name(project.resolve().name + "-upgrade"),
-                target,
-                node18,
-                transform,
-                resume,
-                rollback,
-                model,
-            )
-        click.echo(json.dumps(result, indent=2))
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-        raise click.ClickException(str(exc)) from exc

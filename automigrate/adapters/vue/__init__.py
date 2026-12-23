@@ -1,0 +1,1 @@
+"""Vue dependency upgrade support."""

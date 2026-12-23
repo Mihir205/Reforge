@@ -36,13 +36,24 @@ def list_adapters() -> list[type[FrameworkAdapter]]:
     return _load_adapters()
 
 
+def upgrade_plugins():
+    """Staged upgrades are independent of the agent's file-level migration adapters."""
+    from .angular.runner import AngularUpgrade
+    from .react.upgrade import ReactUpgrade
+    from .vue.upgrade import VueUpgrade
+
+    return {cls.name: cls for cls in (AngularUpgrade, ReactUpgrade, VueUpgrade)}
+
+
 def inventory(project_path: str) -> list[dict]:
     """Separate framework evidence from installed migration capabilities."""
     apps = discover(project_path)
     registered = {cls.name for cls in list_adapters()}
+    upgrades = upgrade_plugins()
     for app in apps:
         for match in app["matches"]:
             match["registered"] = match["framework"] in registered
+            match["upgrade_plugin"] = match["framework"] in upgrades
     return apps
 
 

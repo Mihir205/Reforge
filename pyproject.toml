@@ -42,6 +42,7 @@ where = ["."]
 include = ["automigrate*"]
 
 [tool.setuptools.package-data]
+"automigrate.adapters" = ["*.mjs"]
 "automigrate.analysis" = ["*.mjs"]
 "automigrate.rules" = ["*.mjs"]
 "automigrate.adapters.angular" = ["*.mjs", "docs/*.md"]

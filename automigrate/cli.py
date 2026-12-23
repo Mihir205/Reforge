@@ -36,7 +36,7 @@ from automigrate.mcp_server.tools.scan_project import scan_project
 from automigrate.knowledge.cli import docs
 from automigrate.rules.cli import rules
 from automigrate.adapters.angular.upgrade import angular_plan
-from automigrate.adapters.angular.runner import upgrade
+from automigrate.upgrade_cli import upgrade
 from automigrate.mcp_server.tools.apply_ast_transform import apply_ast_transform
 
 console = Console()
@@ -416,6 +416,8 @@ def list_frameworks():
             )
 
     console.print(table)
+    from automigrate.adapters.registry import upgrade_plugins
+    console.print("Upgrade plugins (--framework): " + ", ".join(upgrade_plugins()))
     console.print(
         "\n[dim]Usage: automigrate migrate ./my-project "
         "--framework <framework> --migration <migration-id>[/dim]"

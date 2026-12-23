@@ -1,6 +1,6 @@
-# Reforge — Angular application migration
+# Reforge — Application migration
 
-Reforge 0.4.0 is a Python CLI for [Angular dependency upgrades](#automatic-angular-upgrades) and Angular template, standalone and API migrations. The separate source migration commands target Angular 20.3.0.
+Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upgrades) and Angular template, standalone and API migrations. This checkout also includes [React and Vue upgrade plugins](#react-and-vue-upgrades). Install from the repository to use them.
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#angular-030-release-checks) · [Release checks](#run-the-angular-release-checks)
 
@@ -47,7 +47,27 @@ The checkout uses the fixture compiler by default. Build the wheel and source ar
 
 Run `automigrate detect ./workspace` for a read-only JSON inventory. Reforge looks for Angular, React and Vue in manifests, configuration, source files and npm lockfiles. Each entry reports the application path, evidence, observed languages and package managers. The `declared` field shows the requested dependency range. The `version` field shows the npm lockfile version when available. Yarn, pnpm and Bun lockfiles identify the manager only.
 
-For a workspace with nested applications, pass one application directory to `scan`, `dry-run` or `migrate`. If several frameworks match the same application, review the evidence and select one explicitly, for example `automigrate scan ./apps/shop --framework react`. Detection is heuristic. Vue is detectable without a migration adapter and React support remains experimental.
+For a workspace with nested applications, pass one application directory to `scan`, `dry-run` or `migrate`. If several frameworks match the same application, review the evidence and select one explicitly, for example `automigrate scan ./apps/shop --framework react`. Detection is heuristic. The `registered` field indicates a file migration adapter. The separate `upgrade_plugin` flag indicates staged dependency upgrade support. Vue currently supports staged upgrades only.
+
+### React and Vue upgrades
+
+Use a trusted single npm application with a v2 or v3 package-lock.json, direct dependencies pinned in the lockfile as below, and noninteractive build and test scripts. Install the compiler fixture above. Choose one entry file named src/main or src/index with a .js, .jsx, .ts or .tsx extension.
+
+| Plugin | Tested package versions | Recognised entry point |
+| --- | --- | --- |
+| React | react and react-dom 18.3.1 → 19.2.4 | A default react-dom import and a standalone `ReactDOM.render(<App/>, container)` become [createRoot](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) from react-dom/client and a render call. |
+| Vue | vue 2.7.16 → 3.5.22 | A default Vue import and `new Vue({render: h => h(App)}).$mount('#app')` become [createApp](https://v3-migration.vuejs.org/breaking-changes/global-api.html) and a mount call. |
+
+```sh
+automigrate upgrade ./react-app --framework react --target 19 --dry-run
+automigrate upgrade ./react-app --framework react --target 19 --output ./react-result
+automigrate upgrade ./vue-app --framework vue --target 3 --dry-run
+automigrate upgrade ./vue-app --framework vue --target 3 --output ./vue-result
+```
+
+Preview shows the proposed entry diff without installing packages. Execution runs npm ci in a baseline copy and npm install with strict peers in a new target copy, then applies the entry edit. Both copies must pass `npm run build` and `npm run test`. Review the last validated path in upgrade.json. Repeat with `--resume` after an interruption or use `--rollback-to 18` for React or `--rollback-to 2` for Vue. Project scripts run with your account permissions.
+
+The plugins stop on unsupported mount patterns, such as React callbacks or extra Vue instance options. They do not migrate routers, framework-specific build tools, typings, server rendering or arbitrary component APIs. Use `python tests/release/plugin_paths.py` with Chrome and npm to reproduce the minimal browser checks. Each example builds with esbuild and asserts the same rendered text before and after the migration.
 
 ### Analyse component dependencies
 
