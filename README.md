@@ -381,6 +381,46 @@ Both runs had zero extra local import or template edges and unchanged edge sets 
 
 The release suite passed 111/111 checks. Across the three Angular scenarios (baseline, nested catalog and learned-rule group), rollback restored the original bytes in 3/3 runs. Both repeat runs made no further edits to migrated templates (2/2). The catalog rescan found zero remaining patterns. No incorrect approvals were observed among the four accepted file edits. The shared-reference case, broken binding and missing test command all stayed unapproved (3/3). These counts describe the fixtures only.
 
+## Angular application migration roadmap
+
+This next release aims to upgrade selected Angular 16–20 applications one major at a time. The current 0.2.0 release keeps Angular fixed. The estimate assumes 30 hours per week for 18 weeks (540 hours), plus four contingency weeks. Each phase ends with a testable deliverable. Optional modernization requires separate selection.
+
+### Phase 1 — Version detection and upgrade planning
+
+**Weeks 1–2 · 60 hours.** Detect Angular core, CLI, TypeScript, Node.js and RxJS versions. Distinguish installed packages from lockfile and manifest evidence. Accept a target major, flag incompatible or outdated dependencies and generate an ordered plan using official Angular update tooling.
+
+**Acceptance.** Show 16 → 17 → 18 → 19 → 20 with per-step prerequisites, commands and verification. Report missing or ambiguous versions and reject unsupported targets. Planning must leave project files unchanged.
+
+### Phase 2 — Template migration
+
+**Weeks 3–5 · 90 hours.** Extend compiler-based edits to inline TypeScript templates and external HTML. Cover nested conditions, loops, switches, `ng-template`, `ng-container` and shared references. Preserve bindings, events, escaping and tracking functions.
+
+**Acceptance.** Compile and render before-and-after fixtures, verify repeat runs produce no edits and route unsafe references to review.
+
+### Phase 3 — TypeScript and standalone migration
+
+**Weeks 6–8 · 90 hours.** Use TypeScript ASTs and dependency edges to convert eligible NgModule declarations, update imports and exports, migrate bootstrap code and remove redundant modules safely.
+
+**Acceptance.** Build and test a multi-module application after conversion. Preserve providers and lazy routes, report unresolved dependencies and roll back related files together.
+
+### Phase 4 — Modern Angular features and APIs
+
+**Weeks 9–12 · 120 hours.** Add version-gated conversions for inputs, outputs, view queries, constructor injection, selected signal state, standalone routing and HTTP providers. Check target API availability and behavioral constraints for each conversion.
+
+**Acceptance.** Test bindings, events, query timing, provider scope, navigation and interceptors. Skip unsupported versions and send ambiguous behavior to review.
+
+### Phase 5 — Advanced automatic rule generation
+
+**Weeks 13–15 · 90 hours.** Use official guides, codemods and paired TypeScript and HTML ASTs to learn additional versioned rules, including coordinated multi-file changes. Record evidence, preconditions and conflicts.
+
+**Acceptance.** Test unseen positive and negative examples, compilation, repeat application and recovery. Reuse a human-approved version on a second project and keep failed rules inactive.
+
+### Phase 6 — Real-world testing and release
+
+**Weeks 16–18 · 90 hours.** Exercise supported upgrade paths on multiple real Angular applications. Compare builds, unit tests and browser behavior before and after migration. Measure performance, test failure recovery and improve reports.
+
+**Acceptance.** Publish measured results, unsupported cases and a verified version matrix. Build the distribution and repeat the documented workflow from a clean installation.
+
 ## Future Improvements
 
 ### High Priority
