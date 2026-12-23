@@ -10,6 +10,7 @@ from pathlib import Path
 import click
 
 from .dependencies import TARGETS, satisfies, target_versions
+from .migrations import control_flow, migrate
 from .upgrade import plan, read, requirements
 
 
@@ -31,6 +32,8 @@ def environment(major, node18):
     env = dict(
         os.environ,
         NG_CLI_ANALYTICS="false",
+        # Keep ng update on the installed target CLI instead of downloading latest.
+        NG_DISABLE_VERSION_CHECK="true",
         CI="true",
         npm_config_force="false",
         npm_config_legacy_peer_deps="false",
@@ -80,7 +83,7 @@ def install(folder, major, initial, env):
         raise ValueError("Installed Angular differs from target")
 
 
-def run_upgrade(root, output, target, node18):
+def run_upgrade(root, output, target, node18, transform=False):
     root, output = root.resolve(), output.resolve()
     if output.is_relative_to(root):
         raise ValueError("Choose an output directory outside the source project")
@@ -103,10 +106,18 @@ def run_upgrade(root, output, target, node18):
         folder = output / f"angular-{major}"
         copy_project(previous, folder)
         install(folder, major, major == current, env)
+        actions = migrate(previous, folder, env, execute) if major != current else []
+        changed = control_flow(folder) if transform and major == 20 and current < 20 else []
         for script in ("build", "test"):
             execute(folder, [shutil.which("npm"), "run", script], env)
         report.append(
-            dict(major=major, path=str(folder), seconds=round(time.monotonic() - start, 2))
+            dict(
+                major=major,
+                path=str(folder),
+                migrations=actions,
+                control_flow=changed,
+                seconds=round(time.monotonic() - start, 2),
+            )
         )
         (output / "upgrade.json").write_text(json.dumps(report, indent=2))
         previous = folder
@@ -119,7 +130,13 @@ def run_upgrade(root, output, target, node18):
 @click.option("--output", type=click.Path(path_type=Path))
 @click.option("--node18", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--dry-run", is_flag=True)
-def upgrade(project, target, output, node18, dry_run):
+@click.option(
+    "--control-flow",
+    "transform",
+    is_flag=True,
+    help="Convert eligible templates on reaching Angular 20",
+)
+def upgrade(project, target, output, node18, dry_run, transform):
     """Upgrade a trusted npm workspace in a separate output directory."""
     try:
         if dry_run:
@@ -130,6 +147,7 @@ def upgrade(project, target, output, node18, dry_run):
                 output or project.resolve().with_name(project.resolve().name + "-upgrade"),
                 target,
                 node18,
+                transform,
             )
         click.echo(json.dumps(result, indent=2))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:

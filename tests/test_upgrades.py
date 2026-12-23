@@ -16,7 +16,9 @@ def test_peer_edges_and_targets():
 
 def test_upgrade_preview_and_workspace_guard(tmp_path):
     import json
+
     from click.testing import CliRunner
+
     from automigrate.cli import main
 
     manifest = tmp_path / "package.json"
@@ -38,3 +40,25 @@ def test_copy_excludes_installed_packages(tmp_path):
     copy_project(root, tmp_path / "copy")
     assert not (tmp_path / "copy/node_modules").exists()
     assert (tmp_path / "copy/app.ts").read_text() == "test"
+
+
+def test_migrate_only_exact_ranges(tmp_path):
+    import json
+
+    from automigrate.adapters.angular.migrations import migrate
+
+    old, new = tmp_path / "old", tmp_path / "new"
+    for root, version in [(old, "16.2.12"), (new, "17.3.12")]:
+        for name in ("core", "cli"):
+            folder = root / "node_modules/@angular" / name
+            folder.mkdir(parents=True)
+            (folder / "package.json").write_text(
+                json.dumps({"version": version, "ng-update": {"migrations": "index.json"}})
+            )
+    commands = []
+    actions = migrate(
+        old, new, {"REFORGE_NODE": "node"}, lambda path, args, env: commands.append(args)
+    )
+    assert len(actions) == 2
+    assert commands[1][-5:] == ["--migrate-only", "--from", "16.2.12", "--to", "17.3.12"]
+    assert not migrate(new, new, {"REFORGE_NODE": "node"}, None)
