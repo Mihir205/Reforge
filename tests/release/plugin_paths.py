@@ -1,11 +1,14 @@
 """Opt-in npm + Chrome smoke test for both staged upgrade plugins."""
 
+import argparse
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from verify_stages import verify_stages
 
 REACT = """import React from 'react';
 import ReactDOM from 'react-dom';
@@ -18,6 +21,10 @@ new Vue({ render: h => h(App) }).$mount('#app');
 """
 CHECK = """const {chromium} = require('playwright-core');
 const assert = require('node:assert/strict');
+const deps = require('./package.json').dependencies;
+if ((deps.react || deps.vue).split('.')[0] === process.env.REFORGE_FAIL_MAJOR) {
+  process.exit(3);
+}
 (async () => {
   const browser = await chromium.launch({channel:'chrome',headless:true});
   try {
@@ -26,8 +33,10 @@ const assert = require('node:assert/strict');
     page.on('pageerror', e => errors.push(e.message));
     await page.setContent('<div id="app"></div>');
     await page.addScriptTag({path:'dist/app.js'});
-    assert.equal(await page.locator('main').innerText({timeout:5000}),'Reforge sample');
+    const text = await page.locator('main').innerText({timeout:5000});
+    assert.equal(text,'Reforge sample');
     assert.deepEqual(errors,[]);
+    require('node:fs').writeFileSync('snapshot.json',JSON.stringify({text,chrome:browser.version()}));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e); process.exitCode=1;});
 """
@@ -81,18 +90,18 @@ def verify(work, name, deps, source, target):
         "--output",
         str(output),
     ]
-    subprocess.run([*args, "--dry-run"], check=True, timeout=60)
-    assert not output.exists()
-    subprocess.run(args, check=True, timeout=1200)
-    rows = json.loads((output / "upgrade.json").read_bytes())
-    assert [r["major"] for r in rows] == [target - 1, target]
-    assert rows[-1]["migrations"]
-    assert entry.read_text(encoding="utf8") == source
+    verify_stages(name, app, output, args, target - 1, target, target)
     print(name, "passed", flush=True)
 
 
 if __name__ == "__main__":
-    work = Path(tempfile.mkdtemp(prefix="reforge-plugins-"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--work", type=Path)
+    parser.add_argument("--case", choices=["react", "vue"])
+    args = parser.parse_args()
+    work = args.work or Path(tempfile.mkdtemp(prefix="reforge-plugins-"))
     print(work, flush=True)
-    verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19)
-    verify(work, "vue", {"vue": "2.7.16"}, VUE, 3)
+    if args.case in (None, "react"):
+        verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19)
+    if args.case in (None, "vue"):
+        verify(work, "vue", {"vue": "2.7.16"}, VUE, 3)

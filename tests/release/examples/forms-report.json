@@ -1,0 +1,48 @@
+{
+  "framework": "angular",
+  "sample": "forms",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 16,
+      "seconds": 26.59,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 17,
+      "seconds": 33.12,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 18,
+      "seconds": 23.62,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 19,
+      "seconds": 25.22,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 20,
+      "seconds": 23.86,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "6d8a91a2bc784719022406ae52af77680ff93822d06900a5d9e66a5aed0a59eb",
+  "browser_match": true,
+  "injected_failure": 17,
+  "resumed_from": 16,
+  "rollback_to": 19,
+  "replay_browser_match": true
+}

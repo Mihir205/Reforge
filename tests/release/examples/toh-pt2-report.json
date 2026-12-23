@@ -1,0 +1,47 @@
+{
+  "framework": "angular",
+  "sample": "toh-pt2",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 16,
+      "seconds": 26.47,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 17,
+      "seconds": 39.41,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 18,
+      "seconds": 26.0,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 19,
+      "seconds": 25.06,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 20,
+      "seconds": 29.45,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "64322050ed11c023c5f4473d2bd26a89e01fdcd862dd6c8480ff2098b8e82710",
+  "browser_match": true,
+  "injected_failure": null,
+  "resumed_from": null,
+  "rollback_to": null
+}

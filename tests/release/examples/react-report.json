@@ -1,0 +1,27 @@
+{
+  "framework": "react",
+  "sample": "react",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 18,
+      "seconds": 4.5,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 19,
+      "seconds": 4.95,
+      "migrations": 1,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "24b5a434506a515676a9a6b250bf410c45da0fa42f9830c00dae7da2045c9463",
+  "browser_match": true,
+  "injected_failure": 19,
+  "resumed_from": 18,
+  "rollback_to": 18,
+  "replay_browser_match": true
+}

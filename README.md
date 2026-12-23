@@ -2,7 +2,7 @@
 
 Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upgrades) and Angular template, standalone and API migrations. This checkout also includes [React and Vue upgrade plugins](#react-and-vue-upgrades). Install from the repository to use them.
 
-[Release notes](RELEASE_NOTES.md) · [Support matrix](#angular-030-release-checks) · [Release checks](#run-the-angular-release-checks)
+[Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
 ## Generalising Reforge in six phases
 
@@ -16,6 +16,29 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 | 4. Rule generation | Weeks 7–10 (4 weeks) | Derive candidate rules from versioned guides, official codemods and verified before/after examples. Record provenance, match conditions and unsafe cases. | Require review, positive and negative tests, and a second run with no further changes before enabling a rule. |
 | 5. React and Vue plugins | Weeks 11–14 (4 weeks) | Extend the React scaffold first, then add Vue. Document a supported version pair, package constraints, migration and validation commands for each. | Each plugin previews and executes a documented upgrade on a sample app without framework branches in the engine. |
 | 6. Cross-framework validation | Weeks 15–17 (3 weeks) | Automate installs, builds, tests, browser comparisons, failure recovery and rollback in CI. Publish a support matrix and example reports. | All three frameworks pass their declared paths. Injected failures preserve the input and resume from a validated copy. |
+
+## Cross-framework validation
+
+These are the release samples for single npm applications. The table describes tested paths and browser checks. It does not establish compatibility with arbitrary applications, other package managers or other browsers.
+
+| Sample and example report | Upgrade path | Headless Chrome comparison | Recovery exercise |
+| --- | --- | --- | --- |
+| [Angular Tour of Heroes](tests/release/examples/toh-pt2-report.json) | 16.2.12 → 17.3.12 → 18.2.14 → 19.2.15 → 20.3.0 | Select a hero and edit the name | Uninterrupted run |
+| [Angular Forms](tests/release/examples/forms-report.json) | Same five versions | Required field validation and form submission | Fail at 17, resume from 16, roll back to 19 and repeat 20 |
+| [React](tests/release/examples/react-report.json) | React and React DOM 18.3.1 → 19.2.4 | Compare rendered text after switching to createRoot | Fail at 19, resume from 18, roll back to 18 and repeat 19 |
+| [Vue](tests/release/examples/vue-report.json) | 2.7.16 → 3.5.22 | Compare rendered text after switching to createApp | Fail at 3, resume from 2, roll back to 2 and repeat 3 |
+
+The [GitHub Actions workflow](.github/workflows/upgrade-validation.yml) runs the Python tests and four independent Windows browser jobs on pull requests, pushes to main and manual dispatch. Each browser job installs the package, builds each stage, runs its tests and compares snapshots. It checks the original files after each command. A failed stage must stay out of the validated history. Replay must produce a new copy with the same browser result. Each successful job uploads only its JSON report. Timings cover the first successful pass of each stage and exclude failed attempts and replay.
+
+To reproduce the checks, install the checkout and its compiler fixture below, then run these commands with Chrome available. Use fresh output directories outside the checkout. Replace the Node 18 directory with your local installation. The Angular examples are downloaded from the pinned upstream source and checked against reviewed hashes.
+
+```powershell
+python -m pytest -q
+python tests/release/upgrade_path.py --work ../angular-checks --node18 C:/tools/node18
+python tests/release/plugin_paths.py --work ../plugin-checks
+```
+
+Use `--case forms` or `--case toh-pt2` for one Angular example and `--case react` or `--case vue` for one plugin example. The injected failures are expected. A successful run exits with code zero and writes a fresh sample report in the work directory.
 
 ## Install and run
 

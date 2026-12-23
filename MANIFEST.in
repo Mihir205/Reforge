@@ -10,3 +10,4 @@ include fixtures/angular-modern/*.cjs
 recursive-include fixtures/angular-modern/src *.ts *.html
 include tests/release/check.cjs tests/release/sources.json
 include tests/release/results.json
+recursive-include tests/release/examples *.json
