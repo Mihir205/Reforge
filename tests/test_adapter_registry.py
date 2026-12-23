@@ -107,8 +107,8 @@ def test_detect_framework_unknown(tmp_path):
     assert adapter is None
 
 
-def test_angular_takes_priority_over_react(tmp_path):
-    """If a project has both @angular/core and react, Angular wins (checked first)."""
+def test_mixed_frameworks_require_selection(tmp_path):
+    """Registration order must not decide what code to edit."""
     pkg = {
         "dependencies": {
             "@angular/core": "^17.0.0",
@@ -117,8 +117,7 @@ def test_angular_takes_priority_over_react(tmp_path):
     }
     (tmp_path / "package.json").write_text(json.dumps(pkg))
     adapter = detect_framework(str(tmp_path))
-    assert adapter is not None
-    assert adapter.name == "angular"
+    assert adapter is None
 
 
 # ---------------------------------------------------------------------------

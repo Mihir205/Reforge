@@ -57,23 +57,29 @@ def _resolve_framework_and_migration(
     quiet: bool = False,
 ) -> tuple[str, str]:
     """Resolve (framework, migration_type), auto-detecting if needed."""
-    from automigrate.adapters.registry import detect_framework, get_adapter
+    from automigrate.adapters.registry import inventory, get_adapter
 
+    apps = inventory(project_path)
+    if len(apps) != 1 or apps[0]["path"] != ".":
+        raise click.ClickException("Select one application directory. Run automigrate detect first.")
+    matches = apps[0]["matches"]
     if framework is None:
         if not quiet:
             console.print("[dim]No --framework specified — auto-detecting...[/dim]")
-        adapter = detect_framework(project_path)
-        if adapter is None:
-            console.print(
-                "[bold red]Could not auto-detect framework.[/bold red] "
-                "Please specify --framework (e.g., --framework angular)."
+        if len(matches) != 1:
+            names = ", ".join(m["framework"] for m in matches) or "unknown"
+            raise click.ClickException(
+                f"Could not auto-detect framework ({names}). Review automigrate detect "
+                "and select --framework explicitly."
             )
-            sys.exit(1)
-        framework = adapter.name
+        framework = matches[0]["framework"]
         if not quiet:
-            console.print(f"[bold green]Detected:[/bold green] {adapter.display_name}")
-    else:
+            console.print(f"[bold green]Detected:[/bold green] {framework}")
+    try:
         adapter = get_adapter(framework)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    framework = adapter.name
 
     # Resolve migration slug
     if migration is None:
@@ -276,6 +282,15 @@ main.add_command(docs)
 main.add_command(rules)
 main.add_command(angular_plan)
 main.add_command(upgrade)
+
+
+@main.command()
+@click.argument("project_path", type=click.Path(exists=True, file_okay=False))
+def detect(project_path):
+    """Report framework, language and package evidence without changing files."""
+    from automigrate.adapters.registry import inventory
+
+    click.echo(json.dumps(inventory(project_path), indent=2))
 
 
 def _show_index(project_path, persist, json_output):

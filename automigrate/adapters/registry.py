@@ -11,9 +11,8 @@ Adding a new framework:
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from automigrate.adapters.base import FrameworkAdapter
+from automigrate.adapters.discovery import discover
 
 
 # ---------------------------------------------------------------------------
@@ -37,22 +36,23 @@ def list_adapters() -> list[type[FrameworkAdapter]]:
     return _load_adapters()
 
 
+def inventory(project_path: str) -> list[dict]:
+    """Separate framework evidence from installed migration capabilities."""
+    apps = discover(project_path)
+    registered = {cls.name for cls in list_adapters()}
+    for app in apps:
+        for match in app["matches"]:
+            match["registered"] = match["framework"] in registered
+    return apps
+
+
 def detect_framework(project_path: str) -> FrameworkAdapter | None:
-    """Auto-detect the framework used in a project.
-
-    Iterates adapters in registration order and returns the first
-    adapter whose .detect() method returns True.
-
-    Args:
-        project_path: Absolute path to the project root directory.
-
-    Returns:
-        An instantiated FrameworkAdapter, or None if no adapter matched.
-    """
-    path = Path(project_path).resolve()
-    for adapter_cls in _load_adapters():
-        if adapter_cls.detect(str(path)):
-            return adapter_cls()
+    """Only select a single unambiguous application at the requested root."""
+    apps = inventory(project_path)
+    if len(apps) == 1 and apps[0]["path"] == "." and apps[0]["status"] == "detected":
+        match = apps[0]["matches"][0]
+        if match["registered"]:
+            return get_adapter(match["framework"])
     return None
 
 

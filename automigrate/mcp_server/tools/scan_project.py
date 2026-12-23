@@ -130,18 +130,10 @@ def scan_project(
                                  len(index.files), len(matches), 0, len(matches), matches)
 
     # ── Load adapter ──────────────────────────────────────────────────────────
-    from automigrate.adapters.registry import get_adapter, detect_framework
+    from automigrate.adapters.registry import get_adapter
 
     if rule_registry is None:
-        try:
-            adapter = get_adapter(resolved_framework)
-        except ValueError:
-            adapter = detect_framework(str(project))
-            if adapter is None:
-                raise ValueError(
-                    f"Could not detect or load framework adapter for "
-                    f"framework={resolved_framework!r}."
-                )
+        adapter = get_adapter(resolved_framework)
 
         file_patterns = adapter.get_file_patterns(resolved_migration)
         skip_dirs = _DEFAULT_SKIP_DIRS | adapter.get_skip_dirs()
@@ -268,8 +260,7 @@ def _resolve_migration(
     if adapter:
         return adapter.name, migration_type
 
-    # Last resort: assume angular (backwards compat)
-    return "angular", migration_type
+    raise ValueError("Select one application and specify a registered framework explicitly.")
 
 
 def _legacy_file_patterns(migration_type: str) -> list[str]:

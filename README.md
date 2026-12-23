@@ -43,6 +43,12 @@ npm ci --prefix fixtures/angular-baseline --ignore-scripts
 
 The checkout uses the fixture compiler by default. Build the wheel and source archive with `python -m build`. The optional `evaluation` extra installs the experimental evaluation dependencies.
 
+### Detect applications before migration
+
+Run `automigrate detect ./workspace` for a read-only JSON inventory. Reforge looks for Angular, React and Vue in manifests, configuration, source files and npm lockfiles. Each entry reports the application path, evidence, observed languages and package managers. The `declared` field shows the requested dependency range. The `version` field shows the npm lockfile version when available. Yarn, pnpm and Bun lockfiles identify the manager only.
+
+For a workspace with nested applications, pass one application directory to `scan`, `dry-run` or `migrate`. If several frameworks match the same application, review the evidence and select one explicitly, for example `automigrate scan ./apps/shop --framework react`. Detection is heuristic. Vue is detectable without a migration adapter and React support remains experimental.
+
 ### Automatic Angular upgrades
 
 Use a trusted single Angular CLI application with angular.json, package-lock.json and noninteractive npm build and test scripts. Copies isolate file changes but scripts run with your account permissions. Allow disk space for a full installation per major. Use Node 22.18.0 and npm 10.9.3 on PATH plus a Node 18.20.x binary directory for Angular 16 and 17.
