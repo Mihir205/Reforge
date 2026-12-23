@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 BRIDGE = Path(__file__).with_name("parse.mjs")
 IGNORE = {".git", ".angular", ".next", ".nuxt", ".venv", ".reforge", "node_modules",
           "dist", "build", "out", "coverage", "__pycache__", ".turbo", ".cache"}
-SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".html"}
+SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".html", ".vue"}
 PACKAGES = {"@angular/core": "angular", "react": "react", "next": "next", "vue": "vue"}
 
 
@@ -49,7 +49,8 @@ class CompilerParser:
 
     def fingerprint(self):
         digest = hashlib.sha256(BRIDGE.read_bytes())
-        for package in ("typescript", "@angular/compiler"):
+        digest.update(BRIDGE.with_name("vue.mjs").read_bytes())
+        for package in ("typescript", "@angular/compiler", "@vue/compiler-sfc"):
             manifest = self.root / "node_modules" / package / "package.json"
             if manifest.is_file():
                 digest.update(manifest.read_bytes())

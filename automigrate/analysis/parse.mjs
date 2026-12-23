@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { parseVue, componentName } from './vue.mjs';
 
 const require = createRequire(import.meta.url);
 const resolve = name => require.resolve(name, { paths: [process.argv[2]] });
@@ -42,6 +43,16 @@ function template(text, file) {
 
 function parse(file, text) {
   if (file.endsWith('.html')) return template(text, file);
+  if (file.endsWith('.vue')) {
+    const vue = parseVue(file, text);
+    const facts = parse(file + (vue.jsx ? '.tsx' : '.ts'), vue.script);
+    const component = {name:componentName(file), framework:'vue', line:1, column:1};
+    facts.components.push(component);
+    facts.symbols.push({...component, kind:'component', decorators:[]});
+    facts.elements = vue.elements;
+    facts.diagnostics.push(...vue.diagnostics);
+    return facts;
+  }
   const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const symbols = [], imports = [], exports = [], components = [];
   const diagnostics = ast.parseDiagnostics.map(d =>
@@ -113,6 +124,15 @@ function parse(file, text) {
           }
         } else diagnostics.push(name + ': unresolved component metadata');
         components.push(component);
+      }
+      if (/\.[jt]sx?$/.test(file) && ['function','class'].includes(kind) &&
+          (name === 'default' || /^[A-Z]/.test(name))) {
+        const hasJsx = child => ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child) ||
+          ts.isJsxFragment(child) || ts.forEachChild(child, hasJsx);
+        if (hasJsx(node)) {
+          // Component usage is separate from the declaration's function/class kind.
+          components.push({name, framework:'jsx', ...location(node)});
+        }
       }
       symbols.push({kind, name, decorators, ...location(node)});
     }

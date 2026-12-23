@@ -27,7 +27,7 @@ Run these PowerShell commands from the directory containing the wheel. The parse
 
 ```powershell
 python -m pip install ./automigrate-0.4.0-py3-none-any.whl
-npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2
+npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2 @vue/compiler-sfc@3.5.22
 $env:REFORGE_ANGULAR_ROOT = (Resolve-Path ./reforge-compiler).Path
 automigrate ingest --framework angular
 ```
@@ -48,6 +48,12 @@ The checkout uses the fixture compiler by default. Build the wheel and source ar
 Run `automigrate detect ./workspace` for a read-only JSON inventory. Reforge looks for Angular, React and Vue in manifests, configuration, source files and npm lockfiles. Each entry reports the application path, evidence, observed languages and package managers. The `declared` field shows the requested dependency range. The `version` field shows the npm lockfile version when available. Yarn, pnpm and Bun lockfiles identify the manager only.
 
 For a workspace with nested applications, pass one application directory to `scan`, `dry-run` or `migrate`. If several frameworks match the same application, review the evidence and select one explicitly, for example `automigrate scan ./apps/shop --framework react`. Detection is heuristic. Vue is detectable without a migration adapter and React support remains experimental.
+
+### Analyse component dependencies
+
+Run `automigrate graph ./app` to see which files import and render components. Use `automigrate impact ./app --file src/Card.vue` or `automigrate impact ./app --file src/Card.tsx` to list affected files. Reinstall the compiler fixture with `npm ci --prefix fixtures/angular-baseline --ignore-scripts` after updating an existing checkout.
+
+The graph connects Angular templates, JSX/TSX component tags and Vue single-file components. Vue support covers direct imports in script setup and static Options API component registrations. The compiler reads scripts and templates without executing application code. Review unresolved references and diagnostics before planning edits. Global registration, runtime component selection, external Vue blocks and template preprocessors may need manual review.
 
 ### Automatic Angular upgrades
 
