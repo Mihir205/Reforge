@@ -4,3 +4,5 @@ include fixtures/angular-baseline/*.html fixtures/angular-baseline/*.ts
 include fixtures/angular-baseline/*.mjs fixtures/angular-baseline/*.json
 include fixtures/angular-catalog/*.json fixtures/angular-catalog/*.mjs
 recursive-include fixtures/angular-catalog/src *.ts *.html
+include fixtures/angular-standalone/*.json fixtures/angular-standalone/*.cjs
+recursive-include fixtures/angular-standalone/src *.ts

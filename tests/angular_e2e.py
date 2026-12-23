@@ -199,3 +199,40 @@ def test_inline_component(project):
     assert all(item["file"] != "app.ts" for item in repeat["files"])
     cli("rollback", project, "--run-dir", directory)
     assert component.read_bytes() == original
+
+
+def test_standalone_group(tmp_path, monkeypatch):
+    root = tmp_path / "Standalone project"
+    shutil.copytree(FIXTURES / "angular-standalone", root, ignore=shutil.ignore_patterns("node_modules"))
+    monkeypatch.setenv("REFORGE_ANGULAR_ROOT", str(root))
+    npm = shutil.which("npm")
+    for args in (["ci", "--ignore-scripts", "--no-fund", "--no-audit"], ["run", "build"], ["test"]):
+        subprocess.run([npm, *args], cwd=root, check=True, timeout=240)
+    options = ["-m", "standalone_components"]
+    originals = {p: p.read_bytes() for p in (root / "src").glob("*.ts")}
+    scan = json.loads(cli("scan", root, *options, "-j"))
+    assert scan["total_patterns_found"] == 2
+    _, plan = run_standalone(root, "dry-run", options)
+    assert plan["status"] == "planned" and len(plan["files"]) == 3
+    assert all(p.read_bytes() == data for p, data in originals.items())
+    folder, report = run_standalone(root, "migrate", options)
+    assert report["checks"] == {"build": "passed", "test": "passed"}
+    assert "src/main.ts" in report["impacts"]["src/feature.ts"]
+    assert "bootstrapApplication" in (root / "src/main.ts").read_text()
+    assert "FeatureModule" not in (root / "src/feature.ts").read_text()
+    assert "Child" in (root / "src/app.ts").read_text()
+    assert "Auto-approved: 3" in cli("report", folder)
+    for args in (["run", "build"], ["test"]):
+        subprocess.run([npm, *args], cwd=root, check=True, timeout=120)
+    _, repeat = run_standalone(root, "migrate", options)
+    assert repeat["status"] == "no_changes"
+    cli("rollback", root, "--run-dir", folder)
+    assert all(p.read_bytes() == data for p, data in originals.items())
+
+
+def run_standalone(root, command, options):
+    output = root.parent / "standalone reports"
+    before = set(output.glob("run_*"))
+    cli(command, root, *options, "--output-dir", output)
+    folder, = set(output.glob("run_*")) - before
+    return folder, json.loads((folder / "report.json").read_text())

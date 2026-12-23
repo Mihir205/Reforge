@@ -97,6 +97,17 @@ def _resolve_framework_and_migration(
     return framework, migration_type
 
 
+def _standalone(project_path, output_dir, dry_run):
+    from subprocess import TimeoutExpired
+    from automigrate.adapters.angular.standalone import run
+
+    try:
+        result = run(Path(project_path), Path(output_dir), dry_run)
+    except (ValueError, OSError, KeyError, TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(json.dumps(result, indent=2))
+
+
 def _run_agent(
     project_path: str,
     framework: str,
@@ -442,6 +453,8 @@ def migrate(project_path: str, framework: str | None, migration: str | None,
     resolved_framework, migration_type = _resolve_framework_and_migration(
         project_path, framework, migration
     )
+    if (resolved_framework, migration_type) == ("angular", "standalone_components"):
+        return _standalone(project_path, output_dir, False)
     final_state = _run_agent(
         project_path, resolved_framework, migration_type,
         dry_run=False, max_retries=max_retries, output_dir=output_dir,
@@ -464,6 +477,8 @@ def dry_run(project_path: str, framework: str | None, migration: str | None, out
     resolved_framework, migration_type = _resolve_framework_and_migration(
         project_path, framework, migration
     )
+    if (resolved_framework, migration_type) == ("angular", "standalone_components"):
+        return _standalone(project_path, output_dir, True)
     final_state = _run_agent(
         project_path, resolved_framework, migration_type,
         dry_run=True, max_retries=0, output_dir=output_dir,
@@ -596,7 +611,7 @@ def report(run_dir: str):
     for f in data.get("files", []):
         status = (
             "[green]✅ Approved[/green]"
-            if not f.get("human_review_required")
+            if not f.get("human_review_required") and data.get("status") != "blocked"
             else "[yellow]⚠️  Review[/yellow]"
         )
         if data.get("dry_run"):

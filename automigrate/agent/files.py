@@ -28,7 +28,7 @@ def save_backup(state, name, original, migrated):
         "project": str(Path(state["project_path"]).resolve()),
         "file": name,
         "original": sha256(original).hexdigest(),
-        "migrated": sha256(migrated).hexdigest(),
+        "migrated": sha256(migrated).hexdigest() if migrated is not None else None,
     }
     with (directory / f"{key}.bak").open("xb") as stream:
         stream.write(original)
@@ -43,10 +43,10 @@ def rollback_run(root: Path, directory: Path):
         meta = json.loads(record.read_text(encoding="utf-8"))
         if Path(meta["project"]) != root:
             raise ValueError("Backup belongs to a different project")
-        target = (root / meta["file"]).resolve()
-        if not target.is_relative_to(root):
+        target = root / meta["file"]
+        if not target.resolve().is_relative_to(root) or target.is_symlink():
             raise ValueError("Backup target outside project")
-        current = sha256(target.read_bytes()).hexdigest()
+        current = sha256(target.read_bytes()).hexdigest() if target.exists() else None
         if current == meta["original"]:
             continue
         data = record.with_suffix(".bak").read_bytes()

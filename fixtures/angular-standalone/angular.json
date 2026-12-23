@@ -1,0 +1,2 @@
+{"version":1,"projects":{"demo":{"root":"","sourceRoot":"src","projectType":"application",
+"architect":{"build":{"builder":"@angular/build:application","options":{"tsConfig":"tsconfig.json","browser":"src/main.ts"}}}}}}

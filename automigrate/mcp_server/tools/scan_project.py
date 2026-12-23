@@ -107,6 +107,17 @@ def scan_project(
     resolved_framework, resolved_migration = _resolve_migration(
         migration_type, framework, project_path
     )
+    if rule_registry is None and (resolved_framework, resolved_migration) == ("angular", "standalone_components"):
+        from automigrate.analysis.index import build_index
+
+        index = build_index(project)
+        matches = [ScanResult(name, symbol["line"], symbol["column"], "ng_module",
+                              "ambiguous", "complex", symbol["name"],
+                              "Check module eligibility with a standalone dry run")
+                   for name, facts in index.files.items() if name.startswith("src/")
+                   for symbol in facts.symbols if "NgModule" in symbol["decorators"]]
+        return ProjectScanOutput(str(project), resolved_migration, resolved_framework,
+                                 len(index.files), len(matches), 0, len(matches), matches)
 
     # ── Load adapter ──────────────────────────────────────────────────────────
     from automigrate.adapters.registry import get_adapter, detect_framework

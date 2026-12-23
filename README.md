@@ -61,7 +61,7 @@ The default threshold is 90. A failed check blocks approval and skipped checks e
 
 For async-pipe proposals, configure Ollama with `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`), `OLLAMA_MODEL` (default `qwen2.5-coder:7b`) and `OLLAMA_TIMEOUT_SECONDS` (default 60 per network operation). The configured server receives template text and migration guidance. All model proposals require human review. The approval threshold for deterministic edits is configurable with `CONFIDENCE_AUTO_APPROVE_THRESHOLD`.
 
-React and standalone component adapters are experimental. Their scanners currently lack candidate discovery for those migrations. The 0.2.0 wheel covers external Angular HTML. The current checkout adds [inline template support](#phase-2--template-migration) and upgrade planning. It does not execute dependency upgrades.
+The 0.2.0 wheel covers external Angular HTML. The current checkout adds [inline template support](#phase-2--template-migration), [standalone conversion](#phase-3--typescript-and-standalone-migration) and upgrade planning. It does not execute dependency upgrades. React remains experimental.
 
 ## Angular Control-Flow Release Plan
 
@@ -412,6 +412,26 @@ Run `python -m pytest tests/test_inline.py tests/angular_e2e.py` to exercise esc
 **Weeks 6–8 · 90 hours.** Use TypeScript ASTs and dependency edges to convert eligible NgModule declarations, update imports and exports, migrate bootstrap code and remove redundant modules safely.
 
 **Acceptance.** Build and test a multi-module application after conversion. Preserve providers and lazy routes, report unresolved dependencies and roll back related files together.
+
+#### Try standalone conversion
+
+Use a trusted Angular CLI application with `angular.json`, a single `src/` tree, installed Angular core and CLI 20.3.0, and noninteractive npm `build` and `test` scripts. Install the checkout's compiler dependencies as described above. Start from a clean working tree and confirm your application already builds and passes its tests.
+
+```sh
+automigrate scan ./my-project -m standalone_components --json-output
+automigrate dry-run ./my-project -m standalone_components
+automigrate migrate ./my-project -m standalone_components
+automigrate report ./reports/RUN_ID
+automigrate rollback ./my-project --run-dir ./reports/RUN_ID
+```
+
+Scan lists NgModules for review. **Both dry-run and migrate execute project code**, including the local Angular CLI and npm scripts. They use a temporary copy under `.reforge/` with access to the project's installed dependencies. This is not a security sandbox. Dry-run writes a JSON report and leaves the original application sources in place.
+
+Reforge runs the [Angular standalone schematic](https://angular.dev/reference/migrations/standalone) to convert declarations, prune eligible modules and replace module bootstrap. If Angular reports an unknown element, Reforge can use template dependencies and TypeScript syntax trees to restore missing local child imports on converted components without an imports array. The build must then pass. Unresolved source dependencies, manual cleanup markers, new source files, failed builds or failing tests block publication. Unknown HTML selectors are reported and checked by the Angular build.
+
+The report records the affected files, updates, deletions and checks. Only validated TypeScript changes under `src/` are applied together. Use the migration run directory for rollback. Check provider scope, lazy routes and application-specific behavior in your own tests. Multi-project layouts and library packaging are outside the verified scope.
+
+Run `python -m pytest tests/test_standalone.py tests/angular_e2e.py -k standalone` to exercise the two-module fixture, including injected text and lazy navigation in jsdom, repeat execution, failure recovery and rollback.
 
 ### Phase 4 — Modern Angular features and APIs
 
