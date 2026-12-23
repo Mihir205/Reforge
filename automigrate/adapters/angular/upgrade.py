@@ -7,6 +7,7 @@ import subprocess
 
 import click
 from packaging.specifiers import SpecifierSet
+from .dependencies import dependency_graph, target_versions
 
 # https://angular.dev/reference/versions
 # Indexed by minor. Each entry is the exclusive TypeScript upper bound.
@@ -50,7 +51,7 @@ def inventory(root):
     lockfile = root / "package-lock.json"
     lock = read(lockfile) if lockfile.exists() else {}
     versions, warnings = {}, []
-    for name in ("@angular/core", "@angular/cli", "typescript", "rxjs"):
+    for name in ("@angular/core", "@angular/cli", "typescript", "rxjs", "zone.js"):
         declared = next((pkg[k][name] for k in ("dependencies", "devDependencies", "peerDependencies")
                          if name in pkg.get(k, {})), None)
         key = f"node_modules/{name}"
@@ -81,6 +82,9 @@ def mismatches(versions, required):
 
 
 def plan(root, target):
+    pkg = read(root / "package.json")
+    lock = root / "package-lock.json"
+    edges = dependency_graph(pkg, read(lock) if lock.exists() else {})
     versions, warnings, scripts = inventory(root)
     core = versions["@angular/core"]["version"]
     if not core:
@@ -106,10 +110,12 @@ def plan(root, target):
         last = len(TS[dest][1]) - 1
         required = requirements(dest, last)
         steps.append(dict(source=dest-1, target=dest, expected_minor=f"{dest}.{last}.x",
+                          packages=target_versions(pkg, dest),
                           requirements=required, incompatible_with_snapshot=mismatches(versions, required),
                           command=f"npx ng update @angular/cli@^{dest} @angular/core@^{dest}",
                           verify=verify))
-    return dict(versions=versions, current_requirements=current, target=target,
+    return dict(versions=versions, current_requirements=current, target=target, edges=edges,
+                conflicts=[e for e in edges if e["compatible"] is False],
                 warnings=warnings, steps=steps)
 
 
