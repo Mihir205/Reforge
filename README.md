@@ -4,6 +4,19 @@ Reforge 0.4.0 is a Python CLI for [Angular dependency upgrades](#automatic-angul
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#angular-030-release-checks) · [Release checks](#run-the-angular-release-checks)
 
+## Generalising Reforge in six phases
+
+**Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.
+
+| Phase | Schedule | Work | Completion check |
+| --- | --- | --- | --- |
+| 1. Shared migration engine | Weeks 1–2 (2 weeks) | Extract workspace copying, step execution, reporting and checkpoints from the Angular runner. Keep runtime selection, dependency changes and migrations in adapter hooks. | Angular CLI behaviour and existing checkpoints still work. A test adapter completes, fails and resumes through the same engine. |
+| 2. Framework detection | Week 3 (1 week) | Extend registry detection with manifests, lockfiles, configuration and source evidence. Report framework, version, language and package manager per application. | Fixtures cover single, mixed, ambiguous and unknown projects. Show evidence and allow explicit selection before editing. |
+| 3. Project analysis | Weeks 4–6 (3 weeks) | Connect framework parsers to a shared graph of files, symbols, imports, components and templates. Keep syntax details in each parser. | Angular, JSX/TSX and Vue fixtures produce expected dependencies and impact queries. Report unresolved references and test incremental updates. |
+| 4. Rule generation | Weeks 7–10 (4 weeks) | Derive candidate rules from versioned guides, official codemods and verified before/after examples. Record provenance, match conditions and unsafe cases. | Require review, positive and negative tests, and a second run with no further changes before enabling a rule. |
+| 5. React and Vue plugins | Weeks 11–14 (4 weeks) | Extend the React scaffold first, then add Vue. Document a supported version pair, package constraints, migration and validation commands for each. | Each plugin previews and executes a documented upgrade on a sample app without framework branches in the engine. |
+| 6. Cross-framework validation | Weeks 15–17 (3 weeks) | Automate installs, builds, tests, browser comparisons, failure recovery and rollback in CI. Publish a support matrix and example reports. | All three frameworks pass their declared paths. Injected failures preserve the input and resume from a validated copy. |
+
 ## Install and run
 
 Use Python 3.11 or later in an activated virtual environment. The reference environment uses Python 3.11, Node 22.18.0 and npm 10.9.3. Install the target project's dependencies first. Its test script should run once, build the application and return a failing exit code on errors.
