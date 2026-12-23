@@ -77,3 +77,36 @@ def test_library_resolution():
     lock = {"packages": {"node_modules/private": {"peerDependencies": {"@angular/core": "^16"}}}}
     with pytest.raises(ValueError, match="Peer conflict"):
         resolve({"dependencies": {"private": "1"}}, lock, 17, {"@angular/core": "17.3.12"}, None)
+
+
+def test_recovery(tmp_path, monkeypatch):
+    import json
+    import pytest
+    from automigrate.adapters.angular import runner
+
+    root, out = tmp_path / "input", tmp_path / "output"
+    root.mkdir()
+    (root / "package.json").write_text(json.dumps({
+        "dependencies": {"@angular/core": "16.2.12"},
+        "scripts": {"build": "build", "test": "test"}
+    }))
+    for name in ("angular.json", "package-lock.json"):
+        (root / name).write_text("{}")
+    monkeypatch.setattr(runner, "environment", lambda *a: {})
+    monkeypatch.setattr(runner, "install", lambda *a: {})
+    monkeypatch.setattr(runner, "migrate", lambda *a: [])
+    def fail(folder, args, env):
+        if folder.name == "angular-17" and args[-1] == "test":
+            raise ValueError("broken test")
+    monkeypatch.setattr(runner, "execute", fail)
+    args = root, out, 17, None
+    with pytest.raises(ValueError, match="broken test"):
+        runner.run_upgrade(*args)
+    assert json.loads((out / "failure.json").read_bytes())["stage"] == "test"
+    rows = runner.run_upgrade(*args, resume=True)
+    assert [r["major"] for r in rows] == [16, 17]
+    assert rows[1]["path"] != str(out / "angular-17")
+    assert runner.run_upgrade(*args, rollback=16) == rows[:1]
+    (out / "angular-16/package.json").write_text("{}")
+    with pytest.raises(ValueError, match="Changed checkpoint"):
+        runner.run_upgrade(*args, resume=True)

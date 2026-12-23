@@ -5,6 +5,9 @@ import os
 import shutil
 import subprocess
 import time
+from uuid import uuid4
+
+from .recovery import SKIP, checkpoint, diagnose, fingerprint, save
 from pathlib import Path
 
 import click
@@ -20,6 +23,7 @@ def execute(path, args, env):
         args,
         cwd=path,
         env=env,
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         timeout=600,
         encoding="utf-8",
@@ -54,7 +58,7 @@ def environment(major, node18):
 
 
 def copy_project(source, dest):
-    skip = {".git", "node_modules", "dist", "coverage", ".angular", ".reforge", ".venv", "reports"}
+    skip = SKIP
 
     def ignore(directory, names):
         for name in set(names) - skip:
@@ -81,14 +85,20 @@ def install(folder, major, initial, env):
     npm = shutil.which("npm")
     if not npm:
         raise ValueError("npm required")
-    execute(folder, [npm, "ci" if initial else "install", "--no-audit", "--no-fund"], env)
+    args = [npm, "ci" if initial else "install", "--no-audit", "--no-fund"]
+    try:
+        execute(folder, args, env)
+    except ValueError as exc:
+        if not any(code in str(exc) for code in ("ETIMEDOUT", "EAI_AGAIN", "ECONNRESET")):
+            raise
+        execute(folder, args, env)
     core = read(folder / "node_modules/@angular/core/package.json")["version"]
     if int(core.split(".")[0]) != major or (not initial and core != TARGETS[major][0]):
         raise ValueError("Installed Angular differs from target")
     return extra
 
 
-def run_upgrade(root, output, target, node18, transform=False):
+def run_upgrade(root, output, target, node18, transform=False, resume=False, rollback=None, model=None):
     root, output = root.resolve(), output.resolve()
     if output.is_relative_to(root):
         raise ValueError("Choose an output directory outside the source project")
@@ -102,31 +112,44 @@ def run_upgrade(root, output, target, node18, transform=False):
     if not all(pkg.get("scripts", {}).get(k) for k in ("build", "test")):
         raise ValueError("Noninteractive build and test scripts required")
     current = int(plan(root, target)["versions"]["@angular/core"]["version"].split(".")[0])
-    output.mkdir(parents=True, exist_ok=False)
-    report = []
-    previous = root
-    for major in range(current, target + 1):
-        start = time.monotonic()
-        env = environment(major, node18)
-        folder = output / f"angular-{major}"
-        copy_project(previous, folder)
-        extra = install(folder, major, major == current, env)
-        actions = migrate(previous, folder, env, execute, extra) if major != current else []
-        changed = control_flow(folder) if transform and major == 20 and current < 20 else []
-        for script in ("build", "test"):
-            execute(folder, [shutil.which("npm"), "run", script], env)
-        report.append(
-            dict(
-                major=major,
-                path=str(folder),
-                migrations=actions,
-                libraries=extra,
-                control_flow=changed,
-                seconds=round(time.monotonic() - start, 2),
+    report, previous = checkpoint(root, output, target, transform, resume, rollback)
+    if rollback is not None:
+        return report
+    for major in range(report[-1]["major"] + 1 if report else current, target + 1):
+        stage = "runtime"
+        try:
+            start = time.monotonic()
+            env = environment(major, node18)
+            folder = output / f"angular-{major}"
+            stage = "copy"
+            if folder.exists():
+                folder = output / f"angular-{major}-{uuid4().hex[:8]}"
+            copy_project(previous, folder)
+            stage = "install"
+            extra = install(folder, major, major == current, env)
+            stage = "migrate"
+            actions = migrate(previous, folder, env, execute, extra) if major != current else []
+            changed = control_flow(folder) if transform and major == 20 and current < 20 else []
+            for script in ("build", "test"):
+                stage = script
+                execute(folder, [shutil.which("npm"), "run", script], env)
+            report.append(
+                dict(
+                    major=major,
+                    path=str(folder),
+                    digest=fingerprint(folder),
+                    migrations=actions,
+                    libraries=extra,
+                    control_flow=changed,
+                    seconds=round(time.monotonic() - start, 2),
+                )
             )
-        )
-        (output / "upgrade.json").write_text(json.dumps(report, indent=2))
-        previous = folder
+            save(output / "upgrade.json", report)
+            (output / "failure.json").unlink(missing_ok=True)
+            previous = folder
+        except Exception as exc:
+            diagnose(output, major, stage, exc, model)
+            raise
     return report
 
 
@@ -142,9 +165,14 @@ def run_upgrade(root, output, target, node18, transform=False):
     is_flag=True,
     help="Convert eligible templates on reaching Angular 20",
 )
-def upgrade(project, target, output, node18, dry_run, transform):
+@click.option("--resume", is_flag=True)
+@click.option("--rollback-to", "rollback", type=click.IntRange(16, 20))
+@click.option("--suggest", "model", help="Local Ollama model for failure guidance")
+def upgrade(project, target, output, node18, dry_run, transform, resume, rollback, model):
     """Upgrade a trusted npm workspace in a separate output directory."""
     try:
+        if sum((dry_run, resume, rollback is not None)) > 1:
+            raise ValueError("Choose only one of dry-run, resume or rollback")
         if dry_run:
             result = plan(project, target)
         else:
@@ -153,7 +181,7 @@ def upgrade(project, target, output, node18, dry_run, transform):
                 output or project.resolve().with_name(project.resolve().name + "-upgrade"),
                 target,
                 node18,
-                transform,
+                transform, resume, rollback, model,
             )
         click.echo(json.dumps(result, indent=2))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
