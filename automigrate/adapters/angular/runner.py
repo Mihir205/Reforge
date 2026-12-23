@@ -10,6 +10,7 @@ from pathlib import Path
 import click
 
 from .dependencies import TARGETS, satisfies, target_versions
+from .peers import resolve
 from .migrations import control_flow, migrate
 from .upgrade import plan, read, requirements
 
@@ -67,8 +68,11 @@ def copy_project(source, dest):
 def install(folder, major, initial, env):
     path = folder / "package.json"
     pkg = read(path)
+    extra = {}
     if not initial:
         targets = target_versions(pkg, major)
+        extra = resolve(pkg, read(folder / "package-lock.json"), major, targets)
+        targets.update(extra)
         for section in ("dependencies", "devDependencies"):
             for name in pkg.get(section, {}):
                 if name in targets:
@@ -81,6 +85,7 @@ def install(folder, major, initial, env):
     core = read(folder / "node_modules/@angular/core/package.json")["version"]
     if int(core.split(".")[0]) != major or (not initial and core != TARGETS[major][0]):
         raise ValueError("Installed Angular differs from target")
+    return extra
 
 
 def run_upgrade(root, output, target, node18, transform=False):
@@ -105,8 +110,8 @@ def run_upgrade(root, output, target, node18, transform=False):
         env = environment(major, node18)
         folder = output / f"angular-{major}"
         copy_project(previous, folder)
-        install(folder, major, major == current, env)
-        actions = migrate(previous, folder, env, execute) if major != current else []
+        extra = install(folder, major, major == current, env)
+        actions = migrate(previous, folder, env, execute, extra) if major != current else []
         changed = control_flow(folder) if transform and major == 20 and current < 20 else []
         for script in ("build", "test"):
             execute(folder, [shutil.which("npm"), "run", script], env)
@@ -115,6 +120,7 @@ def run_upgrade(root, output, target, node18, transform=False):
                 major=major,
                 path=str(folder),
                 migrations=actions,
+                libraries=extra,
                 control_flow=changed,
                 seconds=round(time.monotonic() - start, 2),
             )

@@ -62,3 +62,18 @@ def test_migrate_only_exact_ranges(tmp_path):
     assert len(actions) == 2
     assert commands[1][-5:] == ["--migrate-only", "--from", "16.2.12", "--to", "17.3.12"]
     assert not migrate(new, new, {"REFORGE_NODE": "node"}, None)
+
+
+def test_library_resolution():
+    import pytest
+    from automigrate.adapters.angular.peers import resolve
+
+    pkg = {"dependencies": {"@angular/material": "16", "@angular/cdk": "16"}}
+    data = {"17.0.1": {}, "17.0.2": {"deprecated": "unsafe"},
+            "17.0.3": {"peerDependencies": {"@angular/core": "^18"}}}
+    assert set(resolve(pkg, {}, 17, {"@angular/core": "17.3.12"}, lambda _: data).values()) == {"17.0.1"}
+    with pytest.raises(ValueError, match="No compatible"):
+        resolve(pkg, {}, 18, {}, lambda _: data)
+    lock = {"packages": {"node_modules/private": {"peerDependencies": {"@angular/core": "^16"}}}}
+    with pytest.raises(ValueError, match="Peer conflict"):
+        resolve({"dependencies": {"private": "1"}}, lock, 17, {"@angular/core": "17.3.12"}, None)
