@@ -36,6 +36,7 @@ from automigrate.mcp_server.tools.scan_project import scan_project
 from automigrate.knowledge.cli import docs
 from automigrate.rules.cli import rules
 from automigrate.adapters.angular.upgrade import angular_plan
+from automigrate.adapters.angular.runner import upgrade
 from automigrate.mcp_server.tools.apply_ast_transform import apply_ast_transform
 
 console = Console()
@@ -274,6 +275,7 @@ def main():
 main.add_command(docs)
 main.add_command(rules)
 main.add_command(angular_plan)
+main.add_command(upgrade)
 
 
 def _show_index(project_path, persist, json_output):
