@@ -1,4 +1,5 @@
 """Resolve supported public package families together before npm validates the full tree."""
+
 import json
 import re
 from urllib.request import urlopen
@@ -31,14 +32,19 @@ def resolve(pkg, lock, major, targets, lookup=registry):
     for names in groups.values():
         catalogs = [lookup(name) for name in names]
         common = set.intersection(*(set(c) for c in catalogs))
-        for v in sorted((v for v in common if re.fullmatch(rf"{major}\.\d+\.\d+", v)),
-                        key=Version, reverse=True):
+        for v in sorted(
+            (v for v in common if re.fullmatch(rf"{major}\.\d+\.\d+", v)), key=Version, reverse=True
+        ):
             candidates = dict.fromkeys(names, v)
             versions = targets | result | candidates
-            if all(not c[v].get("deprecated") and all(
-                peer not in versions or satisfies(versions[peer], spec)
-                for peer, spec in c[v].get("peerDependencies", {}).items()
-            ) for c in catalogs):
+            if all(
+                not c[v].get("deprecated")
+                and all(
+                    peer not in versions or satisfies(versions[peer], spec)
+                    for peer, spec in c[v].get("peerDependencies", {}).items()
+                )
+                for c in catalogs
+            ):
                 result.update(candidates)
                 break
         else:

@@ -5,16 +5,15 @@ import os
 import shutil
 import subprocess
 import time
-from uuid import uuid4
-
-from .recovery import SKIP, checkpoint, diagnose, fingerprint, save
 from pathlib import Path
+from uuid import uuid4
 
 import click
 
 from .dependencies import TARGETS, satisfies, target_versions
-from .peers import resolve
 from .migrations import control_flow, migrate
+from .peers import resolve
+from .recovery import SKIP, checkpoint, diagnose, fingerprint, save
 from .upgrade import plan, read, requirements
 
 
@@ -98,7 +97,9 @@ def install(folder, major, initial, env):
     return extra
 
 
-def run_upgrade(root, output, target, node18, transform=False, resume=False, rollback=None, model=None):
+def run_upgrade(
+    root, output, target, node18, transform=False, resume=False, rollback=None, model=None
+):
     root, output = root.resolve(), output.resolve()
     if output.is_relative_to(root):
         raise ValueError("Choose an output directory outside the source project")
@@ -181,7 +182,10 @@ def upgrade(project, target, output, node18, dry_run, transform, resume, rollbac
                 output or project.resolve().with_name(project.resolve().name + "-upgrade"),
                 target,
                 node18,
-                transform, resume, rollback, model,
+                transform,
+                resume,
+                rollback,
+                model,
             )
         click.echo(json.dumps(result, indent=2))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:

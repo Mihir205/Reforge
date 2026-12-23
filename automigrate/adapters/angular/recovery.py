@@ -1,4 +1,5 @@
 """Keep validated stages immutable and advance the active history atomically."""
+
 import json
 import os
 from hashlib import sha256
@@ -72,9 +73,15 @@ def diagnose(output, major, stage, error, model):
     data = dict(major=major, stage=stage, advice=advice.get(stage, "Check workspace permissions."))
     if model:
         try:
-            response = httpx.post("http://127.0.0.1:11434/api/generate", timeout=20,
-                json=dict(model=model, stream=False,
-                          prompt=f"Suggest safe checks for Angular {major} {stage} failure."))
+            response = httpx.post(
+                "http://127.0.0.1:11434/api/generate",
+                timeout=20,
+                json=dict(
+                    model=model,
+                    stream=False,
+                    prompt=f"Suggest safe checks for Angular {major} {stage} failure.",
+                ),
+            )
             response.raise_for_status()
             data["suggestion"] = response.json()["response"]
         except (httpx.HTTPError, ValueError, KeyError, TypeError):

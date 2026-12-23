@@ -1,6 +1,6 @@
 # Reforge — Angular application migration
 
-Reforge 0.3.0 is a Python CLI for Angular template, standalone and API migrations. It plans upgrades from Angular 16 through 20. Source transformations are verified on **Angular 20.3.0** and keep the dependency version fixed.
+Reforge 0.4.0 is a Python CLI for [Angular dependency upgrades](#automatic-angular-upgrades) and Angular template, standalone and API migrations. The separate source migration commands target Angular 20.3.0.
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#angular-030-release-checks) · [Release checks](#run-the-angular-release-checks)
 
@@ -13,7 +13,7 @@ Use Python 3.11 or later in an activated virtual environment. The reference envi
 Run these PowerShell commands from the directory containing the wheel. The parser bridge ships in the wheel and uses a separately installed Angular compiler. Keep the compiler directory outside your migration target.
 
 ```powershell
-python -m pip install ./automigrate-0.3.0-py3-none-any.whl
+python -m pip install ./automigrate-0.4.0-py3-none-any.whl
 npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2
 $env:REFORGE_ANGULAR_ROOT = (Resolve-Path ./reforge-compiler).Path
 automigrate ingest --framework angular
@@ -29,6 +29,24 @@ npm ci --prefix fixtures/angular-baseline --ignore-scripts
 ```
 
 The checkout uses the fixture compiler by default. Build the wheel and source archive with `python -m build`. The optional `evaluation` extra installs the experimental evaluation dependencies.
+
+### Automatic Angular upgrades
+
+Use a trusted single Angular CLI application with angular.json, package-lock.json and noninteractive npm build and test scripts. Copies isolate file changes but scripts run with your account permissions. Allow disk space for a full installation per major. Use Node 22.18.0 and npm 10.9.3 on PATH plus a Node 18.20.x binary directory for Angular 16 and 17.
+
+```powershell
+automigrate upgrade ./app --target 20 --dry-run
+automigrate upgrade ./app --target 20 --output ./upgraded --node18 C:/tools/node18 --control-flow
+```
+
+1. Preview the lockfile, peer constraints and pinned target packages offline. A preview cannot guarantee a successful install.
+2. Start with a new output directory outside the input. Validate the baseline with npm ci, then install one major at a time through 20. See the [version matrix](automigrate/adapters/angular/dependencies.py).
+3. Run local CLI and core migrations for each version range. Optional `--control-flow` uses the compiler setup above at 20. Other modernizations remain separate.
+4. Query public npm metadata for directly declared Material, CDK and NgRx packages. Reject incompatible peers and deprecated candidates. Review unsupported packages manually. npm checks the final tree with strict peers.
+5. Build and test each copy. Inspect failure.json for guidance. Add `--suggest MODEL` to request local Ollama advice using only the stage and Angular major. Transient npm connection failures get one retry. Repeat the same command with `--resume` to retry from the last validated copy. Use `--rollback-to 18` instead to reset the active history to a validated major. Later copies remain on disk. Changed input requires a fresh output.
+6. Review the last path in upgrade.json and compare it with the original before adopting the result. Generated directories, reports, Git metadata and node_modules are excluded from copies. Symlinks are unsupported.
+
+To reproduce the two public example checks with Chrome installed, run `python tests/release/upgrade_path.py --work ../fresh-check --node18 C:/tools/node18` with the installed CLI on PATH. This downloads checksum-verified sources and uses npm, ngc and headless Chrome. The Forms case deliberately fails once, resumes, rolls back and retries. Production applications, multi-project upgrades, arbitrary libraries and other package managers remain unverified.
 
 ### Run a migration
 

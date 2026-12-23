@@ -263,7 +263,7 @@ def _print_summary(final_state: dict) -> None:
 # ---------------------------------------------------------------------------
 
 @click.group()
-@click.version_option(version="0.3.0")
+@click.version_option(version="0.4.0")
 def main():
     """Reforge — Universal Agentic Framework Migration System.
 

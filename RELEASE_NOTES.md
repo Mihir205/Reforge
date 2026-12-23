@@ -1,3 +1,16 @@
+# Reforge 0.4.0 — Angular dependency upgrades
+
+The new [upgrade command](README.md#automatic-angular-upgrades) stages npm projects from Angular 16 through 20. Each stage runs the application's build and test scripts. Review the final copy before adopting changes. Recovery uses retained copies and checked project fingerprints.
+
+The release checks cover tutorial applications. Registry selection for Material, CDK and NgRx is separate from full application validation. This release is intended for trusted, single-application npm workspaces.
+
+| Example | Angular 16 baseline through 20 | Chrome | Recovery |
+| --- | --- | --- | --- |
+| Tour of Heroes | 139.08 s | Same selection and rename results at all five versions | Normal run |
+| Forms | 150.30 s | Same validation and submission results at all five versions | Failed at 17, resumed, rolled back from 20 to 19 and upgraded again |
+
+Times sum successful stages through the first completed upgrade, excluding the injected failure and rollback exercise. Each stage ran ngc and a Chrome interaction test. Both examples converted one template at 20. The repeat Forms upgrade produced the same project fingerprint.
+
 # Reforge 0.3.0 — Angular migration release candidate
 
 This candidate adds Angular 16–20 upgrade planning, inline template edits, staged standalone conversion, modern API conversions and approved TypeScript/HTML signal-input rules. The report command shows blocked runs, validation checks, review locations and rule versions.

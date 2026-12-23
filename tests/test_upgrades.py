@@ -66,12 +66,18 @@ def test_migrate_only_exact_ranges(tmp_path):
 
 def test_library_resolution():
     import pytest
+
     from automigrate.adapters.angular.peers import resolve
 
     pkg = {"dependencies": {"@angular/material": "16", "@angular/cdk": "16"}}
-    data = {"17.0.1": {}, "17.0.2": {"deprecated": "unsafe"},
-            "17.0.3": {"peerDependencies": {"@angular/core": "^18"}}}
-    assert set(resolve(pkg, {}, 17, {"@angular/core": "17.3.12"}, lambda _: data).values()) == {"17.0.1"}
+    data = {
+        "17.0.1": {},
+        "17.0.2": {"deprecated": "unsafe"},
+        "17.0.3": {"peerDependencies": {"@angular/core": "^18"}},
+    }
+    assert set(resolve(pkg, {}, 17, {"@angular/core": "17.3.12"}, lambda _: data).values()) == {
+        "17.0.1"
+    }
     with pytest.raises(ValueError, match="No compatible"):
         resolve(pkg, {}, 18, {}, lambda _: data)
     lock = {"packages": {"node_modules/private": {"peerDependencies": {"@angular/core": "^16"}}}}
@@ -81,23 +87,31 @@ def test_library_resolution():
 
 def test_recovery(tmp_path, monkeypatch):
     import json
+
     import pytest
+
     from automigrate.adapters.angular import runner
 
     root, out = tmp_path / "input", tmp_path / "output"
     root.mkdir()
-    (root / "package.json").write_text(json.dumps({
-        "dependencies": {"@angular/core": "16.2.12"},
-        "scripts": {"build": "build", "test": "test"}
-    }))
+    (root / "package.json").write_text(
+        json.dumps(
+            {
+                "dependencies": {"@angular/core": "16.2.12"},
+                "scripts": {"build": "build", "test": "test"},
+            }
+        )
+    )
     for name in ("angular.json", "package-lock.json"):
         (root / name).write_text("{}")
     monkeypatch.setattr(runner, "environment", lambda *a: {})
     monkeypatch.setattr(runner, "install", lambda *a: {})
     monkeypatch.setattr(runner, "migrate", lambda *a: [])
+
     def fail(folder, args, env):
         if folder.name == "angular-17" and args[-1] == "test":
             raise ValueError("broken test")
+
     monkeypatch.setattr(runner, "execute", fail)
     args = root, out, 17, None
     with pytest.raises(ValueError, match="broken test"):
