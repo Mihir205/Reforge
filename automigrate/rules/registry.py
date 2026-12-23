@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from .schema import Candidate
+from .schema import Candidate, SignalCandidate
 
 
 @contextmanager
@@ -23,7 +23,8 @@ def registry(path: Path):
 
 def candidates(db):
     for (payload,) in db.execute("SELECT payload FROM candidates ORDER BY id, version DESC"):
-        yield Candidate.model_validate_json(payload)
+        model = SignalCandidate if json.loads(payload).get("migration") == "signal_inputs" else Candidate
+        yield model.model_validate_json(payload)
 
 
 def get_candidate(db, rule_id, version=None):
@@ -52,7 +53,8 @@ def check_conflicts(db, candidate):
     for other in candidates(db):
         if lifecycle(db, other)[0] != "active" or other.id == candidate.id:
             continue
-        if other.host == candidate.host or "*" in (candidate.host, other.host):
+        if other.selector == candidate.selector and (
+                other.host == candidate.host or "*" in (candidate.host, other.host)):
             raise ValueError(f"Conflicts with active rule {other.id} v{other.version}")
 
 
@@ -75,6 +77,8 @@ def register(db, candidate):
             continue
         seen.add(prior.id)
         if prior.id == candidate.id:
+            if prior.selector != candidate.selector:
+                raise ValueError("Choose a different ID for a different rule family")
             if prior.model_dump(exclude={"version"}) == candidate.model_dump(exclude={"version"}):
                 return prior, "duplicate"
             version = prior.version + 1

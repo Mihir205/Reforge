@@ -14,13 +14,18 @@ from .registry import check_conflicts
 
 def validate(db, candidate):
     check_conflicts(db, candidate)
+    if candidate.migration == "signal_inputs":
+        from .signal import infer
+        if infer(candidate.examples) != candidate.host:
+            raise ValueError("Signal host scope differs from training data")
+        return {"schema": True, "examples": len(candidate.examples)}
     facts = compare(candidate.examples, candidate.negatives)
     if candidate.host != "*" and any(f["host"] != candidate.host for f in facts):
         raise ValueError("Candidate scope excludes a training example")
     return {"schema": True, "examples": len(facts), "negatives": len(candidate.negatives)}
 
 
-def compile_fixture(template):
+def compile_fixture(template, *, signal_script=None):
     """Compile only our controlled held-out fixture. Never run model-provided tests."""
     root = CompilerParser().root.resolve()
     modules = root / "node_modules"
@@ -48,6 +53,12 @@ export class Check {
   label = 'Apricot';
 }
 """)
+        assertions = """
+  assert.equal(html.includes('data-rule="held-out"'), visible);
+  assert.equal(html.includes('<strong>Apricot</strong>'), visible);
+"""
+        if signal_script is not None:
+            assertions = "  assert.ok(html.includes(visible ? '>Pear<' : '>Peach<'));"
         (folder / "render.mjs").write_text("""
 import 'zone.js/node';
 import '@angular/compiler';
@@ -60,10 +71,23 @@ for (const visible of [true, false]) {
     context => bootstrapApplication(Check, {
       providers: [provideServerRendering(), {provide: VISIBLE, useValue: visible}]
     }, context), {document:'<check-root></check-root>', url:'/'});
-  assert.equal(html.includes('data-rule="held-out"'), visible);
-  assert.equal(html.includes('<strong>Apricot</strong>'), visible);
+""" + assertions + """
 }
 """)
+        if signal_script is not None:
+            # Only the independently constructed fixture reaches ngc and the renderer.
+            (folder / "card.html").write_text(template, encoding="utf-8")
+            (folder / "check.ts").write_text(signal_script + """
+import {inject, InjectionToken} from '@angular/core';
+export const VISIBLE = new InjectionToken<boolean>('visible');
+@Component({selector:'check-root', imports:[Card],
+ template: '<app-card [fruitName]="visible ? first : second" />'})
+export class Check {
+  visible = inject(VISIBLE);
+  first = 'Pear';
+  second = 'Peach';
+}
+""", encoding="utf-8")
         for script in (compiler, folder / "render.mjs"):
             result = subprocess.run(["node", str(script)], cwd=folder, capture_output=True,
                                     encoding="utf-8", timeout=90)
@@ -73,6 +97,9 @@ for (const visible of [true, false]) {
 
 def exercise(db, candidate):
     checks = validate(db, candidate)
+    if candidate.migration == "signal_inputs":
+        from .signal import exercise as test_signal
+        return test_signal(candidate, checks)
     transform = get_adapter(candidate.framework).apply_candidate
     for pair in candidate.examples:
         output = transform(candidate, pair.before)

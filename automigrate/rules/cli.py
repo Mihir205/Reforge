@@ -40,26 +40,35 @@ def save(db, candidate):
 @rules.command("learn")
 @click.option("--before", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--after", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--id", "rule_id", default="angular_ngif_to_if")
+@click.option("--migration", type=click.Choice(["control_flow", "signal_inputs"]), default="control_flow")
+@click.option("--id", "rule_id")
 @click.pass_obj
-def learn_rule(db, before, after, rule_id):
-    """Infer a conditional wrapper from matching HTML training directories."""
+def learn_rule(db, before, after, rule_id, migration):
+    """Learn a conditional or a paired signal-input edit from matching directories."""
     with opened(db) as conn:
+        if migration == "signal_inputs":
+            from .signal import learn as learn_signal
+            return save(conn, learn_signal(rule_id or "angular_signal_input", before, after))
         examples, evidence = paired_examples(before, after)
-        save(conn, learn(rule_id, examples, evidence))
+        save(conn, learn(rule_id or "angular_ngif_to_if", examples, evidence))
 
 
 @rules.command("generate")
 @click.option("--framework", type=click.Choice(["angular"]), default="angular")
-@click.option("--migration", type=click.Choice(["control_flow"]), default="control_flow")
+@click.option("--migration", type=click.Choice(["control_flow", "signal_inputs"]), default="control_flow")
 @click.option("--project", type=click.Path(exists=True, file_okay=False, path_type=Path), required=True)
 @click.option("--docs-db", type=click.Path(path_type=Path), default=".reforge/knowledge.sqlite3",
               envvar="REFORGE_DOCS_DB")
 @click.option("--model", envvar="OLLAMA_MODEL", default="qwen2.5-coder:7b")
-@click.option("--id", "rule_id", default="angular_ngif_to_if")
+@click.option("--id", "rule_id")
 @click.pass_obj
 def generate(db, framework, migration, project, docs_db, model, rule_id):
-    """Request an Ollama proposal grounded in examples, cached guides and project facts."""
+    """Generate control flow with Ollama or signal inputs with Angular's schematic."""
+    if migration == "signal_inputs":
+        from .signal import generate as generate_signal
+        with opened(db) as conn:
+            return save(conn, generate_signal(rule_id or "angular_signal_input", project))
+    rule_id = rule_id or "angular_ngif_to_if"
     evidence = [Evidence(origin=f"bundled/{framework}/{migration}/example-{i}",
                          digest=sha256(example.model_dump_json().encode()).hexdigest(), line=1)
                 for i, example in enumerate(DEFAULTS, 1)]

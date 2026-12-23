@@ -56,6 +56,12 @@ def apply_rule(db, rule, project: Path, output: Path):
     if lifecycle(db, rule)[0] != "active":
         raise ValueError("Only an approved, active version can be applied")
     check_conflicts(db, rule)
+    if rule.migration == "signal_inputs":
+        from automigrate.adapters.angular.standalone import run
+        report = run(project, output, False, rule.migration, rule)
+        return dict(status="applied" if report["files"] else "no_matches",
+                    changed=len(report["files"]), rule=report["rule"],
+                    run_dir=str(output / report["run_id"]))
     root = project.resolve()
     impacts = {}
     edits = plan(root, rule, impacts)

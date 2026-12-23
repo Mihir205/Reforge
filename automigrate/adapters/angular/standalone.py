@@ -90,7 +90,7 @@ def publish(root, state, before, edits):
         raise
 
 
-def convert(root, stage, report, before):
+def convert(root, stage, report, before, rule=None):
     npm = shutil.which("npm")
     if not npm:
         raise ValueError("npm is required")
@@ -103,6 +103,9 @@ def convert(root, stage, report, before):
         for e in graph["unresolved"]
     ):
         raise ValueError("Unresolved project dependencies or parse diagnostics. Review the report.")
+    if rule is not None:
+        from automigrate.rules.signal import convert as signal_convert
+        return signal_convert(stage, cli, npm, graph, before, report, rule)
     if report.get("migration_type") == "modern_apis":
         from .modern import modernize
 
@@ -178,7 +181,7 @@ def convert(root, stage, report, before):
     return edits
 
 
-def run(root, output, dry_run, migration="standalone_components"):
+def run(root, output, dry_run, migration="standalone_components", rule=None):
     root = root.resolve()
     check_workspace(root)
     state = dict(project_path=str(root), output_dir=str(output), run_id="run_" + uuid4().hex)
@@ -193,6 +196,9 @@ def run(root, output, dry_run, migration="standalone_components"):
         status="blocked",
     )
     folder.mkdir(parents=True)
+    if rule is not None:
+        from automigrate.rules.registry import digest
+        report["rule"] = dict(id=rule.id, version=rule.version, digest=digest(rule))
     try:
         before = sources(root)
         cache = root / ".reforge"
@@ -210,10 +216,11 @@ def run(root, output, dry_run, migration="standalone_components"):
                 shutil.copy2(path, target)
             if sources(stage) != before:
                 raise ValueError("Project changed during staging")
-            edits = convert(root, stage, report, before)
+            edits = convert(root, stage, report, before, rule)
         report["files"] = [
             dict(
                 file=name,
+                **({"rule": report["rule"]} if rule is not None else {}),
                 strategy="angular_schematic",
                 confidence_score=None,
                 action="delete" if data is None else "update",

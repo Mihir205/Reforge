@@ -1,4 +1,4 @@
-"""Closed schema for learned Angular control-flow rules."""
+"""Closed schemas for learned Angular control-flow and signal-input rules."""
 
 from typing import Literal
 
@@ -27,7 +27,36 @@ class Evidence(StrictModel):
     line: int = Field(ge=1)
 
 
+class RuleVersion(StrictModel):
+    schema_version: Literal[1] = 1
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,79}$")
+    version: int = Field(ge=1)
+    status: Literal["inactive"] = "inactive"
+    framework: Literal["angular"] = "angular"
+    source_version: Literal["20.3.0"] = "20.3.0"
+    target_version: Literal["20.3.0"] = "20.3.0"
+    host: str = Field(pattern=r"^(\*|[A-Za-z][\w.:-]*)$")
+    fallback: Literal["human_review"] = "human_review"
+    evidence: list[Evidence] = Field(min_length=1)
+
+
+class SignalPair(StrictModel):
+    template: str = Field(min_length=1, max_length=255)
+    typescript: Example
+    html: Example
+
+
+class SignalCandidate(RuleVersion):
+    migration: Literal["signal_inputs"] = "signal_inputs"
+    selector: Literal["Component.Input"] = "Component.Input"
+    operations: Literal["signal_input_and_template_call"] = "signal_input_and_template_call"
+    preconditions: Literal["single_string_input_direct_interpolation"] = "single_string_input_direct_interpolation"
+    dependencies: Literal["exclusive_external_template"] = "exclusive_external_template"
+    examples: list[SignalPair] = Field(min_length=2)
+
+
 class Candidate(StrictModel):
+    # Preserve the serialized field order used by existing approval digests.
     schema_version: Literal[1] = 1
     id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,79}$")
     version: int = Field(ge=1)

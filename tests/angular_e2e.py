@@ -270,3 +270,61 @@ def test_modern_apis(tmp_path, monkeypatch):
     assert repeat["status"] == "no_changes"
     cli("rollback", project, "--run-dir", folder)
     assert all(p.read_bytes() == data for p, data in originals.items())
+
+
+def test_signal_rule_reuse(tmp_path):
+    rules = ["rules", "--db", tmp_path / "rules.db"]
+    version = ["angular_signal_input", "--version", "1"]
+    for index, field in enumerate(("message", "caption")):
+        project = tmp_path / field
+        src = project / "src"
+        src.mkdir(parents=True)
+        for path in (FIXTURES / "angular-standalone").glob("*.json"):
+            shutil.copy2(path, project)
+        subprocess.run([shutil.which("npm"), "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                       cwd=project, check=True, timeout=240)
+        component = src / "card.ts"
+        template = src / "card.html"
+        component.write_text("import {Component, Input} from '@angular/core';\n"
+                             "@Component({selector:'app-card',templateUrl:'./card.html'})\n"
+                             "export class Card { @Input() " + field + " = ''; }\n")
+        template.write_text("<section>{{ " + field + " }}</section>\n")
+        (src / "main.ts").write_text("""
+import {Component} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {Card} from './card';
+@Component({selector:'app-root', imports:[Card], template:'<app-card [FIELD]="value" />'})
+class App { value = 'Verified'; }
+bootstrapApplication(App);
+""".replace("FIELD", field))
+        (project / "check.cjs").write_text("""
+const {window} = new (require('jsdom').JSDOM)('<app-root></app-root>', {runScripts:'outside-only'});
+const source = require('esbuild').buildSync({
+  stdin:{contents:"import 'zone.js'; import '@angular/compiler'; import './dist/main.js';",
+         resolveDir:process.cwd()}, bundle:true, write:false, platform:'browser'
+});
+window.eval(source.outputFiles[0].text);
+setTimeout(() => {
+  require('node:assert/strict').equal(window.document.querySelector('section').textContent, 'Verified');
+  window.close();
+}, 100);
+""")
+        originals = {p: p.read_bytes() for p in src.iterdir()}
+        if not index:
+            created = json.loads(cli(*rules, "generate", "--migration", "signal_inputs", "--project", project))
+            assert created["status"] == "inactive"
+            checks = json.loads(cli(*rules, "test", *version))
+            assert checks["compiled"] and checks["render_states"] == 2
+            cli(*rules, "approve", *version)
+        plan = json.loads(cli(*rules, "dry-run", project, "--docs-db", tmp_path / "docs.db"))
+        assert plan["matches"][0]["component"] == "src/card.ts"
+        args = [*rules, "apply", *version, "--project", project, "--output-dir", tmp_path / "reports"]
+        result = json.loads(cli(*args))
+        assert result["changed"] == 2
+        assert "readonly " + field in component.read_text() and field + "()" in template.read_text()
+        directory = Path(result["run_dir"])
+        report = json.loads((directory / "report.json").read_text())
+        assert all(f["rule"] == result["rule"] for f in report["files"])
+        assert json.loads(cli(*args))["status"] == "no_matches"
+        cli("rollback", project, "--run-dir", directory)
+        assert all(path.read_bytes() == data for path, data in originals.items())

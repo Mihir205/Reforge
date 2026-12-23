@@ -64,11 +64,19 @@ def preview(state):
                 result["unsupported"].append(dict(file=name, operation=op))
             if "*ngIf" in source:
                 sources[name] = source
-    if not sources:
-        return result
-    facts = inspect_pairs([dict(before=s, after="") for s in sources.values()])
+    facts = inspect_pairs([dict(before=s, after="") for s in sources.values()]) if sources else []
     with registry(state["db"]) as db:
-        active = [r for r in candidates(db) if lifecycle(db, r)[0] == "active"]
+        active = []
+        for rule in candidates(db):
+            if lifecycle(db, rule)[0] != "active":
+                continue
+            if rule.migration == "signal_inputs":
+                from .signal import matches
+                for script, template, _ in matches(state["root"], graph, rule):
+                    result["matches"].append(dict(impact(graph, template), component=script,
+                        rule={"id":rule.id, "version":rule.version}))
+            else:
+                active.append(rule)
         missing = []
         for name, fact in zip(sources, facts, strict=True):
             if owners[name] != 1 or not fact.get("eligible"):

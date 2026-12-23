@@ -403,7 +403,7 @@ Review warnings before proceeding. Each step compares the original environment w
 
 In the checkout, use the existing `scan`, `dry-run`, `migrate` and `rollback` commands. Install the fixture dependencies first. TypeScript locates top-level classes decorated with a directly imported Angular `Component`, including import aliases and namespace imports. Angular parses literal `template` values in single quotes, double quotes or backticks. Reforge replaces only the literal, checks that the encoded string decodes to the expected HTML and reparses the TypeScript.
 
-Dynamic template expressions, inline async conditions, uncertain references and unsupported bindings go to review. A single ambiguous component blocks automatic edits to its whole TypeScript file. Project scans check literal `templateUrl` references for multiple owners and flag fallback removal when a component file mentions view queries. Standalone `transform` lacks project-wide ownership information. Indirect decorators, computed metadata and inherited queries may escape detection. Learned rules still target external HTML only.
+Dynamic template expressions, inline async conditions, uncertain references and unsupported bindings go to review. A single ambiguous component blocks automatic edits to its whole TypeScript file. Project scans check literal `templateUrl` references for multiple owners and flag fallback removal when a component file mentions view queries. Standalone `transform` lacks project-wide ownership information. Indirect decorators, computed metadata and inherited queries may escape detection. Learned control-flow rules still target external HTML only.
 
 Run `python -m pytest tests/test_inline.py tests/angular_e2e.py` to exercise escaping, nested fallback scope, shared references, rendering, repeat runs and rollback.
 
@@ -470,6 +470,36 @@ Run `python -m pytest tests/test_modern.py tests/angular_e2e.py -k modern` to ch
 **Weeks 13–15 · 90 hours.** Use official guides, codemods and paired TypeScript and HTML ASTs to learn additional versioned rules, including coordinated multi-file changes. Record evidence, preconditions and conflicts.
 
 **Acceptance.** Test unseen positive and negative examples, compilation, repeat application and recovery. Reuse a human-approved version on a second project and keep failed rules inactive.
+
+#### Learn and reuse a paired signal-input rule
+
+The checkout supports a second learned rule family. It changes a string field such as `@Input() label = '';` to `readonly label = input('');` and changes its external template from `<p>{{ label }}</p>` to `<p>{{ label() }}</p>`. Use the checkout's baseline compiler fixture for validation and trusted Angular CLI 20.3.0 projects for generation and application.
+
+```sh
+npm ci --prefix fixtures/angular-baseline --ignore-scripts
+automigrate rules generate --migration signal_inputs --project ./app-one
+automigrate rules validate angular_signal_input --version 1
+automigrate rules test angular_signal_input --version 1
+automigrate rules inspect angular_signal_input --version 1
+```
+
+Generation runs Angular's [signal-input migration](https://angular.dev/reference/migrations/signal-inputs) on two temporary examples using the selected project's installed CLI. It requires no model. Reforge compares TypeScript syntax trees and Angular interpolations, infers the host scope and records hashes of the examples and its guide summary. The rule starts inactive. Testing compiles a separate component, renders two input values, tests negative cases and checks that a second pass makes no edits.
+
+To supply your own examples instead, run `automigrate rules learn --migration signal_inputs --before ./before --after ./after`. Supply at least two matched pairs in both directories, such as `title.ts` with `title.html` and `label.ts` with `label.html`. Vary the field names. One common HTML tag restricts the rule to that tag. Different tags allow the supported host set. Training examples are parsed and stored locally. Use the returned rule ID and version below.
+
+After reviewing the results, approve that version explicitly. Run these commands from the same directory to reuse its registry.
+
+```sh
+automigrate rules approve angular_signal_input --version 1
+automigrate rules dry-run ./app-two
+automigrate rules apply angular_signal_input --version 1 --project ./app-two
+automigrate rollback ./app-two --run-dir ./reports/RUN_ID
+automigrate rules disable angular_signal_input --version 1
+```
+
+The matcher accepts a single component with a direct `Component` and `Input` import, one plain string input and one exclusively owned external HTML file in the same directory under `src/`. The template must contain one supported plain element with a direct interpolation. Aliases, pipes, extra members and shared templates fall outside this rule. Preview shows structural matches. Application runs the schematic and project scripts in a temporary copy. If the schematic also edits unrelated files, misses part of a pair or changes other code, the group is rejected. Only verified pairs that pass the build and tests are published together. The JSON report records affected files, rule version and digest.
+
+Run `python -m pytest tests/test_signal_rule.py tests/angular_e2e.py -k signal_rule` to check paired learning, conflict handling, failed groups, reuse on two Angular projects and rollback.
 
 ### Phase 6 — Real-world testing and release
 
