@@ -133,7 +133,22 @@ def scan_project(
 
     # ── Walk the project ──────────────────────────────────────────────────────
     results: list[ScanResult] = []
+    owners: dict[Path, list[bool]] = {}
+    pending: dict[Path, str] = {}
     files_scanned = 0
+
+    def flush_inline():
+        if not pending:
+            return
+        from automigrate.adapters.angular.parser import scan_inline
+
+        for path, parsed in zip(pending, scan_inline(list(pending.values())), strict=True):
+            for ref in parsed["external"]:
+                target = (path.parent / ref["url"]).resolve()
+                owners.setdefault(target, []).append(ref["queries"])
+            for match in parsed["matches"]:
+                results.append(ScanResult(file_path=str(path.relative_to(project)), **match))
+        pending.clear()
 
     for root, dirs, files in os.walk(project):
         dirs[:] = [d for d in dirs if d not in skip_dirs]
@@ -150,8 +165,18 @@ def scan_project(
             except (OSError, UnicodeDecodeError):
                 continue
 
-            candidates = (rule_registry.classify(source) if rule_registry is not None
-                          else adapter.discover_candidates(source, resolved_migration))
+            if rule_registry is not None:
+                candidates = rule_registry.classify(source)
+            elif (adapter.name == "angular" and resolved_migration == "control_flow"
+                  and filepath.suffix == ".ts"):
+                if filename.endswith(".d.ts") or "template" not in source:
+                    continue
+                pending[filepath] = source
+                if len(pending) >= 64:
+                    flush_inline()
+                continue
+            else:
+                candidates = adapter.discover_candidates(source, resolved_migration)
             for cls in candidates:
                 results.append(
                     ScanResult(
@@ -165,6 +190,14 @@ def scan_project(
                         reason=cls.get("reason", ""),
                     )
                 )
+
+    flush_inline()
+    for match in results:
+        references = owners.get((project / match.file_path).resolve(), [])
+        if len(references) > 1 or (match.pattern_id == "ngif_else" and any(references)):
+            match.classification = match.complexity = "ambiguous"
+            match.reason = "Review shared template or component queries before editing"
+            match.pattern_id = "template_reference_review"
 
     deterministic_count = sum(1 for r in results if r.classification == "deterministic")
     ambiguous_count = sum(1 for r in results if r.classification == "ambiguous")

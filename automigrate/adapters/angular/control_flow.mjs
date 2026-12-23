@@ -6,7 +6,10 @@ import { pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
 const compiler = require.resolve('@angular/compiler', {paths: [process.argv[2]]});
 const {HtmlParser, parseTemplate} = await import(pathToFileURL(compiler));
-const {source, pattern} = JSON.parse(readFileSync(0, 'utf8'));
+const request = JSON.parse(readFileSync(0, 'utf8'));
+const {pattern} = request;
+
+function transform(source) {
 const parsed = parseTemplate(source, 'template.html');
 const html = new HtmlParser().parse(source, 'template.html');
 const bindings = new Map();
@@ -59,7 +62,7 @@ function hasBoundary(node) {
   return node.endSourceSpan || /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(node.name);
 }
 
-function structural(node, attr) {
+function structural(node, attr, siblings) {
   const template = bindings.get(node.sourceSpan.start.offset);
   const values = new Map(template?.templateAttrs.map(a => [a.name, a.value?.source]));
   const vars = template?.variables ?? [];
@@ -77,11 +80,11 @@ function structural(node, attr) {
     const alias = vars.length ? '; as ' + vars[0].name : '';
     const fallback = values.get('ngIfElse');
     if (values.has('ngIfElse')) {
-      const refs = html.rootNodes.filter(n => n.name === 'ng-template' &&
+      const refs = siblings.filter(n => n.name === 'ng-template' &&
         n.attrs.length === 1 && n.attrs[0].name === '#' + fallback);
       const ref = refs[0];
       // Only inline a single, static sibling with no other use in the template.
-      if (!ref?.endSourceSpan || !html.rootNodes.includes(node) || !/^\w+$/.test(fallback) ||
+      if (!ref?.endSourceSpan || refs.length !== 1 || !/^\w+$/.test(fallback) ||
           source.split(fallback).length !== 3 || ref.sourceSpan.toString().match(/[*{}[\]()]/)) {
         return record(attr, 'ngif_else', 'Shared or unresolved template reference: ' + fallback);
       }
@@ -147,7 +150,7 @@ function visit(nodes) {
   for (const node of nodes) {
     for (const attr of node.attrs ?? []) {
       if (attr.name === '[ngSwitch]') switchBlock(node, attr);
-      else if (/^\*ng(?:If|For|SwitchCase|SwitchDefault)$/.test(attr.name)) structural(node, attr);
+      else if (/^\*ng(?:If|For|SwitchCase|SwitchDefault)$/.test(attr.name)) structural(node, attr, nodes);
       else if (/^\[ng(?:If|ForOf|SwitchCase)\]$/.test(attr.name)) record(attr, 'explicit_template', 'Explicit binding');
     }
     if (node.children) visit(node.children);
@@ -174,6 +177,19 @@ if (!errors.length) {
 if (errors.length && /ngIf|ngFor|ngSwitch/.test(source)) {
   record({sourceSpan: errors[0].span}, 'invalid_template', errors[0].msg);
 }
-console.log(JSON.stringify({matches, skipped, conditionalBlocks,
+return {matches, skipped, conditionalBlocks,
   parseErrors: (parsed.errors ?? []).map(error => error.msg), applied: skipped.length ? [] : applied,
-  output: skipped.length ? source : output}));
+  output: skipped.length ? source : output};
+}
+
+let result;
+if (request.batch || request.inline) {
+  const {inlineTemplates} = await import('./inline.mjs');
+  result = request.batch ? request.batch.map(source => {
+    const {matches, external} = inlineTemplates(source, transform);
+    return {matches, external};
+  }) : inlineTemplates(request.source, transform);
+} else {
+  result = transform(request.source);
+}
+console.log(JSON.stringify(result));

@@ -10,13 +10,21 @@ BRIDGE = Path(__file__).with_name("control_flow.mjs")
 
 
 @lru_cache(maxsize=32)
-def analyze(source: str, pattern: str | None = None) -> dict:
+def analyze(source: str, pattern: str | None = None, *, inline=False) -> dict:
+    return _request({"source": source, "pattern": pattern, "inline": inline})
+
+
+def scan_inline(sources: list[str]) -> list[dict]:
+    return _request({"batch": sources})
+
+
+def _request(payload):
     compiler_root = os.getenv(
         "REFORGE_ANGULAR_ROOT", str(BRIDGE.parents[3] / "fixtures/angular-baseline")
     )
     result = subprocess.run(
         ["node", str(BRIDGE), compiler_root],
-        input=json.dumps({"source": source, "pattern": pattern}),
+        input=json.dumps(payload),
         capture_output=True, encoding="utf-8", timeout=30,
     )
     if result.returncode:

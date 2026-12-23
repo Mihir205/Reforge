@@ -130,7 +130,7 @@ class AngularAdapter(FrameworkAdapter):
 
     def get_file_patterns(self, migration_type: str) -> list[str]:
         if migration_type == "control_flow":
-            return [".html"]
+            return [".html", ".ts"]
         if migration_type == "standalone_components":
             return [".ts"]
         return [".html", ".ts"]

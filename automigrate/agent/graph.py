@@ -52,7 +52,16 @@ def evaluate(state, path, original, candidate):
     checks["SecretsScan"] = run_secrets_scan(name, candidate)
     if not checks["SecretsScan"].passed:
         return checks, test
-    checks["VerificationAgent"] = run_verification_agent(name, candidate)
+    if (framework == "angular" and path.suffix == ".ts"
+            and state["migration_type"] in {"control_flow", "angular_control_flow"}):
+        from automigrate.adapters.angular.parser import analyze
+
+        remaining = analyze(candidate, inline=True)["matches"]
+        checks["VerificationAgent"] = ValidationResult(
+            stage="VerificationAgent", passed=not remaining,
+            errors=["Unresolved inline template directives"] if remaining else [])
+    else:
+        checks["VerificationAgent"] = run_verification_agent(name, candidate)
     if (state["current_file"].strategy == "ambiguous" and framework == "angular"
             and state["migration_type"] in {"control_flow", "angular_control_flow"}):
         from automigrate.adapters.angular.parser import analyze

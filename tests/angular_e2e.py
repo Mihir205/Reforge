@@ -174,3 +174,28 @@ def test_approved_rule_group(project, monkeypatch):
     cli("rollback", project, "--run-dir", directory)
     assert all(path.read_bytes() == original for path, original in originals.items())
     cli(*commands, "disable", *version)
+
+@pytest.mark.parametrize("project", ["angular-baseline"], indirect=True)
+def test_inline_component(project):
+    component = project / "app.ts"
+    template = project / "automatic.html"
+    markup = template.read_text().replace('<p *ngIf', '<ng-container><p *ngIf').replace(
+        '<ul>', '</ng-container><ul>')
+    markup = markup.replace('<h1 ', '<h1 (click)="key(0, items[0])" [attr.title]="null" ')
+    source = component.read_text().replace("templateUrl: './automatic.html'", "template: `" + markup + "`")
+    component.write_text(source)
+    template.write_text("")
+    original = component.read_bytes()
+    subprocess.run([shutil.which("npm"), "test"], cwd=project, check=True, timeout=120)
+    _, plan = run(project, "dry-run")
+    assert any(item["file"] == "app.ts" for item in plan["files"])
+    assert component.read_bytes() == original
+    directory, report = run(project)
+    assert report["summary"]["auto_approved"] == 1
+    output = component.read_text()
+    assert '@for (' in output and '@switch (' in output and '@else' in output
+    assert '(click)="key(0, items[0])" [attr.title]="null"' in output
+    _, repeat = run(project)
+    assert all(item["file"] != "app.ts" for item in repeat["files"])
+    cli("rollback", project, "--run-dir", directory)
+    assert component.read_bytes() == original

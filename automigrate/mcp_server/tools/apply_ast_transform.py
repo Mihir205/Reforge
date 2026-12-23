@@ -247,7 +247,8 @@ def _cleanup_orphaned_ng_templates(transformed: str, original: str) -> str:
 def _angular_result(source, filename, pattern):
     from automigrate.adapters.angular.parser import analyze
 
-    result = analyze(source, None if pattern == "all" else pattern)
+    result = analyze(source, None if pattern == "all" else pattern,
+                     inline=Path(filename).suffix == ".ts")
     output = result["output"]
     return TransformResult(
         file_path=filename, original_content=source, transformed_content=output,

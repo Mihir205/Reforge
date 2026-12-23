@@ -61,7 +61,7 @@ The default threshold is 90. A failed check blocks approval and skipped checks e
 
 For async-pipe proposals, configure Ollama with `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`), `OLLAMA_MODEL` (default `qwen2.5-coder:7b`) and `OLLAMA_TIMEOUT_SECONDS` (default 60 per network operation). The configured server receives template text and migration guidance. All model proposals require human review. The approval threshold for deterministic edits is configurable with `CONFIDENCE_AUTO_APPROVE_THRESHOLD`.
 
-React and standalone component adapters are experimental. Their scanners currently lack candidate discovery for those migrations. Inline templates, dependency upgrades and cross-file reference resolution are outside this release.
+React and standalone component adapters are experimental. Their scanners currently lack candidate discovery for those migrations. The 0.2.0 wheel covers external Angular HTML. The current checkout adds [inline template support](#phase-2--template-migration) and upgrade planning. It does not execute dependency upgrades.
 
 ## Angular Control-Flow Release Plan
 
@@ -130,7 +130,7 @@ The Angular adapter uses Node and the pinned Angular compiler in `fixtures/angul
 
 Run `automigrate migrate fixtures/angular-baseline` on a disposable copy. The [automatic fixture](fixtures/angular-baseline/automatic.html) uses separate static fallbacks and should migrate. The [shared reference fixture](fixtures/angular-baseline/before.html) should produce a review ticket. Both are rendered alongside the handwritten target by `npm test`. A rescan should find only the shared reference fixture. Roll back with `automigrate rollback fixtures/angular-baseline`.
 
-Automatic fallback inlining is limited to a single use of a simple top-level template with static content. Reference checks cover the external HTML file only. Shared or unresolved references, implicit closing tags, and mixed or dynamic switch cases require review. One uncertain match preserves the entire file.
+Automatic fallback inlining requires a single use of a static sibling template in the same scope. Shared or unresolved references, implicit closing tags, and mixed or dynamic switch cases require review. One uncertain match preserves the entire file.
 
 ### Phase 4 — Make the LLM fallback usable
 
@@ -400,6 +400,12 @@ Review warnings before proceeding. Each step compares the original environment w
 **Weeks 3–5 · 90 hours.** Extend compiler-based edits to inline TypeScript templates and external HTML. Cover nested conditions, loops, switches, `ng-template`, `ng-container` and shared references. Preserve bindings, events, escaping and tracking functions.
 
 **Acceptance.** Compile and render before-and-after fixtures, verify repeat runs produce no edits and route unsafe references to review.
+
+In the checkout, use the existing `scan`, `dry-run`, `migrate` and `rollback` commands. Install the fixture dependencies first. TypeScript locates top-level classes decorated with a directly imported Angular `Component`, including import aliases and namespace imports. Angular parses literal `template` values in single quotes, double quotes or backticks. Reforge replaces only the literal, checks that the encoded string decodes to the expected HTML and reparses the TypeScript.
+
+Dynamic template expressions, inline async conditions, uncertain references and unsupported bindings go to review. A single ambiguous component blocks automatic edits to its whole TypeScript file. Project scans check literal `templateUrl` references for multiple owners and flag fallback removal when a component file mentions view queries. Standalone `transform` lacks project-wide ownership information. Indirect decorators, computed metadata and inherited queries may escape detection. Learned rules still target external HTML only.
+
+Run `python -m pytest tests/test_inline.py tests/angular_e2e.py` to exercise escaping, nested fallback scope, shared references, rendering, repeat runs and rollback.
 
 ### Phase 3 — TypeScript and standalone migration
 
