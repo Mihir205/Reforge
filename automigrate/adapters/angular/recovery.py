@@ -1,58 +1,8 @@
-"""Keep validated stages immutable and advance the active history atomically."""
-
-import json
-import os
-from hashlib import sha256
-from pathlib import Path
+"""Angular upgrade failure guidance."""
 
 import httpx
 
-from automigrate.agent.files import replace_bytes
-
-SKIP = {".git", "node_modules", "dist", "coverage", ".angular", ".reforge", ".venv", "reports"}
-
-
-def fingerprint(root):
-    if not root.is_dir():
-        raise ValueError("Missing checkpoint")
-    digest = sha256()
-    for base, dirs, files in os.walk(root):
-        dirs[:] = sorted(set(dirs) - SKIP)
-        for name in sorted(set(files) - SKIP):
-            path = Path(base) / name
-            digest.update(path.relative_to(root).as_posix().encode() + b"\0")
-            digest.update(sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
-
-
-def save(path, data):
-    replace_bytes(path, json.dumps(data, indent=2).encode())
-
-
-def checkpoint(root, output, target, transform, resume, rollback):
-    settings = dict(root=str(root), source=fingerprint(root), target=target, transform=transform)
-    config = output / "settings.json"
-    history = output / "upgrade.json"
-    if not resume and rollback is None:
-        output.mkdir(parents=True, exist_ok=False)
-        save(config, settings)
-        save(history, [])
-        return [], root
-    if json.loads(config.read_bytes()) != settings:
-        raise ValueError("Source or upgrade settings changed. Use a new output directory.")
-    rows = json.loads(history.read_bytes())
-    if rollback is not None:
-        rows = [row for row in rows if row["major"] <= rollback]
-        if not rows or rows[-1]["major"] != rollback:
-            raise ValueError("No validated checkpoint for that version")
-    previous = root
-    if rows:
-        previous = Path(rows[-1]["path"]).resolve()
-        if previous.parent != output or fingerprint(previous) != rows[-1]["digest"]:
-            raise ValueError("Changed checkpoint. Roll back to a verified earlier version.")
-    if rollback is not None:
-        save(history, rows)
-    return rows, previous
+from automigrate.upgrades import save
 
 
 def diagnose(output, major, stage, error, model):

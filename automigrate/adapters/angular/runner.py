@@ -4,16 +4,17 @@ import json
 import os
 import shutil
 import subprocess
-import time
 from pathlib import Path
-from uuid import uuid4
 
 import click
+
+from automigrate.upgrades import copy_project as copy_project
+from automigrate.upgrades import run_stages
 
 from .dependencies import TARGETS, satisfies, target_versions
 from .migrations import control_flow, migrate
 from .peers import resolve
-from .recovery import SKIP, checkpoint, diagnose, fingerprint, save
+from .recovery import diagnose
 from .upgrade import plan, read, requirements
 
 
@@ -56,18 +57,6 @@ def environment(major, node18):
     return env
 
 
-def copy_project(source, dest):
-    skip = SKIP
-
-    def ignore(directory, names):
-        for name in set(names) - skip:
-            if (Path(directory) / name).is_symlink():
-                raise ValueError(f"Unsupported symlink: {name}")
-        return skip
-
-    shutil.copytree(source, dest, ignore=ignore)
-
-
 def install(folder, major, initial, env):
     path = folder / "package.json"
     pkg = read(path)
@@ -97,61 +86,49 @@ def install(folder, major, initial, env):
     return extra
 
 
+class AngularUpgrade:
+    name = "angular"
+    excludes = {".angular"}
+    # Preserve 0.4.0 settings files, which predate framework selection.
+    legacy_settings = True
+    diagnose = staticmethod(diagnose)
+
+    def __init__(self, node18):
+        self.node18 = node18
+
+    def current_major(self, root, target):
+        pkg = read(root / "package.json")
+        if (
+            pkg.get("workspaces")
+            or not (root / "angular.json").is_file()
+            or not (root / "package-lock.json").is_file()
+        ):
+            raise ValueError("Expected a single Angular CLI project with an npm lockfile")
+        if not all(pkg.get("scripts", {}).get(k) for k in ("build", "test")):
+            raise ValueError("Noninteractive build and test scripts required")
+        return int(plan(root, target)["versions"]["@angular/core"]["version"].split(".")[0])
+
+    def environment(self, major):
+        return environment(major, self.node18)
+
+    def install(self, folder, major, initial, env):
+        return install(folder, major, initial, env)
+
+    def migrate(self, previous, folder, major, initial, env, extra, transform):
+        actions = migrate(previous, folder, env, execute, extra) if not initial else []
+        changed = control_flow(folder) if transform and major == 20 and not initial else []
+        return dict(migrations=actions, control_flow=changed)
+
+    def validate(self, folder, script, env):
+        execute(folder, [shutil.which("npm"), "run", script], env)
+
+
 def run_upgrade(
     root, output, target, node18, transform=False, resume=False, rollback=None, model=None
 ):
-    root, output = root.resolve(), output.resolve()
-    if output.is_relative_to(root):
-        raise ValueError("Choose an output directory outside the source project")
-    pkg = read(root / "package.json")
-    if (
-        pkg.get("workspaces")
-        or not (root / "angular.json").is_file()
-        or not (root / "package-lock.json").is_file()
-    ):
-        raise ValueError("Expected a single Angular CLI project with an npm lockfile")
-    if not all(pkg.get("scripts", {}).get(k) for k in ("build", "test")):
-        raise ValueError("Noninteractive build and test scripts required")
-    current = int(plan(root, target)["versions"]["@angular/core"]["version"].split(".")[0])
-    report, previous = checkpoint(root, output, target, transform, resume, rollback)
-    if rollback is not None:
-        return report
-    for major in range(report[-1]["major"] + 1 if report else current, target + 1):
-        stage = "runtime"
-        try:
-            start = time.monotonic()
-            env = environment(major, node18)
-            folder = output / f"angular-{major}"
-            stage = "copy"
-            if folder.exists():
-                folder = output / f"angular-{major}-{uuid4().hex[:8]}"
-            copy_project(previous, folder)
-            stage = "install"
-            extra = install(folder, major, major == current, env)
-            stage = "migrate"
-            actions = migrate(previous, folder, env, execute, extra) if major != current else []
-            changed = control_flow(folder) if transform and major == 20 and current < 20 else []
-            for script in ("build", "test"):
-                stage = script
-                execute(folder, [shutil.which("npm"), "run", script], env)
-            report.append(
-                dict(
-                    major=major,
-                    path=str(folder),
-                    digest=fingerprint(folder),
-                    migrations=actions,
-                    libraries=extra,
-                    control_flow=changed,
-                    seconds=round(time.monotonic() - start, 2),
-                )
-            )
-            save(output / "upgrade.json", report)
-            (output / "failure.json").unlink(missing_ok=True)
-            previous = folder
-        except Exception as exc:
-            diagnose(output, major, stage, exc, model)
-            raise
-    return report
+    return run_stages(
+        AngularUpgrade(node18), root, output, target, transform, resume, rollback, model
+    )
 
 
 @click.command("upgrade")
