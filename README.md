@@ -439,6 +439,32 @@ Run `python -m pytest tests/test_standalone.py tests/angular_e2e.py -k standalon
 
 **Acceptance.** Test bindings, events, query timing, provider scope, navigation and interceptors. Skip unsupported versions and send ambiguous behavior to review.
 
+#### Try modern Angular APIs
+
+This checkout adds the opt-in `modern_apis` migration. Use a trusted Angular CLI application with a single `src/` tree, Angular 20.3.0 and noninteractive npm build and test scripts. Use the repository setup above for the TypeScript bridge. Choose `standalone_components` first if the application still needs standalone bootstrapping.
+
+```sh
+automigrate scan ./my-project -m modern_apis --json-output
+automigrate dry-run ./my-project -m modern_apis
+automigrate migrate ./my-project -m modern_apis
+automigrate report ./reports/RUN_ID
+automigrate rollback ./my-project --run-dir ./reports/RUN_ID
+```
+
+Scan identifies candidates by syntax. Both dry-run and migrate check the installed versions and run local tooling and project scripts in a temporary copy. They share the original project's installed dependencies. Dry-run leaves the original source files intact. Migration publishes validated TypeScript and HTML changes together. Use the migration run ID for rollback.
+
+| Supported pattern | Conversion |
+|---|---|
+| Eligible Angular inputs, outputs and queries | Angular's signals schematic updates declarations and references, including external templates |
+| Eligible constructor injection | Angular's inject schematic converts dependencies to `inject()` |
+| Untyped private numeric fields such as `#count = 0` | Convert standalone postfix increments or decrements to signal updates and supported return or argument reads to calls |
+| Root `importProvidersFrom(RouterModule.forRoot(routes))` | Replace with `provideRouter(routes)` |
+| Root `importProvidersFrom(HttpClientModule)` | Replace with `provideHttpClient(withInterceptorsFromDi())` to retain DI interceptors |
+
+The provider conversions target individual entries in a literal providers array passed directly to a top-level `bootstrapApplication` call. Options, nested scopes, combined providers and complex state usage require review. The scanner recognizes direct, unaliased imports. Indirect configuration and wrappers may escape detection. Detected early queries and potentially asynchronous outputs block the group for review. Inspect `review`, `unresolved` and `impacts` in the JSON report. Unsupported versions stop before publication.
+
+Run `python -m pytest tests/test_modern.py tests/angular_e2e.py -k modern` to check the safety rules and the Angular fixture. The fixture uses the standalone fixture's pinned npm dependencies. It exercises parent bindings, two button clicks, a view query at initialization, a component-scoped service, navigation and an intercepted HTTP request in jsdom.
+
 ### Phase 5 — Advanced automatic rule generation
 
 **Weeks 13–15 · 90 hours.** Use official guides, codemods and paired TypeScript and HTML ASTs to learn additional versioned rules, including coordinated multi-file changes. Record evidence, preconditions and conflicts.

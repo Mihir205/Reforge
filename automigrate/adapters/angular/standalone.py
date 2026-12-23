@@ -1,4 +1,4 @@
-"""Run Angular's standalone schematic in a scratch workspace, then publish one group."""
+"""Stage Angular workspace migrations, validate them and publish one group."""
 
 import json
 import os
@@ -43,7 +43,7 @@ def check_workspace(root):
     for name in ("core", "cli"):
         manifest = root / f"node_modules/@angular/{name}/package.json"
         if json.loads(manifest.read_text(encoding="utf-8"))["version"] != "20.3.0":
-            raise ValueError("Standalone migration requires Angular core and CLI 20.3.0")
+            raise ValueError("Workspace migration requires Angular core and CLI 20.3.0")
 
 
 def sources(root):
@@ -54,7 +54,7 @@ def publish(root, state, before, edits):
     for name, data in edits.items():
         save_backup(state, name, before[name], data)
     if sources(root) != before:
-        raise ValueError("Sources changed during standalone validation")
+        raise ValueError("Sources changed during workspace validation")
     written = []
     try:
         for name, data in edits.items():
@@ -103,6 +103,10 @@ def convert(root, stage, report, before):
         for e in graph["unresolved"]
     ):
         raise ValueError("Unresolved project dependencies or parse diagnostics. Review the report.")
+    if report.get("migration_type") == "modern_apis":
+        from .modern import modernize
+
+        return modernize(stage, cli, npm, graph, before, report)
     if not any(
         "NgModule" in symbol["decorators"]
         for name, facts in load_index(stage).files.items()
@@ -174,7 +178,7 @@ def convert(root, stage, report, before):
     return edits
 
 
-def run(root, output, dry_run):
+def run(root, output, dry_run, migration="standalone_components"):
     root = root.resolve()
     check_workspace(root)
     state = dict(project_path=str(root), output_dir=str(output), run_id="run_" + uuid4().hex)
@@ -182,7 +186,7 @@ def run(root, output, dry_run):
     report = dict(
         state,
         framework="angular",
-        migration_type="standalone_components",
+        migration_type=migration,
         dry_run=dry_run,
         modes=[],
         files=[],
@@ -219,7 +223,10 @@ def run(root, output, dry_run):
         ]
         if edits and not dry_run:
             publish(root, state, before, edits)
-        report["status"] = ("planned" if dry_run else "applied") if edits else "no_changes"
+        if edits:
+            report["status"] = "planned" if dry_run else "applied"
+        else:
+            report["status"] = "review" if report.get("review") else "no_changes"
         return report
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         report["error"] = str(exc)
@@ -229,6 +236,7 @@ def run(root, output, dry_run):
         report["summary"] = dict(
             total_files=count,
             auto_approved=count if report["status"] == "applied" else 0,
-            flagged_for_review=count if report["status"] == "blocked" else 0,
+            flagged_for_review=count if report["status"] == "blocked" and count
+            else len({f["file"] for f in report.get("review", [])}),
         )
         (folder / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

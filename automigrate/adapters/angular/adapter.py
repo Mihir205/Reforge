@@ -117,6 +117,11 @@ class AngularAdapter(FrameworkAdapter):
                 default=True,
             ),
             MigrationDescriptor(
+                id="modern_apis",
+                display_name="Modern Angular APIs",
+                description="Migrate signals, injection and standalone providers in Angular 20.3.0.",
+            ),
+            MigrationDescriptor(
                 id="standalone_components",
                 display_name="Standalone Components",
                 description=(

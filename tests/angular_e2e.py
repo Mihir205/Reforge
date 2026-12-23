@@ -236,3 +236,37 @@ def run_standalone(root, command, options):
     cli(command, root, *options, "--output-dir", output)
     folder, = set(output.glob("run_*")) - before
     return folder, json.loads((folder / "report.json").read_text())
+
+
+def test_modern_apis(tmp_path, monkeypatch):
+    project = tmp_path / "modern project"
+    project.mkdir()
+    for path in (FIXTURES / "angular-standalone").glob("*.json"):
+        shutil.copy2(path, project)
+    shutil.copytree(FIXTURES / "angular-modern", project, dirs_exist_ok=True)
+    monkeypatch.setenv("REFORGE_ANGULAR_ROOT", str(project))
+    npm = shutil.which("npm")
+    for args in (["ci", "--ignore-scripts", "--no-audit", "--no-fund"], ["run", "build"], ["test"]):
+        subprocess.run([npm, *args], cwd=project, check=True, timeout=240)
+    options = ["-m", "modern_apis"]
+    originals = {p: p.read_bytes() for p in (project / "src").iterdir()}
+    scan = json.loads(cli("scan", project, *options, "-j"))
+    assert {m["pattern_id"] for m in scan["results"]} == {
+        "Input", "Output", "ViewChild", "inject", "http_provider", "standalone_router", "signal_state"}
+    _, plan = run_standalone(project, "dry-run", options)
+    assert plan["status"] == "planned"
+    assert all(p.read_bytes() == data for p, data in originals.items())
+    folder, report = run_standalone(project, "migrate", options)
+    assert report["checks"] == {"build": "passed", "test": "passed"}
+    assert not report["review"]
+    app = (project / "src/app.ts").read_text()
+    for change in ("input(", "output<number>", "viewChild(", "inject(Scope)", "signal(0)", ".update("):
+        assert change in app
+    main = (project / "src/main.ts").read_text()
+    assert "provideRouter(" in main and "provideHttpClient(withInterceptorsFromDi())" in main
+    assert "HttpClientModule" not in main and "RouterModule" not in main
+    assert "label()" in (project / "src/child.html").read_text()
+    _, repeat = run_standalone(project, "migrate", options)
+    assert repeat["status"] == "no_changes"
+    cli("rollback", project, "--run-dir", folder)
+    assert all(p.read_bytes() == data for p, data in originals.items())

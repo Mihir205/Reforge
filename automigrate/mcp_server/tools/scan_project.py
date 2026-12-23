@@ -107,6 +107,16 @@ def scan_project(
     resolved_framework, resolved_migration = _resolve_migration(
         migration_type, framework, project_path
     )
+    if rule_registry is None and (resolved_framework, resolved_migration) == ("angular", "modern_apis"):
+        from automigrate.adapters.angular.modern import inspect_apis
+
+        count, findings = inspect_apis(project)
+        matches = [ScanResult(f["file"], f["line"], f["column"], f["kind"],
+                              "ambiguous" if f["reason"] else "deterministic", "complex",
+                              f["kind"], f["reason"]) for f in findings]
+        review = sum(bool(m.reason) for m in matches)
+        return ProjectScanOutput(str(project), resolved_migration, resolved_framework,
+                                 count, len(matches), len(matches)-review, review, matches)
     if rule_registry is None and (resolved_framework, resolved_migration) == ("angular", "standalone_components"):
         from automigrate.analysis.index import build_index
 

@@ -6,3 +6,5 @@ include fixtures/angular-catalog/*.json fixtures/angular-catalog/*.mjs
 recursive-include fixtures/angular-catalog/src *.ts *.html
 include fixtures/angular-standalone/*.json fixtures/angular-standalone/*.cjs
 recursive-include fixtures/angular-standalone/src *.ts
+include fixtures/angular-modern/*.cjs
+recursive-include fixtures/angular-modern/src *.ts *.html
