@@ -55,6 +55,24 @@ Run `automigrate graph ./app` to see which files import and render components. U
 
 The graph connects Angular templates, JSX/TSX component tags and Vue single-file components. Vue support covers direct imports in script setup and static Options API component registrations. The compiler reads scripts and templates without executing application code. Review unresolved references and diagnostics before planning edits. Global registration, runtime component selection, external Vue blocks and template preprocessors may need manual review.
 
+### Derive a shared import rule
+
+The first shared rule moves a single named value import to a framework package (`react`, `vue` or `@angular/core`). It preserves the local name, aliases and the rest of the file. These rules produce **reviewable previews only**. The Angular control-flow and signal-input rule families retain their existing execution paths.
+
+Prepare two matching directories containing at least two distinct before/after pairs of JS, JSX, TS or TSX files. Each pair must change only the same module string for the same symbol. For example, one pair can use a plain named import and another can use an alias. Use small, non-sensitive examples because the registry stores their full text.
+
+The following example assumes a reviewed React guide and official codemod saved locally. Replace the version numbers with those justified by your sources. Each source needs a passage naming the original package, destination package and symbol. Reforge checks the version ranges and names, and saves source locations and hashes. It reads codemods as text. Reviewers must verify authenticity, direction of the change and API compatibility.
+
+```sh
+automigrate docs ingest ./guide.md --framework react --migration move_import --kind guide --source-range "==18.3.1" --target-range "==19.0.0"
+automigrate docs ingest ./codemod.js --framework react --migration move_import --kind codemod --source-range "==18.3.1" --target-range "==19.0.0"
+automigrate rules derive --framework react --from-version 18.3.1 --to-version 19.0.0 --before ./examples/before --after ./examples/after --id react_import
+automigrate rules inspect react_import --version 1
+automigrate rules test react_import --version 1
+```
+
+Review the exact revision returned by `derive`. Testing checks the training pairs, a held-out alias, unsafe cases, syntax and a second pass with no further edits. After review, run `automigrate rules approve react_import --version 1` and `automigrate rules preview react_import --version 1 --project ./app`. Preview checks the installed source version and returns diffs and files for manual review. Type-only, mixed, namespace and duplicate imports are excluded. Vue single-file components and dynamically loaded modules are outside this rule's scope. Rule tests do not certify application behaviour.
+
 ### Automatic Angular upgrades
 
 Use a trusted single Angular CLI application with angular.json, package-lock.json and noninteractive npm build and test scripts. Copies isolate file changes but scripts run with your account permissions. Allow disk space for a full installation per major. Use Node 22.18.0 and npm 10.9.3 on PATH plus a Node 18.20.x binary directory for Angular 16 and 17.

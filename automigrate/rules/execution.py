@@ -53,6 +53,8 @@ def plan(root, rule, impacts=None):
 
 
 def apply_rule(db, rule, project: Path, output: Path):
+    if rule.migration == "move_import":
+        raise ValueError("Import moves are preview-only. Use rules preview.")
     if lifecycle(db, rule)[0] != "active":
         raise ValueError("Only an approved, active version can be applied")
     check_conflicts(db, rule)

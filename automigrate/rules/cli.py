@@ -76,12 +76,31 @@ def generate(db, framework, migration, project, docs_db, model, rule_id):
         save(conn, learn(rule_id, DEFAULTS, evidence, model=model, project=project, docs_db=docs_db))
 
 
+@rules.command("derive")
+@click.option("--framework", type=click.Choice(["angular", "react", "vue"]), required=True)
+@click.option("--from-version", "source", required=True)
+@click.option("--to-version", "target", required=True)
+@click.option("--before", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--after", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--docs-db", type=click.Path(path_type=Path), default=".reforge/knowledge.sqlite3",
+              envvar="REFORGE_DOCS_DB")
+@click.option("--id", "rule_id", required=True)
+@click.pass_obj
+def derive_rule(db, **options):
+    """Infer a named import move from paired examples and versioned guide/codemod evidence."""
+    from .imports import derive
+
+    with opened(db) as conn:
+        save(conn, derive(**options))
+
+
 @rules.command("list")
 @click.pass_obj
 def list_rules(db):
     """List all candidate versions."""
     with opened(db) as conn:
-        click.echo(json.dumps([c.model_dump(include={"id", "version", "host", "selector"})
+        click.echo(json.dumps([c.model_dump(include={"id", "version", "host", "selector",
+                                                     "framework", "migration"})
                                | {"status": lifecycle(conn, c)[0]}
                                for c in candidates(conn)], indent=2))
 
@@ -101,6 +120,21 @@ def inspect_rule(db, rule_id, version):
 def versioned(command):
     command = click.option("--version", type=click.IntRange(1), required=True)(command)
     return click.argument("rule_id")(command)
+
+
+@rules.command("preview")
+@versioned
+@click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.pass_obj
+def preview_rule(db, rule_id, version, project):
+    """Show an approved import rule's proposed diff without writing project files."""
+    from .imports import preview
+
+    with opened(db) as conn:
+        rule = get_candidate(conn, rule_id, version)
+        if rule.migration != "move_import" or lifecycle(conn, rule)[0] != "active":
+            raise ValueError("Select an approved import move")
+        click.echo(json.dumps(preview(rule, project), indent=2))
 
 
 @rules.command("validate")

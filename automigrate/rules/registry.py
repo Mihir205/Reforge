@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from .schema import Candidate, SignalCandidate
+from .schema import Candidate, ImportCandidate, SignalCandidate
 
 
 @contextmanager
@@ -23,7 +23,9 @@ def registry(path: Path):
 
 def candidates(db):
     for (payload,) in db.execute("SELECT payload FROM candidates ORDER BY id, version DESC"):
-        model = SignalCandidate if json.loads(payload).get("migration") == "signal_inputs" else Candidate
+        model = {"signal_inputs": SignalCandidate, "move_import": ImportCandidate}.get(
+            json.loads(payload).get("migration"), Candidate
+        )
         yield model.model_validate_json(payload)
 
 

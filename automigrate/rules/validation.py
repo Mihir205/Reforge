@@ -14,6 +14,9 @@ from .registry import check_conflicts
 
 def validate(db, candidate):
     check_conflicts(db, candidate)
+    if candidate.migration == "move_import":
+        from .imports import validate as validate_import
+        return validate_import(candidate)
     if candidate.migration == "signal_inputs":
         from .signal import infer
         if infer(candidate.examples) != candidate.host:
@@ -97,6 +100,9 @@ export class Check {
 
 def exercise(db, candidate):
     checks = validate(db, candidate)
+    if candidate.migration == "move_import":
+        from .imports import exercise as test_import
+        return test_import(candidate, checks)
     if candidate.migration == "signal_inputs":
         from .signal import exercise as test_signal
         return test_signal(candidate, checks)

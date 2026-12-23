@@ -94,3 +94,47 @@ CONTRACT = {
     "operations": ["remove_ngIf", "wrap_if"],
     "validation": ["reparse", "preserve_host", "preserve_condition", "idempotence"],
 }
+
+
+class ImportEvidence(Evidence):
+    kind: Literal["guide", "codemod", "before", "after"]
+    source_range: str = ""
+    target_range: str = ""
+
+
+class ImportCandidate(StrictModel):
+    """One versioned, single-binding module move. Never stores executable edits."""
+
+    schema_version: Literal[1] = 1
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,79}$")
+    version: int = Field(ge=1)
+    status: Literal["inactive"] = "inactive"
+    migration: Literal["move_import"] = "move_import"
+    framework: Literal["react", "vue", "angular"]
+    source_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
+    target_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
+    host: str = Field(pattern=r"^(@[\w-]+/)?[\w-]+(/[\w-]+)*$")
+    destination: Literal["react", "vue", "@angular/core"]
+    symbol: str = Field(pattern=r"^[A-Za-z_$][A-Za-z0-9_$]*$")
+    selector: str
+    operations: Literal["replace_module_literal"] = "replace_module_literal"
+    preconditions: Literal["single_named_value_preserve_alias"] = "single_named_value_preserve_alias"
+    fallback: Literal["human_review"] = "human_review"
+    evidence: list[ImportEvidence] = Field(min_length=6)
+    examples: list[Example] = Field(min_length=2)
+    negatives: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_scope(self):
+        from packaging.version import Version
+
+        if self.destination != {"angular": "@angular/core"}.get(self.framework, self.framework):
+            raise ValueError("Destination must match the selected framework")
+        if self.host == self.destination or Version(self.source_version) > Version(self.target_version):
+            raise ValueError("Invalid import migration direction")
+        expected = f"{self.framework}:{self.source_version}:{self.target_version}:{self.symbol}"
+        if self.selector != expected:
+            raise ValueError("Invalid import selector")
+        if {e.kind for e in self.evidence} != {"guide", "codemod", "before", "after"}:
+            raise ValueError("Missing evidence for this rule")
+        return self
