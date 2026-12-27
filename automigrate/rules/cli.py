@@ -9,6 +9,8 @@ import subprocess
 
 import click
 
+from automigrate.frameworks import PROFILES
+
 from .learn import DEFAULTS, learn, paired_examples
 from .registry import approve, candidates, get_candidate, lifecycle, register, registry, transition
 from .schema import Evidence
@@ -77,7 +79,7 @@ def generate(db, framework, migration, project, docs_db, model, rule_id):
 
 
 @rules.command("derive")
-@click.option("--framework", type=click.Choice(["angular", "react", "vue"]), required=True)
+@click.option("--framework", type=click.Choice(list(PROFILES)), required=True)
 @click.option("--from-version", "source", required=True)
 @click.option("--to-version", "target", required=True)
 @click.option("--before", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
@@ -209,7 +211,13 @@ def test_rule(db, rule_id, version):
         rule = get_candidate(conn, rule_id, version)
         transition(conn, rule, "inactive", {})
         conn.commit()
-        checks = exercise(conn, rule)
+        try:
+            checks = exercise(conn, rule)
+        except Exception as exc:
+            from .registry import audit
+            audit(conn, rule, "test_failed", {"error": type(exc).__name__})
+            conn.commit()
+            raise
         conn.execute("BEGIN IMMEDIATE")
         if lifecycle(conn, rule)[0] != "inactive":
             raise ValueError("Rule status changed during testing")
@@ -310,3 +318,47 @@ def apply_version(db, rule_id, version, project, output_dir):
     click.echo(json.dumps(result))
     if result["status"] not in {"applied", "no_matches"}:
         raise click.exceptions.Exit(1)
+
+@rules.command("refresh")
+@click.option("--framework", multiple=True, type=click.Choice(list(PROFILES)))
+@click.pass_obj
+def refresh_rules(db, framework):
+    """Record npm releases and identify revisions requiring review."""
+    import httpx
+    from .learning import refresh
+
+    with opened(db) as conn, httpx.Client(timeout=15) as client:
+        click.echo(json.dumps(refresh(conn, client, framework or PROFILES)))
+
+
+@rules.command("retire")
+@versioned
+@click.option("--reason", required=True)
+@click.pass_obj
+def retire_rule(db, rule_id, version, reason):
+    """Permanently retire one revision and keep its evidence."""
+    with opened(db) as conn:
+        if not reason.strip():
+            raise ValueError("A reason is required")
+        conn.execute("BEGIN IMMEDIATE")
+        rule = get_candidate(conn, rule_id, version)
+        transition(conn, rule, "retired", dict(reason=reason))
+        click.echo(json.dumps(dict(id=rule.id, version=version, status="retired")))
+
+
+@rules.command("correct")
+@versioned
+@click.option("--before", required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--after", required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--docs-db", type=click.Path(path_type=Path), default=".reforge/knowledge.sqlite3",
+              envvar="REFORGE_DOCS_DB")
+@click.option("--reviewer", required=True)
+@click.option("--reason", required=True)
+@click.pass_obj
+def correct_rule(db, rule_id, version, **options):
+    """Learn an inactive revision from reviewed replacement examples."""
+    from .learning import correct
+
+    with opened(db) as conn:
+        rule = correct(conn, get_candidate(conn, rule_id, version), **options)
+        click.echo(json.dumps(dict(id=rule.id, version=rule.version, status="inactive")))

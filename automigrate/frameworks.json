@@ -1,0 +1,6 @@
+{
+  "angular": {"package":"@angular/core","target":"20.3.0","destination":"@angular/core"},
+  "react": {"package":"react","target":"19.2.4","destination":"react"},
+  "vue": {"package":"vue","target":"3.5.22","destination":"vue"},
+  "preact": {"package":"preact","target":"10.26.4","destination":"preact/compat"}
+}

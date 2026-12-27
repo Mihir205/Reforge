@@ -12,7 +12,7 @@ from automigrate.knowledge.search import search
 from automigrate.knowledge.store import bundled, database
 from .execution import apply_rule
 from .learn import DEFAULTS, inspect_pairs, learn
-from .registry import candidates, get_candidate, lifecycle, registry
+from .registry import audit, candidates, get_candidate, lifecycle, registry
 from .schema import Evidence
 from .validation import validate
 
@@ -116,7 +116,15 @@ def verify_version(state):
 def execute(state):
     with registry(state["db"]) as db:
         db.execute("BEGIN IMMEDIATE")
-        return apply_rule(db, state["checked"], state["root"], state["output"])
+        rule = state["checked"]
+        try:
+            result = apply_rule(db, rule, state["root"], state["output"])
+        except Exception as exc:
+            audit(db, rule, "execution", {"error": type(exc).__name__})
+            db.commit()
+            raise
+        audit(db, rule, "execution", {k: result[k] for k in ("status", "changed")})
+        return result
 
 
 planning = sequence(index_project, retrieve, preview)

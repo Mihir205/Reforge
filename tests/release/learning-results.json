@@ -1,0 +1,43 @@
+{
+  "samples": {
+    "angular": {
+      "attempted": 1,
+      "covered": 1,
+      "correct": 1,
+      "required": 2,
+      "negative_preserved": true
+    },
+    "react": {
+      "attempted": 1,
+      "covered": 1,
+      "correct": 1,
+      "required": 2,
+      "negative_preserved": true
+    },
+    "vue": {
+      "attempted": 1,
+      "covered": 1,
+      "correct": 1,
+      "required": 2,
+      "negative_preserved": true
+    },
+    "preact": {
+      "attempted": 1,
+      "covered": 1,
+      "correct": 1,
+      "required": 2,
+      "negative_preserved": true
+    }
+  },
+  "totals": {
+    "correct": 4,
+    "attempted": 4,
+    "covered": 4,
+    "required": 8,
+    "negative_preserved": 4
+  },
+  "accuracy": 1.0,
+  "coverage": 0.5,
+  "browser_projects_passed": 4,
+  "browser_projects_total": 4
+}

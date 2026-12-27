@@ -110,11 +110,11 @@ class ImportCandidate(StrictModel):
     version: int = Field(ge=1)
     status: Literal["inactive"] = "inactive"
     migration: Literal["move_import"] = "move_import"
-    framework: Literal["react", "vue", "angular"]
+    framework: str
     source_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     target_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     host: str = Field(pattern=r"^(@[\w-]+/)?[\w-]+(/[\w-]+)*$")
-    destination: Literal["react", "vue", "@angular/core"]
+    destination: str
     symbol: str = Field(pattern=r"^[A-Za-z_$][A-Za-z0-9_$]*$")
     selector: str
     operations: Literal["replace_module_literal"] = "replace_module_literal"
@@ -128,7 +128,8 @@ class ImportCandidate(StrictModel):
     def check_scope(self):
         from packaging.version import Version
 
-        if self.destination != {"angular": "@angular/core"}.get(self.framework, self.framework):
+        from automigrate.frameworks import PROFILES
+        if self.framework not in PROFILES or self.destination != PROFILES[self.framework].destination:
             raise ValueError("Destination must match the selected framework")
         if self.host == self.destination or Version(self.source_version) > Version(self.target_version):
             raise ValueError("Invalid import migration direction")

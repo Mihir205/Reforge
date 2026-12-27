@@ -103,7 +103,7 @@ def promote(db, rule):
 def rollback(db, rule):
     db.execute("BEGIN IMMEDIATE")
     status, checks = lifecycle(db, rule)
-    events = history(db, rule.id)
+    events = [e for e in history(db, rule.id) if e["event"] != "execution"]
     event = next((e for e in reversed(events) if e["version"] == rule.version), None)
     if (
         status != "active"

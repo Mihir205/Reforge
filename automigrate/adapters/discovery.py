@@ -5,7 +5,8 @@ import os
 import re
 from pathlib import Path
 
-PACKAGES = {"angular": "@angular/core", "react": "react", "vue": "vue"}
+from automigrate.frameworks import PACKAGES
+
 LOCKS = {
     "package-lock.json": "npm",
     "yarn.lock": "yarn",

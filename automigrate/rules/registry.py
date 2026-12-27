@@ -61,6 +61,8 @@ def audit(db, candidate, event, details):
 
 
 def transition(db, candidate, status, checks):
+    if lifecycle(db, candidate)[0] == "retired":
+        raise ValueError("A retired revision cannot change status")
     db.execute("INSERT OR REPLACE INTO lifecycle VALUES(?,?,?,?,?)",
                (candidate.id, candidate.version, digest(candidate), status, json.dumps(checks)))
     audit(db, candidate, status, checks)
@@ -101,8 +103,10 @@ def approve(db, candidate):
     transition(db, candidate, "active", checks)
 
 
-def register(db, candidate):
+def register(db, candidate, *, expected_version=None):
     db.execute("BEGIN IMMEDIATE")
+    if expected_version is not None and get_candidate(db, candidate.id).version != expected_version:
+        raise ValueError("Correct the latest revision")
     version = 1
     seen = set()
     for prior in candidates(db):

@@ -11,11 +11,13 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field
 
+from automigrate.frameworks import PROFILES
+
 BRIDGE = Path(__file__).with_name("parse.mjs")
 IGNORE = {".git", ".angular", ".next", ".nuxt", ".venv", ".reforge", "node_modules",
           "dist", "build", "out", "coverage", "__pycache__", ".turbo", ".cache"}
 SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".html", ".vue"}
-PACKAGES = {"@angular/core": "angular", "react": "react", "next": "next", "vue": "vue"}
+PACKAGES = {p.package: name for name, p in PROFILES.items()} | {"next": "next"}
 
 
 class SourceFacts(BaseModel):

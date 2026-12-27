@@ -47,6 +47,7 @@ where = ["."]
 include = ["automigrate*"]
 
 [tool.setuptools.package-data]
+"automigrate" = ["frameworks.json"]
 "automigrate.adapters" = ["*.mjs"]
 "automigrate.analysis" = ["*.mjs"]
 "automigrate.rules" = ["*.mjs"]

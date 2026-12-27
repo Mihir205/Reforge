@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from automigrate.analysis.index import CompilerParser, inventory
+from automigrate.frameworks import PACKAGES
 from automigrate.knowledge.store import database, passages
 
 from .schema import Example, ImportCandidate, ImportEvidence
@@ -147,7 +148,7 @@ def exercise(rule, checks):
 def preview(rule, project):
     import difflib
 
-    manifest = project / "node_modules" / rule.destination / "package.json"
+    manifest = project / "node_modules" / PACKAGES[rule.framework] / "package.json"
     if json.loads(manifest.read_text(encoding="utf8")).get("version") != rule.source_version:
         raise ValueError("Installed version differs from the rule source version")
     changes, review = {}, []

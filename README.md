@@ -103,6 +103,28 @@ Passing every check activates the revision in the registry. A failed check retur
 
 Set `REFORGE_BROWSER_TESTS=1` to include the real promotion and rollback test in pytest, as in the Windows validation workflow.
 
+### Phase 6 release tracking and reviewed corrections
+
+Run `automigrate rules refresh` to check the npm latest tags for all [framework profiles](automigrate/frameworks.json). Each successful refresh records the observed versions in the local rule database. The first comparison uses the profile target. Later checks use the last observation. The review list includes older, non-retired rule revisions even if the release has not changed since the last check. A new release never changes a rule's supported versions or approval status.
+
+For example, after reviewing an outdated rule called `div_if`, retire it and learn from two or more corrected HTML pairs with matching relative paths.
+
+```sh
+automigrate rules refresh --framework angular
+automigrate rules retire div_if --version 1 --reason "Incorrect output on reviewed templates"
+automigrate rules correct div_if --version 1 --before examples/before --after examples/after --reviewer maintainer --reason "Reviewed additional div cases"
+automigrate rules test div_if --version 2
+automigrate rules history div_if
+```
+
+Retirement is permanent for that revision. Corrections start from the latest revision and create an inactive version with the same scope and a link to its predecessor. Correcting an active rule leaves it active until explicitly replaced or retired. Import moves still require matching guide and codemod evidence. History includes test results, execution outcomes and reviewer-supplied reasons. Keep sensitive information out of those reasons.
+
+**Onboarding a framework.** Add a profile with its npm package, baseline target and permitted import destination, then test discovery and a versioned import example. Preact demonstrates this with `preact` and `preact/compat`. Profiles enable discovery, release tracking and import inference. Full project upgrades still require an upgrade plugin and validation fixtures.
+
+**Held-out benchmark.** The [recorded run](tests/release/learning-results.json) covered Angular conditionals, React `act`, Vue `ref` and Preact `createElement`. Four of four attempted edits were correct (100% accuracy). The rules handled four of eight required edits (50% coverage) and preserved all four unrelated cases. Angular aliases and grouped imports still require review. All four small browser fixtures passed before and after the supported edits (4/4). These fixtures isolate one migration step per framework. They do not measure whole-application upgrade success.
+
+To reproduce, install the repository and Angular baseline dependencies, make Chrome and npm available, then run `python tests/release/learning_benchmark.py` from the repository root. The runner uses temporary npm installations and compares controlled examples in headless Chrome. Vue 2 plugin registration is supplied by the fixture.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.
