@@ -17,7 +17,7 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 | 5. Automatic testing and approval | Weeks 14–17 · 120 hours | Run isolated syntax, compilation, regression and browser comparisons. Check edge cases, unrelated code and a second run with no changes. Define an explicit low-risk policy with audit and rollback records. | Only eligible low-risk rules passing every check can activate automatically. Failed, uncertain and high-risk changes stay blocked for review. Demonstrate rollback. |
 | 6. Continuous learning and framework onboarding | Weeks 18–20 · 90 hours | Track new releases, verified outcomes, failures and reviewed developer corrections. Version and retire rules. Package reusable onboarding configurations and benchmark Angular, React, Vue and a fourth framework. | Publish rule accuracy, coverage and migration success rates on held-out projects. Demonstrate onboarding, a release refresh and retirement of a stale rule. |
 
-Until automatic approval is implemented and verified, the existing review and activation requirements continue to apply. Use the roadmap title and phase number when requesting work to distinguish this plan from the earlier roadmaps.
+Automatic promotion is opt-in and limited to the [Phase 5 policy](#phase-5-automatic-testing-and-approval). Other rule families still require explicit review.
 
 ### Phase 1 collection commands
 
@@ -84,6 +84,25 @@ Ambiguous changes, unresolved project references, unsupported architectural migr
 
 The default endpoint is local Ollama on 127.0.0.1 port 11434. To opt into an external chat-completions provider, set `REFORGE_CLOUD_KEY` and supply `--allow-cloud`, `--cloud-url` with the complete HTTPS endpoint and `--model`. Only use a trusted endpoint. The request includes version information, identifier names, syntax and dependency summaries, up to three documentation excerpts and validation feedback. Review the sensitivity of these inputs first.
 
+### Phase 5 automatic testing and approval
+
+Run `npm ci --prefix fixtures/angular-baseline --ignore-scripts` after updating the checkout. The promotion check uses the Angular 20.3.0 compiler fixture, esbuild, Playwright Core and an installed Chrome browser.
+
+The first policy, `angular-single-host-v1`, covers deterministic external-template `*ngIf` conversions for exactly one of `div`, `p`, `span`, `section` or `article`. Use at least two distinct UTF-8 example pairs without a byte order mark. Keep the tag the same and vary both condition and content. Wildcards, model proposals, cross-file rules, missing evidence and host changes go to human review. Confidence scores cannot bypass these checks.
+
+```sh
+automigrate rules learn --id div_if --before ./examples/before --after ./examples/after
+automigrate rules promote div_if --version 1
+automigrate rules history div_if
+automigrate rules rollback div_if --version 1
+```
+
+Use the revision returned by learning. Promotion checks the newest inactive or tested revision against stored example hashes, conflicts, positive and negative cases, an independent example and a second pass. Only controlled fixtures reach the compiler and browser. The checks render both server states and compare the original and transformed templates in Chrome through visible, hidden and visible-again states. A neighboring element must stay unchanged.
+
+Passing every check activates the revision in the registry. A failed check returns `human_review` with exit code 2 and preserves any previously active revision. History includes UTC timestamps, revision hashes, checks and decisions. Rollback disables the promoted revision and restores its predecessor only if the predecessor's approval is unchanged and conflict-free. These commands do not modify project files. Use the separate project rollback command for edits already applied.
+
+Set `REFORGE_BROWSER_TESTS=1` to include the real promotion and rollback test in pytest, as in the Windows validation workflow.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.
@@ -130,7 +149,7 @@ Run these PowerShell commands from the directory containing the wheel. The parse
 
 ```powershell
 python -m pip install ./automigrate-0.4.0-py3-none-any.whl
-npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2 @vue/compiler-sfc@3.5.22
+npm install --prefix ./reforge-compiler --ignore-scripts @angular/compiler@20.3.0 @angular/compiler-cli@20.3.0 @angular/core@20.3.0 @angular/common@20.3.0 @angular/platform-browser@20.3.0 @angular/platform-server@20.3.0 typescript@5.9.2 zone.js@0.15.1 rxjs@7.8.2 @vue/compiler-sfc@3.5.22 esbuild@0.25.10 playwright-core@1.55.0
 $env:REFORGE_ANGULAR_ROOT = (Resolve-Path ./reforge-compiler).Path
 automigrate ingest --framework angular
 ```
@@ -494,7 +513,7 @@ automigrate rules generate --project fixtures/angular-catalog --framework angula
 automigrate rules inspect angular_ngif_to_if
 ```
 
-The default registry is `.reforge/rules.sqlite3`. Use `rules --db PATH` to select another registry. Inspection shows the scope, constraints, examples, provenance and required checks. Identical submissions reuse the existing version. Changed evidence under the same ID creates a new inactive revision. An overlapping selector under another ID is rejected. The standard `migrate` command continues to use built-in rules. Learned rules require explicit approval and a separate `rules apply` invocation.
+The default registry is `.reforge/rules.sqlite3`. Use `rules --db PATH` to select another registry. Inspection shows the scope, constraints, examples, provenance and required checks. Identical submissions reuse the existing version. Changed evidence under the same ID creates a new inactive revision. An overlapping selector under another ID is rejected. The standard `migrate` command continues to use built-in rules. Applying a learned Angular rule requires manual approval or successful policy promotion and a separate `rules apply` invocation.
 
 ### Phase 5 — Rule validation and execution
 

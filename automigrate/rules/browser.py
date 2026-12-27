@@ -1,0 +1,88 @@
+"""Compile and compare a controlled template before and after a candidate edit."""
+
+import json
+import subprocess
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from automigrate.adapters.registry import get_adapter
+from automigrate.analysis.index import CompilerParser
+
+HOSTS = {"div", "p", "span", "section", "article"}
+
+MAIN = """
+import 'zone.js';
+import '@angular/compiler';
+import {Component} from '@angular/core';
+import {NgIf} from '@angular/common';
+import {bootstrapApplication} from '@angular/platform-browser';
+
+@Component({selector:'check-root', imports:[NgIf], templateUrl:'./before.html'})
+class Before {visible = true; label = 'Apricot';}
+@Component({selector:'check-root', templateUrl:'./after.html'})
+class After {visible = true; label = 'Apricot';}
+bootstrapApplication((window as any).variant === 'before' ? Before : After);
+"""
+
+
+def compare_browser(rule):
+    if rule.host not in HOSTS:
+        raise ValueError("No controlled fixture for this tag")
+    root = CompilerParser().root.resolve()
+    compiler = root / "node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js"
+    cache = root / ".reforge"
+    cache.mkdir(exist_ok=True)
+    tag = rule.host
+    element = f'<{tag} data-check="host">' + "{{ label }}" + f"</{tag}>"
+    before = element.replace("data-check", '*ngIf="visible" data-check')
+    expected = "@if (visible) { " + element + " }"
+    transform = get_adapter(rule.framework).apply_candidate
+    after = transform(rule, before)
+    if after != expected or transform(rule, after) != after:
+        raise ValueError("Unexpected browser fixture edit")
+    with TemporaryDirectory(dir=cache) as temp:
+        folder = Path(temp)
+        (folder / "package.json").write_text('{"type":"module"}')
+        options = dict(
+            target="ES2022",
+            module="NodeNext",
+            strict=True,
+            experimentalDecorators=True,
+            skipLibCheck=True,
+        )
+        (folder / "tsconfig.json").write_text(
+            json.dumps(
+                dict(
+                    compilerOptions=options,
+                    angularCompilerOptions=dict(strictTemplates=True),
+                    files=["main.ts"],
+                )
+            )
+        )
+        (folder / "main.ts").write_text(MAIN)
+        for name, body in (("before", before), ("after", after)):
+            (folder / f"{name}.html").write_text(
+                '<button (click)="visible = !visible">Toggle</button>'
+                + body
+                + "<aside>Unchanged</aside>"
+            )
+        for script in (compiler, Path(__file__).with_name("browser.mjs")):
+            proc = subprocess.run(
+                ["node", str(script)],
+                cwd=folder,
+                timeout=90,
+                capture_output=True,
+                encoding="utf8",
+                errors="replace",
+            )
+            if proc.returncode:
+                raise ValueError(f"{script.name} failed: " + (proc.stderr or proc.stdout)[:900])
+        data = json.loads(proc.stdout)
+        if not data.get("browser") or len(data.get("states", [])) != 3:
+            raise ValueError("Incomplete browser comparison")
+        return dict(
+            chrome=data["browser"],
+            browser_states=3,
+            snapshot=sha256(proc.stdout.encode()).hexdigest(),
+        )

@@ -19,6 +19,8 @@
   "devDependencies": {
     "@angular/compiler-cli": "20.3.0",
     "@vue/compiler-sfc": "3.5.22",
+    "esbuild": "0.25.10",
+    "playwright-core": "1.55.0",
     "typescript": "5.9.2"
   }
 }

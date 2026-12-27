@@ -217,6 +217,43 @@ def test_rule(db, rule_id, version):
         click.echo(json.dumps(checks))
 
 
+@rules.command("promote")
+@versioned
+@click.pass_obj
+def promote_rule(db, rule_id, version):
+    """Test a low-risk revision and activate only after all policy checks pass."""
+    from .promotion import promote
+
+    with opened(db) as conn:
+        result = promote(conn, get_candidate(conn, rule_id, version))
+    click.echo(json.dumps(result, indent=2))
+    if result["status"] != "active":
+        raise click.exceptions.Exit(2)
+
+
+@rules.command("rollback")
+@versioned
+@click.pass_obj
+def rollback_promotion(db, rule_id, version):
+    """Undo an automatic activation without editing project files."""
+    from .promotion import rollback
+
+    with opened(db) as conn:
+        result = rollback(conn, get_candidate(conn, rule_id, version))
+    click.echo(json.dumps(result, indent=2))
+
+
+@rules.command("history")
+@click.argument("rule_id")
+@click.pass_obj
+def rule_history(db, rule_id):
+    """Show the rule's audit events and exact revision digests."""
+    from .promotion import history
+
+    with opened(db) as conn:
+        click.echo(json.dumps(history(conn, rule_id), indent=2))
+
+
 @rules.command("approve")
 @versioned
 @click.pass_obj

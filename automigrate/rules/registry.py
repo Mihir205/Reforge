@@ -19,6 +19,9 @@ def registry(path: Path):
         db.execute("""CREATE TABLE IF NOT EXISTS lifecycle(
             id TEXT, version INTEGER, digest TEXT, status TEXT, checks TEXT,
             PRIMARY KEY(id,version))""")
+        db.execute("""CREATE TABLE IF NOT EXISTS rule_events(
+            seq INTEGER PRIMARY KEY, occurred TEXT DEFAULT CURRENT_TIMESTAMP,
+            id TEXT, version INTEGER, digest TEXT, event TEXT, details TEXT)""")
         yield db
 
 
@@ -52,9 +55,15 @@ def lifecycle(db, candidate):
     return (row[0], json.loads(row[1])) if row else ("inactive", {})
 
 
+def audit(db, candidate, event, details):
+    db.execute("INSERT INTO rule_events(id,version,digest,event,details) VALUES(?,?,?,?,?)",
+               (candidate.id, candidate.version, digest(candidate), event, json.dumps(details)))
+
+
 def transition(db, candidate, status, checks):
     db.execute("INSERT OR REPLACE INTO lifecycle VALUES(?,?,?,?,?)",
                (candidate.id, candidate.version, digest(candidate), status, json.dumps(checks)))
+    audit(db, candidate, status, checks)
 
 
 def overlapping_calls(left, right):
@@ -86,8 +95,9 @@ def approve(db, candidate):
     if status != "tested":
         raise ValueError("Run rules test successfully on this exact version before approval")
     check_conflicts(db, candidate)
-    db.execute("UPDATE lifecycle SET status='disabled' WHERE id=? AND status='active'",
-               (candidate.id,))
+    for prior in candidates(db):
+        if prior.id == candidate.id and lifecycle(db, prior)[0] == "active":
+            transition(db, prior, "disabled", lifecycle(db, prior)[1])
     transition(db, candidate, "active", checks)
 
 
