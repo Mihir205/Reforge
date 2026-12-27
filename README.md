@@ -19,6 +19,19 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 Until automatic approval is implemented and verified, the existing review and activation requirements continue to apply. Use the roadmap title and phase number when requesting work to distinguish this plan from the earlier roadmaps.
 
+### Phase 1 collection commands
+
+Run the following from the updated checkout. Only the sync command needs network access. Use `--framework angular`, `react` or `vue` to refresh one collection. Omitting the flag keeps the Angular default.
+
+```sh
+automigrate docs sync --framework all
+automigrate docs list
+automigrate docs search "act" --framework react --from-version 18.3.1 --to-version 19.2.4
+automigrate docs search "createApp" --framework vue --from-version 2.7.16 --to-version 3.5.22
+```
+
+Angular retains its 20.3.0 target filter. The [React and Vue catalog](automigrate/knowledge/catalog.py) uses the exact version pairs above. It includes guides, GitHub release notes, codemod source and examples. React input and output files and Vue inline tests are indexed as text. They still require structural comparison before being used as training pairs. Refreshes update matching records in place. If one download fails, the entire requested refresh rolls back. New releases require a catalog update.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.

@@ -11,6 +11,8 @@ import httpx
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
+from .catalog import CATALOG, download
+
 GUIDES = Path(__file__).resolve().parents[1] / "adapters"
 BASE = "https://raw.githubusercontent.com/angular/angular/20.3.0/"
 OFFICIAL = [
@@ -101,19 +103,34 @@ def bundled(db, framework):
                    origin=f"bundled/{name}/{path.name}", kind="guide", target_range=versions)
 
 
-def sync(db):
+def sync(db, framework="angular"):
+    """Refresh selected collections in the caller's database transaction."""
+    names = ("angular", *CATALOG) if framework == "all" else (framework,)
     with httpx.Client(timeout=30) as client:
-        for migration, kind, path in OFFICIAL:
-            url = BASE + path
-            text = client.get(url).raise_for_status().text
-            if kind == "release":
-                # The tagged changelog also includes older releases.
-                headings = list(re.finditer(r"(?m)^#{1,2} \[?(\d+\.\d+\.\d+)\b", text))
-                if len(headings) < 2 or headings[0][1] != "20.3.0":
-                    raise ValueError("Unrecognized Angular changelog layout")
-                text = text[:headings[1].start()]
-            ingest(db, text, framework="angular", migration=migration, origin=url,
-                   kind=kind, target_range="==20.3.0")
+        for name in names:
+            if name == "angular":
+                sync_angular(db, client)
+                continue
+            collection = CATALOG[name]
+            for item in collection.sources:
+                text = download(client, item, collection.target)
+                ingest(db, text, framework=name, migration=item.migration, origin=item.url,
+                       kind=item.kind, source_range="==" + collection.source,
+                       target_range="==" + collection.target)
+
+
+def sync_angular(db, client):
+    for migration, kind, path in OFFICIAL:
+        url = BASE + path
+        text = client.get(url).raise_for_status().text
+        if kind == "release":
+            # The tagged changelog also includes older releases.
+            headings = list(re.finditer(r"(?m)^#{1,2} \[?(\d+\.\d+\.\d+)\b", text))
+            if len(headings) < 2 or headings[0][1] != "20.3.0":
+                raise ValueError("Unrecognized Angular changelog layout")
+            text = text[:headings[1].start()]
+        ingest(db, text, framework="angular", migration=migration, origin=url,
+               kind=kind, target_range="==20.3.0")
 
 
 def passages(db, framework, migration=None, source=None, target=None):

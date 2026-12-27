@@ -8,6 +8,7 @@ import sqlite3
 import click
 import httpx
 
+from .catalog import CATALOG
 from .search import MODES, search
 from .store import bundled, database, ingest, sync
 
@@ -58,13 +59,13 @@ def add_source(db, path, framework, migration, kind, source_range, target_range)
 
 
 @docs.command("sync")
-@click.option("--framework", type=click.Choice(["angular"]), default="angular")
+@click.option("--framework", type=click.Choice(["angular", *CATALOG, "all"]), default="angular")
 @click.pass_obj
 def sync_sources(db, framework):
-    """Refresh the pinned Angular 20.3.0 sources from GitHub."""
+    """Refresh reviewed migration sources from GitHub in one transaction."""
     with opened(db) as conn:
-        sync(conn)
-    click.echo(f"Synced {framework} 20.3.0 sources in {db}")
+        sync(conn, framework)
+    click.echo(f"Synced {framework} sources in {db}")
 
 
 @docs.command("list")
