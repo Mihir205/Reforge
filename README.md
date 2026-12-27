@@ -69,6 +69,21 @@ Use the version returned by inference. Inspect the package, selector, argument s
 
 Testing replays the examples, checks an unseen call and negative cases, reparses output and checks a second pass. After review, run `automigrate rules approve ui_label --version 1` and `automigrate rules preview ui_label --version 1 --project ./app`. Preview checks the installed package version and returns coordinated diffs without writing project files. An unsafe match blocks the entire preview. Aliases, mixed imports, name collisions, indirect calls, nested calls to the same API and spread arguments require review. This rule family does not compile or execute examples, edit Vue single-file components or support `rules apply`.
 
+### Phase 4 model-assisted proposals
+
+Use the Phase 3 example pair, a project directory with resolvable imports, and a local guide that mentions both API names in one passage. For the fictional example, put a sentence such as “Replace oldLabel with formatLabel and preserve its argument” in `ui-guide.md`. Start Ollama with an installed model. The default is `qwen2.5-coder:3b`.
+
+```sh
+automigrate docs ingest ./ui-guide.md --framework ui --migration rename_call --kind guide --source-range "==1.0.0" --target-range "==2.0.0"
+automigrate rules assist --id ui_label --framework ui --from-version 1.0.0 --to-version 2.0.0 --before before.ts --after after.ts --project ./app --query "oldLabel formatLabel" --retries 1
+```
+
+Inspect and test the returned version using the Phase 3 commands. A new proposal stays inactive. The model proposes a rename, fresh argument paths and a negative case from a fixed list. Reforge builds test inputs locally, checks them against the parser and compares the proposed rename with the training edits. It never runs model-provided code. Use `--retries 0` through `--retries 2` to limit corrections after the initial response.
+
+Ambiguous changes, unresolved project references, unsupported architectural migrations and exhausted validation attempts return JSON with `status` set to `human_review` and exit code 2. The review may include suggested steps. No candidate is saved in these cases. Model-assisted rules use the same preview-only restrictions as other named API renames.
+
+The default endpoint is local Ollama on 127.0.0.1 port 11434. To opt into an external chat-completions provider, set `REFORGE_CLOUD_KEY` and supply `--allow-cloud`, `--cloud-url` with the complete HTTPS endpoint and `--model`. Only use a trusted endpoint. The request includes version information, identifier names, syntax and dependency summaries, up to three documentation excerpts and validation feedback. Review the sensitivity of these inputs first.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.

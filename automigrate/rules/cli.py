@@ -110,6 +110,34 @@ def infer_rule(db, **options):
         save(conn, derive(**options))
 
 
+@rules.command("assist")
+@click.option("--framework", required=True)
+@click.option("--from-version", "source", required=True)
+@click.option("--to-version", "target", required=True)
+@click.option("--before", required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--after", required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--query", required=True)
+@click.option("--docs-db", type=click.Path(path_type=Path), default=".reforge/knowledge.sqlite3",
+              envvar="REFORGE_DOCS_DB")
+@click.option("--model", default="qwen2.5-coder:3b", show_default=True)
+@click.option("--retries", type=click.IntRange(0, 2), default=1)
+@click.option("--cloud-url", help="HTTPS chat completions endpoint. Requires --allow-cloud.")
+@click.option("--allow-cloud", is_flag=True, help="Send documentation and project facts externally.")
+@click.option("--id", "rule_id", required=True)
+@click.pass_obj
+def assist_rule(db, **options):
+    """Propose a tested inactive rule or emit structured human-review findings."""
+    from .assisted import propose
+
+    with opened(db) as conn:
+        candidate = propose(**options)
+        if isinstance(candidate, dict):
+            click.echo(json.dumps(candidate, indent=2))
+            raise click.exceptions.Exit(2)
+        save(conn, candidate)
+
+
 @rules.command("list")
 @click.pass_obj
 def list_rules(db):

@@ -16,6 +16,9 @@ def validate(db, candidate):
     check_conflicts(db, candidate)
     if candidate.migration == "rename_call":
         from .calls import validate as validate_call
+        if hasattr(candidate, "proposal"):
+            from .assisted import check_proposal
+            check_proposal(candidate)
         return validate_call(candidate)
     if candidate.migration == "move_import":
         from .imports import validate as validate_import

@@ -24,10 +24,14 @@ def registry(path: Path):
 
 def candidates(db):
     for (payload,) in db.execute("SELECT payload FROM candidates ORDER BY id, version DESC"):
+        metadata = json.loads(payload)
         model = {"signal_inputs": SignalCandidate, "move_import": ImportCandidate,
                  "rename_call": CallCandidate}.get(
-            json.loads(payload).get("migration"), Candidate
+            metadata.get("migration"), Candidate
         )
+        if model is CallCandidate and "proposal" in metadata:
+            from .assisted import AssistedCall
+            model = AssistedCall
         yield model.model_validate_json(payload)
 
 
