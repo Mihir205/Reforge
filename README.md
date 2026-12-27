@@ -4,6 +4,21 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
+## Fully automatic rule generation
+
+**Estimated effort is 20 weeks, or 600 hours at 30 hours per week.** This roadmap builds on the existing knowledge store, project graph and reviewed rules. The first milestone covers selected migrations in Angular, React, Vue and a fourth framework. Wider coverage requires suitable parsers, examples and validation environments for each ecosystem.
+
+| Phase | Timeline | Implementation | Completion check |
+| --- | --- | --- | --- |
+| 1. Automatic knowledge collection | Weeks 1–3 · 90 hours | Collect official guides, GitHub releases, changelogs, deprecations, breaking changes, codemods and paired examples. Store source URLs, hashes, locations and version ranges for retrieval. Treat downloaded code as data. | Sync multiple frameworks, repeat without duplicates and retrieve evidence offline for a specific version pair. A failed refresh preserves the previous collection. |
+| 2. AST analysis and comparison | Weeks 4–6 · 90 hours | Connect native compilers and Tree-sitter parsers. Compare before and after trees, classify additions, deletions, renames and edits, and trace cross-file dependencies. Identify repeated patterns and variable expressions. | Produce reproducible structural differences with source locations for single-file and multi-file fixtures. Flag unresolved or ambiguous matches. |
+| 3. Automatic rule generation engine | Weeks 7–10 · 120 hours | Generalise repeated differences into typed placeholders, matching conditions, allowed edits, exceptions and safety checks. Record evidence and confidence. Detect duplicates and conflicts. | Generate inactive rules for single-file and coordinated multi-file edits. Test unseen examples and reject unsupported operations or conflicting rules. |
+| 4. LLM-assisted generation | Weeks 11–13 · 90 hours | Supply relevant documentation, tree differences and graph facts to configurable local or opt-in cloud models. Request structured proposals and positive and negative tests for complex API or architectural changes. Use validation feedback for bounded retries. | Reject invalid or executable output. Reproduce a corrected proposal and route unresolved changes to review. Keep project data local unless explicitly authorised. |
+| 5. Automatic testing and approval | Weeks 14–17 · 120 hours | Run isolated syntax, compilation, regression and browser comparisons. Check edge cases, unrelated code and a second run with no changes. Define an explicit low-risk policy with audit and rollback records. | Only eligible low-risk rules passing every check can activate automatically. Failed, uncertain and high-risk changes stay blocked for review. Demonstrate rollback. |
+| 6. Continuous learning and framework onboarding | Weeks 18–20 · 90 hours | Track new releases, verified outcomes, failures and reviewed developer corrections. Version and retire rules. Package reusable onboarding configurations and benchmark Angular, React, Vue and a fourth framework. | Publish rule accuracy, coverage and migration success rates on held-out projects. Demonstrate onboarding, a release refresh and retirement of a stale rule. |
+
+Until automatic approval is implemented and verified, the existing review and activation requirements continue to apply. Use the roadmap title and phase number when requesting work to distinguish this plan from the earlier roadmaps.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.
