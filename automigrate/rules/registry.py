@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from .call_schema import CallCandidate
 from .schema import Candidate, ImportCandidate, SignalCandidate
 
 
@@ -23,7 +24,8 @@ def registry(path: Path):
 
 def candidates(db):
     for (payload,) in db.execute("SELECT payload FROM candidates ORDER BY id, version DESC"):
-        model = {"signal_inputs": SignalCandidate, "move_import": ImportCandidate}.get(
+        model = {"signal_inputs": SignalCandidate, "move_import": ImportCandidate,
+                 "rename_call": CallCandidate}.get(
             json.loads(payload).get("migration"), Candidate
         )
         yield model.model_validate_json(payload)
@@ -51,12 +53,27 @@ def transition(db, candidate, status, checks):
                (candidate.id, candidate.version, digest(candidate), status, json.dumps(checks)))
 
 
+def overlapping_calls(left, right):
+    """Two rules cannot consume or produce the same API in one package upgrade."""
+    if not isinstance(left, CallCandidate) or not isinstance(right, CallCandidate):
+        return False
+    return (
+        left.host == right.host
+        and left.source_version == right.source_version
+        and left.target_version == right.target_version
+        and bool({left.symbol, left.replacement} & {right.symbol, right.replacement})
+    )
+
+
 def check_conflicts(db, candidate):
     for other in candidates(db):
         if lifecycle(db, other)[0] != "active" or other.id == candidate.id:
             continue
-        if other.selector == candidate.selector and (
-                other.host == candidate.host or "*" in (candidate.host, other.host)):
+        if overlapping_calls(other, candidate) or (
+            other.selector == candidate.selector and (
+                other.host == candidate.host or "*" in (candidate.host, other.host)
+            )
+        ):
             raise ValueError(f"Conflicts with active rule {other.id} v{other.version}")
 
 
@@ -75,17 +92,26 @@ def register(db, candidate):
     version = 1
     seen = set()
     for prior in candidates(db):
+        if (prior.id != candidate.id and prior.id in seen and overlapping_calls(prior, candidate)
+                and lifecycle(db, prior)[0] == "active"):
+            raise ValueError(f"Conflicting API rename overlaps active {prior.id}")
         if prior.id in seen:
             continue
         seen.add(prior.id)
         if prior.id == candidate.id:
-            if prior.selector != candidate.selector:
+            if prior.selector != candidate.selector or prior.migration != candidate.migration:
                 raise ValueError("Choose a different ID for a different rule family")
             if prior.model_dump(exclude={"version"}) == candidate.model_dump(exclude={"version"}):
                 return prior, "duplicate"
             version = prior.version + 1
+        elif overlapping_calls(prior, candidate) and prior.selector != candidate.selector:
+            raise ValueError(f"Conflicting API rename overlaps {prior.id}")
         elif prior.selector == candidate.selector:
             if prior.host == candidate.host:
+                if prior.migration != candidate.migration or (
+                    isinstance(candidate, CallCandidate) and prior.replacement != candidate.replacement
+                ):
+                    raise ValueError(f"Conflicting operation overlaps {prior.id}")
                 raise ValueError(f"Duplicate rule scope already registered as {prior.id}")
             if "*" in {prior.host, candidate.host}:
                 raise ValueError(f"Conflicting selector overlaps {prior.id}")

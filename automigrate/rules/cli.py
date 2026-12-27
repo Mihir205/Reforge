@@ -94,6 +94,22 @@ def derive_rule(db, **options):
         save(conn, derive(**options))
 
 
+@rules.command("infer")
+@click.option("--framework", required=True)
+@click.option("--from-version", "source", required=True)
+@click.option("--to-version", "target", required=True)
+@click.option("--before", required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--after", required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--id", "rule_id", required=True)
+@click.pass_obj
+def infer_rule(db, **options):
+    """Infer a package API rename from paired JS/TS files or directories."""
+    from .calls import derive
+
+    with opened(db) as conn:
+        save(conn, derive(**options))
+
+
 @rules.command("list")
 @click.pass_obj
 def list_rules(db):
@@ -127,13 +143,18 @@ def versioned(command):
 @click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.pass_obj
 def preview_rule(db, rule_id, version, project):
-    """Show an approved import rule's proposed diff without writing project files."""
-    from .imports import preview
+    """Show an approved import or call rule's diff without writing project files."""
 
     with opened(db) as conn:
         rule = get_candidate(conn, rule_id, version)
-        if rule.migration != "move_import" or lifecycle(conn, rule)[0] != "active":
-            raise ValueError("Select an approved import move")
+        if lifecycle(conn, rule)[0] != "active":
+            raise ValueError("Select an approved rule")
+        if rule.migration == "rename_call":
+            from .calls import preview
+        elif rule.migration == "move_import":
+            from .imports import preview
+        else:
+            raise ValueError("Select an import move or call rename")
         click.echo(json.dumps(preview(rule, project), indent=2))
 
 

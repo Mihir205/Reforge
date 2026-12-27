@@ -14,6 +14,9 @@ from .registry import check_conflicts
 
 def validate(db, candidate):
     check_conflicts(db, candidate)
+    if candidate.migration == "rename_call":
+        from .calls import validate as validate_call
+        return validate_call(candidate)
     if candidate.migration == "move_import":
         from .imports import validate as validate_import
         return validate_import(candidate)
@@ -100,6 +103,9 @@ export class Check {
 
 def exercise(db, candidate):
     checks = validate(db, candidate)
+    if candidate.migration == "rename_call":
+        from .calls import exercise as test_call
+        return test_call(candidate, checks)
     if candidate.migration == "move_import":
         from .imports import exercise as test_import
         return test_import(candidate, checks)

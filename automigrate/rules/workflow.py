@@ -68,7 +68,7 @@ def preview(state):
     with registry(state["db"]) as db:
         active = []
         for rule in candidates(db):
-            if rule.migration == "move_import" or lifecycle(db, rule)[0] != "active":
+            if rule.migration in {"move_import", "rename_call"} or lifecycle(db, rule)[0] != "active":
                 continue
             if rule.migration == "signal_inputs":
                 from .signal import matches

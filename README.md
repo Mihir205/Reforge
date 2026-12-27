@@ -47,6 +47,28 @@ The command emits JSON without changing either input. Tree-sitter compares JavaS
 - `patterns` groups repeated identifier substitutions and records call arguments where available. These are candidate renames, not proof that two identifiers refer to the same symbol.
 - `review` records parse failures, unresolved dependencies and ambiguous alignments. Inspect these before using examples for rule generation. Comparing files does not register or execute a rule.
 
+### Phase 3 rule inference
+
+Use `rules infer` with paired JS, JSX, TS or TSX files, or two directories with matching relative paths. The first supported operation renames one named import and all direct calls to it. Supply at least two distinct argument lists with the same number of arguments. Keep the rest of the source identical. Use small examples without secrets because the registry stores their full text and SHA-256 evidence.
+
+For example, start with this fictional `ui` package in `before.ts`. In `after.ts`, replace all three occurrences of `oldLabel` with `formatLabel`.
+
+```ts
+import { oldLabel } from 'ui';
+oldLabel(user.name);
+oldLabel(readTitle());
+```
+
+```sh
+automigrate rules infer --id ui_label --framework ui --from-version 1.0.0 --to-version 2.0.0 --before before.ts --after after.ts
+automigrate rules inspect ui_label --version 1
+automigrate rules test ui_label --version 1
+```
+
+Use the version returned by inference. Inspect the package, selector, argument slots, observed syntax types and examples. The confidence score reflects example diversity only. It starts at 0.50, adds 0.10 per distinct argument list up to four and adds 0.05 for multiple changed files. It cannot activate a rule. Verify the replacement API against the intended release before approval.
+
+Testing replays the examples, checks an unseen call and negative cases, reparses output and checks a second pass. After review, run `automigrate rules approve ui_label --version 1` and `automigrate rules preview ui_label --version 1 --project ./app`. Preview checks the installed package version and returns coordinated diffs without writing project files. An unsafe match blocks the entire preview. Aliases, mixed imports, name collisions, indirect calls, nested calls to the same API and spread arguments require review. This rule family does not compile or execute examples, edit Vue single-file components or support `rules apply`.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.
