@@ -4,6 +4,21 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
+## Increasing automatic rule coverage from 50% to 100%
+
+**12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.
+
+| Phase | Timeline | Work and completion check |
+| --- | --- | --- |
+| 1. Coverage analysis and benchmarking | Week 1 · 30 hours | Reproduce 4/8, assign each miss a reason and a regression case, and add a separate set of real-world examples. Report coverage, accuracy and false positives by framework. |
+| 2. Advanced AST pattern recognition | Weeks 2–3 · 60 hours | Recognise Angular conditional aliases, nested conditions, complex expressions and formatting variations. Verify variable scope and rendered behaviour. Target 5/8 (62.5%). |
+| 3. Multi-import rule generation | Weeks 4–5 · 60 hours | Handle groups, aliases and mixed imports. Verify each export, split partial moves and prevent duplicate bindings or collisions. Target 6–8/8 (75–100%) and verify all three grouped cases. |
+| 4. Complex and cross-file migrations | Weeks 6–8 · 90 hours | Trace shared components, dependencies and re-exports. Validate coordinated edits and test rollback of the entire change. Require 8/8 and passing cross-file checks. |
+| 5. AI-assisted fallback and recovery | Weeks 9–10 · 60 hours | Propose rules for unseen patterns, retry with validation feedback within a fixed limit and save validated candidates. Send uncertain edits for review. Preserve 8/8 and test both recovery and refusal to edit. |
+| 6. Real-world validation and release | Weeks 11–12 · 60 hours | Run builds, regression tests, browser comparisons and repeat migrations on larger open-source projects. Require 8/8, unchanged controls and no known regressions. Publish separate results per framework and update release notes. |
+
+Coverage measures required cases attempted. Accuracy measures correct edits among attempts. A change to a control is a false positive. Reaching 100% coverage on eight cases alone does not establish correctness or general support for every application.
+
 ## Fully automatic rule generation
 
 **Estimated effort is 20 weeks, or 600 hours at 30 hours per week.** This roadmap builds on the existing knowledge store, project graph and reviewed rules. The first milestone covers selected migrations in Angular, React, Vue and a fourth framework. Wider coverage requires suitable parsers, examples and validation environments for each ecosystem.
