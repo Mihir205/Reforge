@@ -293,6 +293,21 @@ def detect(project_path):
     click.echo(json.dumps(inventory(project_path), indent=2))
 
 
+@main.command("compare")
+@click.argument("before", type=click.Path(exists=True, path_type=Path))
+@click.argument("after", type=click.Path(exists=True, path_type=Path))
+def compare_sources(before, after):
+    """Compare two source files or two application directories without editing them."""
+    import subprocess
+
+    from automigrate.analysis.compare import compare
+
+    try:
+        click.echo(json.dumps(compare(before, after), indent=2))
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 def _show_index(project_path, persist, json_output):
     import sqlite3
     import subprocess

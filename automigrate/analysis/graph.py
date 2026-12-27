@@ -90,10 +90,10 @@ def _units(graph):
     return [sorted(condensed.nodes[key]["members"]) for key in order]
 
 
-def build_graph(root: Path):
+def build_graph(root: Path, *, persist=True):
     root = root.resolve()
     compiler = CompilerParser()
-    index = build_index(root, persist=True, parser=compiler)
+    index = build_index(root, persist=persist, parser=compiler)
     files = list(index.files)
     scripts = [file for file in files if not file.endswith(".html")]
     configs = {}
@@ -109,12 +109,13 @@ def build_graph(root: Path):
     config_paths = sorted(configs.values(), key=lambda name: -name.count("/"))
     digest.update(json.dumps(scripts).encode())
     fingerprint = digest.hexdigest()
-    with closing(sqlite3.connect(root / ".reforge/index.sqlite3")) as db, db:
+    database = root / ".reforge/index.sqlite3" if persist else ":memory:"
+    with closing(sqlite3.connect(database)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS resolutions(path TEXT PRIMARY KEY, digest TEXT, data TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS graph(fingerprint TEXT, snapshot TEXT)")
         previous = db.execute("SELECT fingerprint FROM graph").fetchone()
         prior = {name: (key, json.loads(data)) for name, key, data in db.execute("SELECT * FROM resolutions")}
-        hashes = dict(db.execute("SELECT path, digest FROM files"))
+        hashes = dict(db.execute("SELECT path, digest FROM files")) if persist else {}
         changed = set(scripts)
         if previous == (fingerprint,):
             changed = {name for name in scripts if name not in prior or prior[name][0] != hashes[name]}
@@ -129,7 +130,9 @@ def build_graph(root: Path):
         db.executemany("DELETE FROM resolutions WHERE path=?", [(p,) for p in prior.keys() - set(scripts)])
         edges, unresolved = _template_edges(index)
         for name in scripts:
-            if name in fresh:
+            if not persist:
+                result = fresh[name]
+            elif name in fresh:
                 result = fresh[name]
                 db.execute("INSERT OR REPLACE INTO resolutions VALUES (?, ?, ?)",
                            (name, hashes[name], json.dumps(result)))

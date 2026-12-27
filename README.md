@@ -32,6 +32,21 @@ automigrate docs search "createApp" --framework vue --from-version 2.7.16 --to-v
 
 Angular retains its 20.3.0 target filter. The [React and Vue catalog](automigrate/knowledge/catalog.py) uses the exact version pairs above. It includes guides, GitHub release notes, codemod source and examples. React input and output files and Vue inline tests are indexed as text. They still require structural comparison before being used as training pairs. Refreshes update matching records in place. If one download fails, the entire requested refresh rolls back. New releases require a catalog update.
 
+### Phase 2 structural comparison
+
+Install the updated Python dependencies and compiler fixture using the repository instructions below. Compare two files or two directories with matching relative paths.
+
+```sh
+automigrate compare ./before/card.tsx ./after/card.tsx
+automigrate compare ./before ./after
+```
+
+The command emits JSON without changing either input. Tree-sitter compares JavaScript, JSX, TypeScript, TSX, Python, HTML and Vue files. Directory comparisons also use the TypeScript, Angular and Vue compiler graph to trace affected consumers on both sides. Python comparisons currently cover syntax only. A file moved to a new path appears as a deletion and an addition.
+
+- `changes` lists edits with source text, one-based lines and UTF-8 byte columns. Treat the output as project source data.
+- `patterns` groups repeated identifier substitutions and records call arguments where available. These are candidate renames, not proof that two identifiers refer to the same symbol.
+- `review` records parse failures, unresolved dependencies and ambiguous alignments. Inspect these before using examples for rule generation. Comparing files does not register or execute a rule.
+
 ## Generalising Reforge in six phases
 
 **Estimate of 17 weeks for the first multi-framework release.** Build on the existing adapter registry, project graph and rule learner. Start with Angular as the regression baseline, then use React and Vue to check which parts can be shared. Each phase below can be requested separately by number under this roadmap.
