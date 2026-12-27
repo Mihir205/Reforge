@@ -11,4 +11,5 @@ recursive-include fixtures/angular-modern/src *.ts *.html
 include tests/release/check.cjs tests/release/sources.json
 include tests/release/results.json
 include tests/release/import_browser.cjs tests/release/learning-results.json
+include tests/release/rule-coverage.json
 recursive-include tests/release/examples *.json

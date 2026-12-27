@@ -16,6 +16,7 @@ from automigrate.rules.learn import DEFAULTS, learn
 from automigrate.rules.schema import Evidence, Example
 
 HERE = Path(__file__).resolve().parent
+EXPECTED_MODULES = {"react": "react", "vue": "vue", "preact": "preact/compat"}
 PACKAGES = {
     "before": [
         "react@18.3.1",
@@ -62,7 +63,7 @@ def score(inputs, outputs, expected):
     )
 
 
-def benchmark(work):
+def evaluate(expanded=False):
     examples = [
         DEFAULTS[0],
         Example(
@@ -86,9 +87,19 @@ def benchmark(work):
         "@if (user; as u) { <div>{{u}}</div> }",
         inputs[-1],
     ]
+    if expanded:
+        inputs = [
+            '<div *ngIf="product.available">{{ product.name }}</div>',
+            '<div *ngIf="user as person">{{ person.name }}</div>',
+            '<div [hidden]="!ready">Ready</div>',
+        ]
+        expected = [
+            "@if (product.available) { <div>{{ product.name }}</div> }",
+            "@if (user; as person) { <div>{{ person.name }}</div> }",
+            inputs[-1],
+        ]
     outputs = [get_adapter("angular").apply_candidate(rule, s) for s in inputs]
-    results = {"angular": score(inputs, outputs, expected)}
-    compare_browser(rule)
+    yield "angular", inputs, outputs, expected, rule
     for name, (host, symbol, second, body) in CASES.items():
         dest = PROFILES[name].destination
         training = [f"import {{ {symbol}{alias} }} from '{host}';" for alias in ("", " as local")]
@@ -98,9 +109,26 @@ def benchmark(work):
             f"import {{{symbol}, {second}}} from '{host}';",
             f"import type {{{symbol}}} from '{host}';",
         ]
-        expected = [s.replace(host, dest) for s in inputs[:2]] + inputs[2:]
+        if expanded:
+            if name == "react":
+                second = "act as flush"
+            inputs = [
+                f"import {{\n  {symbol} as local,\n}} from '{host}';",
+                f"import {{{symbol} as local, {second}}} from '{host}';",
+                f"import * as api from '{host}';",
+            ]
+        expected = [s.replace(host, EXPECTED_MODULES[name]) for s in inputs[:2]] + inputs[2:]
         outputs = analyze(rule=edit, samples=inputs)
+        yield name, inputs, outputs, expected, edit
+
+
+def benchmark(work):
+    results = {}
+    for name, inputs, outputs, expected, rule in evaluate():
         results[name] = score(inputs, outputs, expected)
+        if name == "angular":
+            compare_browser(rule)
+            continue
         if outputs[0] != expected[0]:
             raise ValueError(f"Unexpected executable sample for {name}")
         for side, source in (("before", inputs[0]), ("after", outputs[0])):

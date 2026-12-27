@@ -19,6 +19,14 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 Coverage measures required cases attempted. Accuracy measures correct edits among attempts. A change to a control is a false positive. Reaching 100% coverage on eight cases alone does not establish correctness or general support for every application.
 
+### Phase 1 coverage report
+
+With the Angular baseline dependencies installed, run `python -m tests.release.rule_coverage` from the repository root. Review the [case-by-case report](tests/release/rule-coverage.json) before accepting any new snapshot. Run `python -m pytest tests/test_rule_coverage.py` to compare current output against the saved results. These checks use local parsers and measure exact source edits. Browser validation runs separately.
+
+Both sets currently score 4/8 with four unchanged controls each. The expanded set uses small examples adapted from the catalog and baseline templates plus synthetic multiline, grouped alias and namespace import cases. Larger external projects are still pending.
+
+**React fixture issue.** The original grouped case expects `render` to move from `react-dom/test-utils` to `react`. Neither pinned module exports it. Preserve the historical score for comparison and keep that edit blocked. The expanded set uses two local names for `act`. Before claiming 8/8, version the corrected benchmark and publish its results separately.
+
 ## Fully automatic rule generation
 
 **Estimated effort is 20 weeks, or 600 hours at 30 hours per week.** This roadmap builds on the existing knowledge store, project graph and reviewed rules. The first milestone covers selected migrations in Angular, React, Vue and a fourth framework. Wider coverage requires suitable parsers, examples and validation environments for each ecosystem.

@@ -1,0 +1,341 @@
+{
+  "original": {
+    "totals": {
+      "required": 8,
+      "controls": 4,
+      "covered": 4,
+      "attempted": 4,
+      "coverage": 0.5,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "correct": 4,
+      "incorrect": 0,
+      "missed": 4,
+      "preserved": 4,
+      "false_positive": 0,
+      "analysis_error": 0
+    },
+    "frameworks": {
+      "angular": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      },
+      "react": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      },
+      "vue": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      },
+      "preact": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      }
+    },
+    "cases": [
+      {
+        "id": "angular.simple",
+        "before": "<div *ngIf=\"ready\">Checkout</div>",
+        "expected": "@if (ready) { <div>Checkout</div> }",
+        "actual": "@if (ready) { <div>Checkout</div> }",
+        "result": "correct"
+      },
+      {
+        "id": "angular.alias",
+        "before": "<div *ngIf=\"user as u\">{{u}}</div>",
+        "expected": "@if (user; as u) { <div>{{u}}</div> }",
+        "actual": "<div *ngIf=\"user as u\">{{u}}</div>",
+        "result": "missed",
+        "reason": "The conditional matcher excludes alias declarations."
+      },
+      {
+        "id": "angular.static",
+        "before": "<div>Static</div>",
+        "expected": "<div>Static</div>",
+        "actual": "<div>Static</div>",
+        "result": "preserved"
+      },
+      {
+        "id": "react.single_alias",
+        "before": "import {act as check} from \"react-dom/test-utils\";\nwindow.result=0; check(()=>{window.result+=42});",
+        "expected": "import {act as check} from \"react\";\nwindow.result=0; check(()=>{window.result+=42});",
+        "actual": "import {act as check} from \"react\";\nwindow.result=0; check(()=>{window.result+=42});",
+        "result": "correct"
+      },
+      {
+        "id": "react.grouped",
+        "before": "import {act, render} from 'react-dom/test-utils';",
+        "expected": "import {act, render} from 'react';",
+        "actual": "import {act, render} from 'react-dom/test-utils';",
+        "result": "missed",
+        "fixture_warning": "Historical syntax-only case. Neither react-dom/test-utils 18.3.1 nor react 19.2.4 exports render. Do not approve this rewrite.",
+        "reason": "Import matching requires exactly one named binding."
+      },
+      {
+        "id": "react.type_only",
+        "before": "import type {act} from 'react-dom/test-utils';",
+        "expected": "import type {act} from 'react-dom/test-utils';",
+        "actual": "import type {act} from 'react-dom/test-utils';",
+        "result": "preserved"
+      },
+      {
+        "id": "vue.single_alias",
+        "before": "import {ref as check} from \"@vue/composition-api\";\nconst r=check(41); window.result=++r.value;",
+        "expected": "import {ref as check} from \"vue\";\nconst r=check(41); window.result=++r.value;",
+        "actual": "import {ref as check} from \"vue\";\nconst r=check(41); window.result=++r.value;",
+        "result": "correct"
+      },
+      {
+        "id": "vue.grouped",
+        "before": "import {ref, computed} from '@vue/composition-api';",
+        "expected": "import {ref, computed} from 'vue';",
+        "actual": "import {ref, computed} from '@vue/composition-api';",
+        "result": "missed",
+        "reason": "Import matching requires exactly one named binding."
+      },
+      {
+        "id": "vue.type_only",
+        "before": "import type {ref} from '@vue/composition-api';",
+        "expected": "import type {ref} from '@vue/composition-api';",
+        "actual": "import type {ref} from '@vue/composition-api';",
+        "result": "preserved"
+      },
+      {
+        "id": "preact.single_alias",
+        "before": "import {createElement as check} from \"preact-compat\";\nconst el=check('div',{value:42}); window.result=(el.props || el.attributes).value;",
+        "expected": "import {createElement as check} from \"preact/compat\";\nconst el=check('div',{value:42}); window.result=(el.props || el.attributes).value;",
+        "actual": "import {createElement as check} from \"preact/compat\";\nconst el=check('div',{value:42}); window.result=(el.props || el.attributes).value;",
+        "result": "correct"
+      },
+      {
+        "id": "preact.grouped",
+        "before": "import {createElement, Component} from 'preact-compat';",
+        "expected": "import {createElement, Component} from 'preact/compat';",
+        "actual": "import {createElement, Component} from 'preact-compat';",
+        "result": "missed",
+        "reason": "Import matching requires exactly one named binding."
+      },
+      {
+        "id": "preact.type_only",
+        "before": "import type {createElement} from 'preact-compat';",
+        "expected": "import type {createElement} from 'preact-compat';",
+        "actual": "import type {createElement} from 'preact-compat';",
+        "result": "preserved"
+      }
+    ]
+  },
+  "expanded": {
+    "totals": {
+      "required": 8,
+      "controls": 4,
+      "covered": 4,
+      "attempted": 4,
+      "coverage": 0.5,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "correct": 4,
+      "incorrect": 0,
+      "missed": 4,
+      "preserved": 4,
+      "false_positive": 0,
+      "analysis_error": 0
+    },
+    "frameworks": {
+      "angular": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      },
+      "react": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      },
+      "vue": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      },
+      "preact": {
+        "required": 2,
+        "controls": 1,
+        "covered": 1,
+        "attempted": 1,
+        "coverage": 0.5,
+        "accuracy": 1.0,
+        "false_positive_rate": 0.0,
+        "correct": 1,
+        "incorrect": 0,
+        "missed": 1,
+        "preserved": 1,
+        "false_positive": 0,
+        "analysis_error": 0
+      }
+    },
+    "cases": [
+      {
+        "id": "angular.simple",
+        "before": "<div *ngIf=\"product.available\">{{ product.name }}</div>",
+        "expected": "@if (product.available) { <div>{{ product.name }}</div> }",
+        "actual": "@if (product.available) { <div>{{ product.name }}</div> }",
+        "result": "correct"
+      },
+      {
+        "id": "angular.alias",
+        "before": "<div *ngIf=\"user as person\">{{ person.name }}</div>",
+        "expected": "@if (user; as person) { <div>{{ person.name }}</div> }",
+        "actual": "<div *ngIf=\"user as person\">{{ person.name }}</div>",
+        "result": "missed",
+        "reason": "The conditional matcher excludes alias declarations."
+      },
+      {
+        "id": "angular.static",
+        "before": "<div [hidden]=\"!ready\">Ready</div>",
+        "expected": "<div [hidden]=\"!ready\">Ready</div>",
+        "actual": "<div [hidden]=\"!ready\">Ready</div>",
+        "result": "preserved"
+      },
+      {
+        "id": "react.multiline",
+        "before": "import {\n  act as local,\n} from 'react-dom/test-utils';",
+        "expected": "import {\n  act as local,\n} from 'react';",
+        "actual": "import {\n  act as local,\n} from 'react';",
+        "result": "correct"
+      },
+      {
+        "id": "react.grouped_alias",
+        "before": "import {act as local, act as flush} from 'react-dom/test-utils';",
+        "expected": "import {act as local, act as flush} from 'react';",
+        "actual": "import {act as local, act as flush} from 'react-dom/test-utils';",
+        "result": "missed",
+        "reason": "Import matching requires exactly one named binding."
+      },
+      {
+        "id": "react.namespace",
+        "before": "import * as api from 'react-dom/test-utils';",
+        "expected": "import * as api from 'react-dom/test-utils';",
+        "actual": "import * as api from 'react-dom/test-utils';",
+        "result": "preserved"
+      },
+      {
+        "id": "vue.multiline",
+        "before": "import {\n  ref as local,\n} from '@vue/composition-api';",
+        "expected": "import {\n  ref as local,\n} from 'vue';",
+        "actual": "import {\n  ref as local,\n} from 'vue';",
+        "result": "correct"
+      },
+      {
+        "id": "vue.grouped_alias",
+        "before": "import {ref as local, computed} from '@vue/composition-api';",
+        "expected": "import {ref as local, computed} from 'vue';",
+        "actual": "import {ref as local, computed} from '@vue/composition-api';",
+        "result": "missed",
+        "reason": "Import matching requires exactly one named binding."
+      },
+      {
+        "id": "vue.namespace",
+        "before": "import * as api from '@vue/composition-api';",
+        "expected": "import * as api from '@vue/composition-api';",
+        "actual": "import * as api from '@vue/composition-api';",
+        "result": "preserved"
+      },
+      {
+        "id": "preact.multiline",
+        "before": "import {\n  createElement as local,\n} from 'preact-compat';",
+        "expected": "import {\n  createElement as local,\n} from 'preact/compat';",
+        "actual": "import {\n  createElement as local,\n} from 'preact/compat';",
+        "result": "correct"
+      },
+      {
+        "id": "preact.grouped_alias",
+        "before": "import {createElement as local, Component} from 'preact-compat';",
+        "expected": "import {createElement as local, Component} from 'preact/compat';",
+        "actual": "import {createElement as local, Component} from 'preact-compat';",
+        "result": "missed",
+        "reason": "Import matching requires exactly one named binding."
+      },
+      {
+        "id": "preact.namespace",
+        "before": "import * as api from 'preact-compat';",
+        "expected": "import * as api from 'preact-compat';",
+        "actual": "import * as api from 'preact-compat';",
+        "result": "preserved"
+      }
+    ]
+  }
+}
