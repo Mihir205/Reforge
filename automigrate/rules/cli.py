@@ -82,6 +82,8 @@ def generate(db, framework, migration, project, docs_db, model, rule_id):
 
 
 @rules.command("derive")
+@click.option("--fallback-model", help="Local Ollama model for unsupported import groups.")
+@click.option("--retries", type=click.IntRange(0, 2), default=1, show_default=True)
 @click.option("--framework", type=click.Choice(list(PROFILES)), required=True)
 @click.option("--from-version", "source", required=True)
 @click.option("--to-version", "target", required=True)
@@ -96,7 +98,11 @@ def derive_rule(db, **options):
     from .imports import derive
 
     with opened(db) as conn:
-        save(conn, derive(**options))
+        candidate = derive(**options)
+        if isinstance(candidate, dict):
+            click.echo(json.dumps(candidate, indent=2))
+            raise click.exceptions.Exit(2)
+        save(conn, candidate)
 
 
 @rules.command("infer")

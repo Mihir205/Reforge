@@ -10,7 +10,7 @@ from automigrate.analysis.index import CompilerParser, inventory
 from automigrate.frameworks import PACKAGES
 from automigrate.knowledge.store import database, passages
 
-from .schema import Example, GroupImportCandidate, ImportCandidate, ImportEvidence
+from .schema import Example, GroupImportCandidate, ImportCandidate, ImportEvidence, RecoveredGroup
 
 SCRIPTS = {".js", ".ts", ".jsx", ".tsx"}
 
@@ -32,16 +32,22 @@ def analyze(**payload):
     return json.loads(result.stdout)
 
 
-def infer(examples):
+def observations(examples):
     if len({pair.before.strip() for pair in examples}) < 2:
         raise ValueError("Supply at least two distinct examples")
-    edits = analyze(pairs=[pair.model_dump() for pair in examples])
+    return analyze(pairs=[pair.model_dump() for pair in examples])
+
+
+def infer(examples):
+    edits = observations(examples)
     if not edits[0] or any(edit != edits[0] for edit in edits):
         raise ValueError("Expected the same named import move with no unrelated edits")
     return edits[0]
 
 
-def derive(before, after, docs_db, framework, source, target, rule_id):
+def derive(
+    before, after, docs_db, framework, source, target, rule_id, *, fallback_model=None, retries=1
+):
     def files(root):
         return {p.relative_to(root): p for p in inventory(root) if p.suffix in SCRIPTS}
 
@@ -60,7 +66,30 @@ def derive(before, after, docs_db, framework, source, target, rule_id):
                 )
             )
         examples.append(Example(**texts))
-    edit = infer(examples)
+    if fallback_model:
+        edits = observations(examples)
+        if not edits[0] or any(item != edits[0] for item in edits):
+            from .recovery import recover
+
+            return recover(
+                edits,
+                examples,
+                evidence,
+                docs_db,
+                framework,
+                source,
+                target,
+                rule_id,
+                fallback_model,
+                retries,
+            )
+        edit = edits[0]
+    else:
+        edit = infer(examples)
+    return build_candidate(edit, examples, evidence, docs_db, framework, source, target, rule_id)
+
+
+def build_candidate(edit, examples, evidence, docs_db, framework, source, target, rule_id):
     terms = [edit["host"], edit["destination"], *edit.get("symbols", [edit["symbol"]])]
     with database(docs_db) as docs:
         for row in passages(docs, framework, "move_import", source, target):
@@ -132,7 +161,12 @@ def transform(rule, samples):
 
 
 def validate(rule):
-    edit = infer(rule.examples)
+    if isinstance(rule, RecoveredGroup):
+        from .recovery import combined
+
+        edit = combined(observations(rule.examples))
+    else:
+        edit = infer(rule.examples)
     if edit != rule.model_dump(include={"host", "symbol", "destination", "symbols", "retained"}):
         raise ValueError("Rule differs from observed import moves")
     return {"schema": True, "examples": len(rule.examples)}
@@ -145,6 +179,9 @@ def exercise(rule, checks):
             f"import {{ {rule.symbol} as firstHeld, {rule.symbol} as secondHeld }} "
             f"from '{rule.host}';"
         )
+    if isinstance(rule, RecoveredGroup):
+        bindings = ", ".join(f"{name} as held{i}" for i, name in enumerate(rule.symbols))
+        held = f"import {{ {bindings} }} from '{rule.host}';"
     if any(e.before.strip() == held for e in rule.examples):
         raise ValueError("Held-out example overlaps training data")
     expected = held.replace(f"'{rule.host}'", f"'{rule.destination}'")

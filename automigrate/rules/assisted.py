@@ -50,7 +50,7 @@ class AssistedCall(CallCandidate):
     corrections: list[str] = Field(max_length=2)
 
 
-def request(model, prompt, cloud_url, allow_cloud):
+def request(model, prompt, cloud_url, allow_cloud, *, schema=Proposal):
     if cloud_url:
         url = urlsplit(cloud_url)
         if not allow_cloud or url.scheme != "https" or not url.hostname or url.username:
@@ -74,7 +74,7 @@ def request(model, prompt, cloud_url, allow_cloud):
             model=model,
             prompt=prompt,
             stream=False,
-            format=Proposal.model_json_schema(),
+            format=schema.model_json_schema(),
             options=dict(temperature=0, num_predict=384),
         )
         headers = {}

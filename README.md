@@ -74,6 +74,20 @@ automigrate rollback ./app --run-dir RUN_DIR_FROM_APPLY
 
 This command handles complete named moves within one TypeScript project. One rule covers either single bindings or groups. Wildcard re-exports, partial moves, mixed binding shapes and project references require review. Files excluded from the TypeScript program, framework templates and runtime behaviour are outside the compiler check. Run the application's own tests before release. The original source-version `rules preview` command stays read-only.
 
+### Phase 5 local AI fallback and recovery
+
+Add `--fallback-model` to `rules derive` when reviewed examples move overlapping groups of names between the same two modules. Reforge tries the usual exact match first. If that succeeds, it never contacts the model.
+
+```sh
+automigrate rules derive --framework vue --from-version 2.6.14 --to-version 3.5.22 --before examples/before --after examples/after --id vue_combined --fallback-model qwen2.5-coder:3b --retries 2
+```
+
+For example, use three matching file pairs that move `ref, computed`, `computed, watch` and `watch, ref` from `@vue/composition-api` to `vue`. Only the module path should change. Each name must occur in two distinct groups. The groups must connect through shared names, with at most 24 unique names. A version-matched guide and a separate codemod must each mention both modules and all moved names.
+
+The local Ollama endpoint receives module names, grouped symbols, framework, versions and validation feedback. It receives no file contents. Reforge accepts only a structured proposal matching the observed names. Invalid responses get one retry by default, configurable from zero to two. Unsupported changes, model refusal, failed replay or exhausted retries return `human_review` with exit code 2 and save no rule.
+
+Reforge replays the paired changes and checks a new combined import with aliases, negative cases and a second pass. Successful new revisions stay inactive. Use `automigrate rules inspect vue_combined` to see the model and correction history. Run `automigrate rules test vue_combined --version 1` for the first revision before manual approval. Retesting uses the stored examples without contacting the model. Recovery does not edit project files.
+
 ## Fully automatic rule generation
 
 **Estimated effort is 20 weeks, or 600 hours at 30 hours per week.** This roadmap builds on the existing knowledge store, project graph and reviewed rules. The first milestone covers selected migrations in Angular, React, Vue and a fourth framework. Wider coverage requires suitable parsers, examples and validation environments for each ecosystem.

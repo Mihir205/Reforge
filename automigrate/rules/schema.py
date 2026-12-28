@@ -169,3 +169,8 @@ class GroupImportCandidate(ImportCandidate):
                 or not all(re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", s) for s in names)):
             raise ValueError("Invalid grouped import names")
         return self
+
+
+class RecoveredGroup(GroupImportCandidate):
+    fallback_model: str = Field(min_length=1)
+    corrections: list[str] = Field(max_length=2)
