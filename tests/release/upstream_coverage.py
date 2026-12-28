@@ -39,8 +39,8 @@ PROJECTS = {
 }
 
 
-def sources(framework):
-    repo, tag, digest = PROJECTS[framework]
+def sources(framework, project=None):
+    repo, tag, digest = project or PROJECTS[framework]
     url = f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}"
     with urlopen(url, timeout=120) as response:
         data = response.read(30_000_000)
@@ -56,14 +56,18 @@ def sources(framework):
                 )
 
 
-def evaluate(framework, files):
-    start = perf_counter()
+def select_files(framework, files):
     if framework == "angular":
         pattern = re.compile(r"\*ngIf\s*=")
     else:
         host = re.escape(CASES[framework][0])
         pattern = re.compile(r"""(?:\bfrom\s*|\brequire\s*\(\s*)['"]""" + host + r"""['"]""")
-    selected = {name: s for name, s in files.items() if pattern.search(s)}
+    return {name: s for name, s in files.items() if pattern.search(s)}
+
+
+def evaluate(framework, files):
+    start = perf_counter()
+    selected = select_files(framework, files)
     if not selected:
         raise ValueError("No candidate files")
     inputs = list(selected.values())

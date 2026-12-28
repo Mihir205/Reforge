@@ -1,0 +1,1598 @@
+{
+  "baseline": {
+    "angular": {
+      "repository": "ng-bootstrap/ng-bootstrap",
+      "tag": "15.1.2",
+      "sha256": "aaf9834f02f7bf0115589d8ffd43bb29b16c277d9d7e7e7c6ccd90613e6dc257",
+      "scanned": 987,
+      "matched": 114,
+      "counts": {
+        "unsupported": 23,
+        "excluded": 91
+      },
+      "files": {
+        "demo/src/app/components/accordion/demos/header/accordion-header.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 51,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/alert/demos/selfclosing/alert-selfclosing.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 2,
+              "host": "ngb-alert",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 9,
+              "host": "ngb-alert",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/carousel/demos/basic/carousel-basic.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, outside learned div host",
+          "sites": [
+            {
+              "line": 1,
+              "host": "ngb-carousel",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/carousel/demos/config/carousel-config.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, outside learned div host",
+          "sites": [
+            {
+              "line": 1,
+              "host": "ngb-carousel",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/carousel/demos/navigation/carousel-navigation.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, outside learned div host",
+          "sites": [
+            {
+              "line": 2,
+              "host": "ngb-carousel",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/nav/demos/keep-content/nav-keep-content.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 37,
+              "host": "ngb-alert",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/pagination/demos/customization/pagination-customization.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 12,
+              "host": "li",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/rating/demos/decimal/rating-decimal.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 7,
+              "host": "i",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/rating/demos/form/rating-form.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, multiple sites",
+          "sites": [
+            {
+              "line": 6,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 7,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/table/demos/complete/table-complete.html": {
+          "status": "unsupported",
+          "reason": "async pipe, multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 22,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host",
+                "async pipe"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/timepicker/demos/validation/timepicker-validation.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, multiple sites",
+          "sites": [
+            {
+              "line": 5,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 6,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 7,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 8,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 9,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/toast/demos/closeable/toast-closeable.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 1,
+              "host": "ngb-toast",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 4,
+              "host": "p",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/toast/demos/custom-header/toast-custom-header.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, outside learned div host",
+          "sites": [
+            {
+              "line": 1,
+              "host": "ngb-toast",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/toast/demos/inline/toast-inline.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 6,
+              "host": "ngb-toast",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/toast/demos/prevent-autohide/toast-prevent-autohide.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 6,
+              "host": "hr",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 8,
+              "host": "ngb-toast",
+              "reasons": [
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 17,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 18,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/components/typeahead/demos/http/typeahead-http.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 24,
+              "host": "small",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 25,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/shared/api-docs/api-docs-class.component.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 22,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 34,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 36,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 39,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 45,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 65,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 67,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 77,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/shared/api-docs/api-docs-config.component.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 21,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/shared/api-docs/api-docs.component.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 22,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 29,
+              "host": "h6",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 43,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 45,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 48,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 54,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 58,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 77,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 79,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 84,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 102,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 104,
+              "host": "span",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 114,
+              "host": "p",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/shared/component-wrapper/component-wrapper.component.html": {
+          "status": "unsupported",
+          "reason": "async pipe, multiple roots, nested conditional, outside learned div host, template branch, multiple sites",
+          "sites": [
+            {
+              "line": 62,
+              "host": "li",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 77,
+              "host": "a",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host",
+                "template branch"
+              ]
+            },
+            {
+              "line": 87,
+              "host": "ng-container",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host",
+                "async pipe"
+              ]
+            },
+            {
+              "line": 110,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            },
+            {
+              "line": 114,
+              "host": "a",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host",
+                "template branch"
+              ]
+            },
+            {
+              "line": 123,
+              "host": "ng-container",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host",
+                "async pipe"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/shared/examples-page/demo.component.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host, multiple sites",
+          "sites": [
+            {
+              "line": 21,
+              "host": "a",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            },
+            {
+              "line": 34,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/app/shared/page-wrapper/page-wrapper.component.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional, outside learned div host",
+          "sites": [
+            {
+              "line": 51,
+              "host": "li",
+              "reasons": [
+                "nested conditional",
+                "multiple roots",
+                "outside learned div host"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/accordion/header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/carousel/basic/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/carousel/config/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/carousel/navigation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/nav/keep-content/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/pagination/customization/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/rating/form/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/table/complete/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/timepicker/validation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/toast/closeable/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/toast/custom-header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/toast/inline/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/10.x/stackblitzes/typeahead/http/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/accordion/header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/carousel/basic/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/carousel/config/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/carousel/navigation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/nav/keep-content/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/pagination/customization/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/rating/form/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/table/complete/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/timepicker/validation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/toast/closeable/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/toast/custom-header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/toast/inline/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/11.x/stackblitzes/typeahead/http/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/accordion/header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/carousel/basic/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/carousel/config/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/carousel/navigation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/nav/keep-content/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/pagination/customization/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/rating/form/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/table/complete/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/timepicker/validation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/toast/closeable/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/toast/custom-header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/toast/inline/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/12.x/stackblitzes/typeahead/http/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/accordion/header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/carousel/basic/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/carousel/config/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/carousel/navigation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/nav/keep-content/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/pagination/customization/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/rating/decimal/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/rating/form/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/table/complete/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/timepicker/validation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/toast/closeable/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/toast/custom-header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/toast/inline/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/13.x/stackblitzes/typeahead/http/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/accordion/header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/carousel/basic/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/carousel/config/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/carousel/navigation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/nav/keep-content/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/pagination/customization/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/rating/decimal/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/rating/form/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/table/complete/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/timepicker/validation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/toast/closeable/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/toast/custom-header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/toast/inline/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/14.x/stackblitzes/typeahead/http/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/accordion/header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/carousel/basic/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/carousel/config/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/carousel/navigation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/nav/keep-content/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/rating/form/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/table/complete/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/timepicker/validation/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/toast/closeable/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/toast/custom-header/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/toast/inline/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "demo/src/public/releases/9.x/stackblitzes/typeahead/http/stackblitz.html": {
+          "status": "excluded",
+          "reason": "archived ng-bootstrap release demo",
+          "sites": [],
+          "edited": false
+        },
+        "e2e-app/src/app/dropdown/position/dropdown-position.component.html": {
+          "status": "unsupported",
+          "reason": "multiple roots, nested conditional",
+          "sites": [
+            {
+              "line": 4,
+              "host": "div",
+              "reasons": [
+                "nested conditional",
+                "multiple roots"
+              ]
+            }
+          ],
+          "edited": false
+        }
+      }
+    },
+    "react": {
+      "repository": "testing-library/react-hooks-testing-library",
+      "tag": "v8.0.1",
+      "sha256": "81d4b71d13432b178c31102c5b811ebf86c77daf83fddd93ab31f805e942a4af",
+      "scanned": 52,
+      "matched": 2,
+      "counts": {
+        "changed": 2
+      },
+      "files": {
+        "src/dom/pure.ts": {
+          "status": "changed",
+          "reason": "source edit only",
+          "sites": [
+            {
+              "line": 2,
+              "names": [
+                "act"
+              ],
+              "reasons": []
+            }
+          ],
+          "edited": true
+        },
+        "src/server/pure.ts": {
+          "status": "changed",
+          "reason": "source edit only",
+          "sites": [
+            {
+              "line": 3,
+              "names": [
+                "act"
+              ],
+              "reasons": []
+            }
+          ],
+          "edited": true
+        }
+      }
+    },
+    "vue": {
+      "repository": "vuejs/apollo",
+      "tag": "v4.0.0-alpha.4",
+      "sha256": "f79504f5cdf2e7c6c1880f5575debe1106603fb96372d4da1a08b91c5b05d1dc",
+      "scanned": 151,
+      "matched": 11,
+      "counts": {
+        "unsupported": 11
+      },
+      "files": {
+        "packages/test-e2e-composition/src/main.js": {
+          "status": "unsupported",
+          "reason": "default binding, untrained binding",
+          "sites": [
+            {
+              "line": 2,
+              "names": [
+                "provide"
+              ],
+              "reasons": [
+                "default binding",
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/test-ssr-composition/src/main.js": {
+          "status": "unsupported",
+          "reason": "default binding, untrained binding",
+          "sites": [
+            {
+              "line": 2,
+              "names": [
+                "provide"
+              ],
+              "reasons": [
+                "default binding",
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/useApolloClient.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [
+                "inject"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/useLoading.ts": {
+          "status": "unsupported",
+          "reason": "no standalone computed rule",
+          "sites": [
+            {
+              "line": 2,
+              "names": [
+                "computed"
+              ],
+              "reasons": [
+                "no standalone computed rule"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/useMutation.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 3,
+              "names": [
+                "ref",
+                "onBeforeUnmount"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/useQuery.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [
+                "ref",
+                "Ref",
+                "isRef",
+                "computed",
+                "watch",
+                "onServerPrefetch",
+                "getCurrentInstance",
+                "onBeforeUnmount"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/useResult.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [
+                "Ref",
+                "computed"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/useSubscription.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 3,
+              "names": [
+                "Ref",
+                "ref",
+                "watch",
+                "isRef",
+                "computed",
+                "getCurrentInstance",
+                "onBeforeUnmount"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/util/loadingTracking.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [
+                "Ref",
+                "watch",
+                "onUnmounted",
+                "ref",
+                "getCurrentInstance",
+                "onBeforeUnmount"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/util/paramToReactive.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [
+                "Ref",
+                "isRef",
+                "reactive",
+                "computed"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "packages/vue-apollo-composable/src/util/paramToRef.ts": {
+          "status": "unsupported",
+          "reason": "untrained binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [
+                "Ref",
+                "isRef",
+                "computed",
+                "ref"
+              ],
+              "reasons": [
+                "untrained binding"
+              ]
+            }
+          ],
+          "edited": false
+        }
+      }
+    },
+    "preact": {
+      "repository": "preactjs/preact-compat",
+      "tag": "3.19.0",
+      "sha256": "252e8a6c6f3db8299d1ee74419af536966c316db7438ee9f4c1e16787a3b848a",
+      "scanned": 26,
+      "matched": 4,
+      "counts": {
+        "unsupported": 4
+      },
+      "files": {
+        "lib/ReactFragment.js": {
+          "status": "unsupported",
+          "reason": "CommonJS require",
+          "sites": [
+            {
+              "line": 1,
+              "reasons": [
+                "CommonJS require"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "lib/ReactMount.js": {
+          "status": "unsupported",
+          "reason": "CommonJS require",
+          "sites": [
+            {
+              "line": 1,
+              "reasons": [
+                "CommonJS require"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "lib/create-react-class.js": {
+          "status": "unsupported",
+          "reason": "CommonJS require",
+          "sites": [
+            {
+              "line": 1,
+              "reasons": [
+                "CommonJS require"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "lib/react-dom-factories.js": {
+          "status": "unsupported",
+          "reason": "CommonJS require",
+          "sites": [
+            {
+              "line": 1,
+              "reasons": [
+                "CommonJS require"
+              ]
+            }
+          ],
+          "edited": false
+        }
+      }
+    }
+  },
+  "expansion": {
+    "react": {
+      "repository": "testing-library/react-testing-library",
+      "tag": "v13.4.0",
+      "sha256": "7c734e5d0e35101939d724d101c8651dec8f749842785bd2f826bcd760895ee9",
+      "scanned": 27,
+      "matched": 2,
+      "counts": {
+        "unsupported": 1,
+        "review": 1
+      },
+      "files": {
+        "src/act-compat.js": {
+          "status": "unsupported",
+          "reason": "namespace binding",
+          "sites": [
+            {
+              "line": 1,
+              "names": [],
+              "reasons": [
+                "namespace binding"
+              ]
+            }
+          ],
+          "edited": false
+        },
+        "types/index.d.ts": {
+          "status": "review",
+          "reason": "declaration file",
+          "sites": [
+            {
+              "line": 10,
+              "names": [
+                "act"
+              ],
+              "reasons": []
+            }
+          ],
+          "edited": false
+        }
+      }
+    }
+  }
+}

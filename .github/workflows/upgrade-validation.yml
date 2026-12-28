@@ -37,6 +37,8 @@ jobs:
         run: |
           python -m tests.release.upstream_coverage
           if ($LASTEXITCODE) { exit 1 }
+          python -m tests.release.real_world --check
+          if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.angular_repeat
           if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.learning_benchmark | Set-Content -Encoding utf8 tests/release/grouped-results.json

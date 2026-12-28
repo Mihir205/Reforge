@@ -19,6 +19,23 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 These percentages are engineering targets. Define eligibility before testing, count unsupported eligible cases as misses and report unresolved cases separately. Measure verified migrations against eligible opportunities. Track incorrect edits and changes to unrelated code separately. Reserve held-out projects for validation and keep the small controlled benchmarks as regression checks.
 
+### Phase 1 real-world baseline
+
+The [file-level report](tests/release/real-world.json) keeps the original 131 matches separate from new samples. Each entry records the file, decision, reason and whether a source edit occurred. For parsed sites it also lists line numbers and syntax details.
+
+| Original sample | Changed | Unsupported | Excluded | Main finding |
+| --- | ---: | ---: | ---: | --- |
+| Angular | 0 | 23 | 91 | The active templates have multiple roots, nested conditions or hosts outside the learned scope. |
+| React | 2 | 0 | 0 | Both source diffs move the act import. |
+| Vue | 0 | 11 | 0 | Mixed imports and names outside the training examples need review. |
+| Preact | 0 | 4 | 0 | The references use CommonJS require. |
+
+The baseline excludes ng-bootstrap's `demo/src/public/releases/` subtree as archived demo material. The remaining 40 files are candidates pending eligibility and behaviour checks. A file can contain several sites. No verified application coverage percentage follows from these counts.
+
+The expansion adds [React Testing Library v13.4.0](https://github.com/testing-library/react-testing-library/tree/v13.4.0). Its 27 scanned files yielded one unsupported namespace import and one declaration file for review. This brings the sample to 1,243 files across five projects.
+
+Run `python -m tests.release.real_world --check` to verify the saved decisions against checksum-pinned sources. Omit `--check` to refresh the report. Run `python -m pytest tests/test_real_world.py` for offline regression checks with the Angular baseline dependencies installed.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.
