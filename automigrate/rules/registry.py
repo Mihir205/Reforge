@@ -7,7 +7,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 from .call_schema import CallCandidate
-from .schema import Candidate, ImportCandidate, SignalCandidate
+from .schema import Candidate, GroupImportCandidate, ImportCandidate, SignalCandidate
 
 
 @contextmanager
@@ -35,6 +35,8 @@ def candidates(db):
         if model is CallCandidate and "proposal" in metadata:
             from .assisted import AssistedCall
             model = AssistedCall
+        if model is ImportCandidate and "symbols" in metadata:
+            model = GroupImportCandidate
         yield model.model_validate_json(payload)
 
 

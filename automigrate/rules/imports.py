@@ -10,7 +10,7 @@ from automigrate.analysis.index import CompilerParser, inventory
 from automigrate.frameworks import PACKAGES
 from automigrate.knowledge.store import database, passages
 
-from .schema import Example, ImportCandidate, ImportEvidence
+from .schema import Example, GroupImportCandidate, ImportCandidate, ImportEvidence
 
 SCRIPTS = {".js", ".ts", ".jsx", ".tsx"}
 
@@ -37,7 +37,7 @@ def infer(examples):
         raise ValueError("Supply at least two distinct examples")
     edits = analyze(pairs=[pair.model_dump() for pair in examples])
     if not edits[0] or any(edit != edits[0] for edit in edits):
-        raise ValueError("Expected the same single named import move with no unrelated edits")
+        raise ValueError("Expected the same named import move with no unrelated edits")
     return edits[0]
 
 
@@ -61,6 +61,7 @@ def derive(before, after, docs_db, framework, source, target, rule_id):
             )
         examples.append(Example(**texts))
     edit = infer(examples)
+    terms = [edit["host"], edit["destination"], *edit.get("symbols", [edit["symbol"]])]
     with database(docs_db) as docs:
         for row in passages(docs, framework, "move_import", source, target):
             if row["kind"] not in ("guide", "codemod") or not all(
@@ -69,7 +70,7 @@ def derive(before, after, docs_db, framework, source, target, rule_id):
                 continue
             if all(
                 re.search(r"(?<![\w@/-])" + re.escape(term) + r"(?![\w/-])", row["body"])
-                for term in edit.values()
+                for term in terms
             ):
                 evidence.append(
                     ImportEvidence(
@@ -93,24 +94,30 @@ def derive(before, after, docs_db, framework, source, target, rule_id):
             "Need distinct version-matched guide and codemod naming both modules and symbol"
         )
     symbol, host = edit["symbol"], edit["host"]
-    return ImportCandidate(
+    grouped = "symbols" in edit
+    model = GroupImportCandidate if grouped else ImportCandidate
+    return model(
         id=rule_id,
         version=1,
         framework=framework,
         source_version=source,
         target_version=target,
-        selector=f"{framework}:{source}:{target}:{symbol}",
+        selector=f"{framework}:{source}:{target}:{symbol}" + (":group" if grouped else ""),
         **edit,
         evidence=evidence,
         examples=examples,
-        negatives=negatives(host, symbol, edit["destination"]),
+        negatives=negatives(host, symbol, edit["destination"], edit),
     )
 
 
-def negatives(host, symbol, destination):
+def negatives(host, symbol, destination, edit=None):
+    other = "other"
+    if edit and "symbols" in edit:
+        while other in edit["symbols"] + edit["retained"]:
+            other += "_"
     return [
         f'import type {{ {symbol} }} from "{host}";',
-        f'import {{ {symbol}, other }} from "{host}";',
+        f'import {{ {symbol}, {other} }} from "{host}";',
         f'import * as helpers from "{host}";',
         f'import {{ {symbol} }} from "{destination}";',
         f'import {{ {symbol} }} from "{host}"; import "{destination}";',
@@ -120,24 +127,29 @@ def negatives(host, symbol, destination):
 
 
 def transform(rule, samples):
-    return analyze(rule=rule.model_dump(include={"host", "symbol", "destination"}), samples=samples)
+    fields = {"host", "symbol", "destination", "symbols", "retained"}
+    return analyze(rule=rule.model_dump(include=fields), samples=samples)
 
 
 def validate(rule):
     edit = infer(rule.examples)
-    if edit != rule.model_dump(include=set(edit)):
+    if edit != rule.model_dump(include={"host", "symbol", "destination", "symbols", "retained"}):
         raise ValueError("Rule differs from observed import moves")
     return {"schema": True, "examples": len(rule.examples)}
 
 
 def exercise(rule, checks):
     held = f"import {{ {rule.symbol} as reforgeHeldOut }} from '{rule.host}';\nreforgeHeldOut();"
+    if isinstance(rule, GroupImportCandidate):
+        held = (
+            f"import {{ {rule.symbol} as firstHeld, {rule.symbol} as secondHeld }} "
+            f"from '{rule.host}';"
+        )
     if any(e.before.strip() == held for e in rule.examples):
         raise ValueError("Held-out example overlaps training data")
     expected = held.replace(f"'{rule.host}'", f"'{rule.destination}'")
-    cases = list(
-        dict.fromkeys(rule.negatives + negatives(rule.host, rule.symbol, rule.destination))
-    )
+    guards = negatives(rule.host, rule.symbol, rule.destination, rule.model_dump())
+    cases = list(dict.fromkeys(rule.negatives + guards))
     inputs = [e.before for e in rule.examples] + [held] + cases
     outputs = [e.after for e in rule.examples] + [expected] + cases
     if transform(rule, inputs) != outputs:

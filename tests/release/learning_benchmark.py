@@ -83,7 +83,7 @@ def alias_rule():
     return learn("bench_alias", pairs, evidence)
 
 
-def evaluate(expanded=False):
+def evaluate(expanded=False, *, corrected=False):
     examples = [
         DEFAULTS[0],
         Example(
@@ -126,6 +126,14 @@ def evaluate(expanded=False):
         dest = PROFILES[name].destination
         training = [f"import {{ {symbol}{alias} }} from '{host}';" for alias in ("", " as local")]
         edit = infer([Example(before=s, after=s.replace(host, dest)) for s in training])
+        other = "act" if name == "react" else second
+        groups = [
+            f"import {{ {other} as extra, {symbol} as {local} }} from '{host}';"
+            for local in ("primary", "alternate")
+        ]
+        group = infer([Example(before=s, after=s.replace(host, dest)) for s in groups])
+        if corrected and name == "react":
+            second = "act as flush"
         inputs = [
             f'import {{{symbol} as check}} from "{host}";\n' + body,
             f"import {{{symbol}, {second}}} from '{host}';",
@@ -141,19 +149,29 @@ def evaluate(expanded=False):
             ]
         expected = [s.replace(host, EXPECTED_MODULES[name]) for s in inputs[:2]] + inputs[2:]
         outputs = analyze(rule=edit, samples=inputs)
+        outputs = analyze(rule=group, samples=outputs)
         yield name, inputs, outputs, expected, edit
 
 
 def benchmark(work):
     results = {}
-    for name, inputs, outputs, expected, rule in evaluate():
+    for name, inputs, outputs, expected, rule in evaluate(corrected=True):
         results[name] = score(inputs, outputs, expected)
         if name == "angular":
             compare_browser(rule)
             compare_browser(alias_rule())
             continue
-        if outputs[0] != expected[0]:
+        if outputs != expected:
             raise ValueError(f"Unexpected executable sample for {name}")
+        checks = {
+            "react": "typeof act === 'function' && act === flush",
+            "vue": "typeof ref === 'function' && typeof computed === 'function'",
+            "preact": "typeof createElement === 'function' && typeof Component === 'function'",
+        }
+        for side, group in (("before", inputs[1]), ("after", outputs[1])):
+            (work / side / f"{name}-group.js").write_text(
+                group + f"\nwindow.result = ({checks[name]}) ? 42 : 0;", encoding="utf-8"
+            )
         for side, source in (("before", inputs[0]), ("after", outputs[0])):
             if name == "vue" and side == "before":
                 source = (
@@ -174,6 +192,8 @@ def benchmark(work):
         json.dumps(
             dict(
                 samples=results,
+                benchmark="corrected-v2",
+                grouped_export_checks_passed=3,
                 totals=totals,
                 accuracy=totals["correct"] / max(1, totals["attempted"]),
                 coverage=totals["covered"] / totals["required"],

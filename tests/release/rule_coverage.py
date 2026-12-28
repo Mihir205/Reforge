@@ -44,10 +44,10 @@ def summarize(rows):
     )
 
 
-def report(expanded):
+def report(expanded, *, corrected=False):
     rows = []
     frameworks = {}
-    for name, inputs, outputs, expected, _ in evaluate(expanded):
+    for name, inputs, outputs, expected, _ in evaluate(expanded, corrected=corrected):
         labels = (
             ("simple", "alias", "static")
             if name == "angular"
@@ -63,7 +63,7 @@ def report(expanded):
             row = dict(
                 id=f"{name}.{label}", before=before, expected=target, actual=actual, result=result
             )
-            if name == "react" and label == "grouped":
+            if name == "react" and label == "grouped" and not corrected:
                 row["fixture_warning"] = (
                     "Historical syntax-only case. Neither react-dom/test-utils 18.3.1 nor "
                     "react 19.2.4 exports render. Do not approve this rewrite."
@@ -71,8 +71,8 @@ def report(expanded):
             if result == "missed":
                 row["reason"] = {
                     "alias": "The conditional matcher excludes alias declarations.",
-                    "grouped": "Import matching requires exactly one named binding.",
-                    "grouped_alias": "Import matching requires exactly one named binding.",
+                    "grouped": "Group contains a binding outside the evidenced move.",
+                    "grouped_alias": "Group or local binding failed an import guard.",
                 }.get(label, "Expected edit was skipped. Investigate matcher or guard.")
             cases.append(row)
         frameworks[name] = summarize(cases)
@@ -81,7 +81,9 @@ def report(expanded):
 
 
 def snapshot():
-    return dict(original=report(False), expanded=report(True))
+    return dict(
+        original=report(False), corrected_v2=report(False, corrected=True), expanded=report(True)
+    )
 
 
 if __name__ == "__main__":

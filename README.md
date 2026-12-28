@@ -25,15 +25,38 @@ With the Angular baseline dependencies installed, run `python -m tests.release.r
 
 Both sets started at 4/8 with four unchanged controls each. The expanded set uses small examples adapted from the catalog and baseline templates plus synthetic multiline, grouped alias and namespace import cases. Larger external projects are still pending.
 
-**React fixture issue.** The original grouped case expects `render` to move from `react-dom/test-utils` to `react`. Neither pinned module exports it. Preserve the historical score for comparison and keep that edit blocked. The expanded set uses two local names for `act`. Before claiming 8/8, version the corrected benchmark and publish its results separately.
+**React fixture issue.** The original grouped case expects `render` to move from `react-dom/test-utils` to `react`. Neither pinned module exports it. The original case stays in the report and the rule skips it. The corrected v2 set changes only this case to import `act` under two local names.
 
 ### Phase 2 Angular conditional aliases
 
-Both [coverage sets](tests/release/rule-coverage.json) now score **5/8 (62.5%)**. All five attempted edits match their expected output and all four controls remain unchanged in each set. Three grouped imports remain unresolved per set.
+Phase 2 reached **5/8 (62.5%)** on both sets. All five attempted edits matched their expected output and all four controls remained unchanged in each set.
 
 Use `automigrate rules learn --before examples/before --after examples/after` with two or more matching HTML pairs that vary the condition, alias and element content. For example, `<div *ngIf="user as u">{{u}}</div>` becomes `@if (user; as u) { <div>{{u}}</div> }`. Keep plain conditionals in a separate training set.
 
 The default alias rule ID is `angular_ngif_alias`. Test the returned revision with `automigrate rules test angular_ngif_alias --version 1` for a first revision. Approval requires manual review. Existing plain rules retain their original scope. The alias rule wraps one outer host and preserves nested markup, including inner conditionals. Async pipes in the outer condition, fallback templates and template references stay outside this rule.
+
+### Phase 3 grouped import previews
+
+The [case report](tests/release/rule-coverage.json) tracks three overlapping sets. Each has four unchanged controls and zero false positives.
+
+| Set | Correct edits | Coverage |
+| --- | --- | --- |
+| Original, including the invalid React case | 7/8 | 87.5% |
+| Corrected v2 | 8/8 | 100% |
+| Expanded synthetic examples | 8/8 | 100% |
+
+The [corrected browser run](tests/release/grouped-results.json) checks grouped exports in the pinned React, Vue and Preact packages before and after migration. React checks that two local names refer to the same function. Vue checks `ref` and `computed`. Preact checks `createElement` and `Component`. These small examples measure rule output and selected exports. They do not measure full project migration success.
+
+Use `rules derive` with a new ID and at least two different grouped examples showing the same moved and retained names. Both a version-matched guide and codemod must mention the source, destination and every moved name. Existing single-import approvals keep their original scope.
+
+For a partial move, show the retained import first and the moved import second, each on its own line. For example, a pair can change `import { go as run, stay } from 'old';` into the following two lines. Vary the local alias in the second pair.
+
+```ts
+import { stay } from 'old';
+import { go as run } from 'new';
+```
+
+Grouped rules preserve aliases and keep inline type bindings on the source module. Unknown value names, duplicate local bindings, existing destination imports, and comments inside a group that needs splitting go to review. The CLI produces previews only. It does not load application packages to verify arbitrary exports.
 
 ## Fully automatic rule generation
 
@@ -266,7 +289,7 @@ automigrate rules inspect react_import --version 1
 automigrate rules test react_import --version 1
 ```
 
-Review the exact revision returned by `derive`. Testing checks the training pairs, a held-out alias, unsafe cases, syntax and a second pass with no further edits. After review, run `automigrate rules approve react_import --version 1` and `automigrate rules preview react_import --version 1 --project ./app`. Preview checks the installed source version and returns diffs and files for manual review. Type-only, mixed, namespace and duplicate imports are excluded. Vue single-file components and dynamically loaded modules are outside this rule's scope. Rule tests do not certify application behaviour.
+Review the exact revision returned by `derive`. Testing checks the training pairs, a held-out alias, unsafe cases, syntax and a second pass with no further edits. After review, run `automigrate rules approve react_import --version 1` and `automigrate rules preview react_import --version 1 --project ./app`. Preview checks the installed source version and returns diffs and files for manual review. Single-binding rules exclude type-only, mixed, namespace and duplicate imports. See [grouped import previews](#phase-3-grouped-import-previews) for partial moves. Vue single-file components and dynamically loaded modules are outside this rule's scope. Rule tests do not certify application behaviour.
 
 ### Automatic Angular upgrades
 

@@ -9,7 +9,7 @@ const {buildSync} = load('esbuild');
 async function compare() {
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
-    for (const name of ['react','vue','preact']) {
+    for (const name of ['react','vue','preact','react-group','vue-group','preact-group']) {
       for (const side of ['before','after']) {
         const js = buildSync({
           entryPoints:[path.join(work,side,name+'.js')], bundle:true, write:false,

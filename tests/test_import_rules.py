@@ -103,3 +103,80 @@ def test_second_framework(setup):
     data = json.loads(run("inspect", "example").output)
     assert data["symbol"] == "ref" and data["destination"] == "vue"
     assert {e["kind"] for e in data["evidence"]} == {"guide", "codemod", "before", "after"}
+
+
+def test_group_evidence_and_preview(setup):
+    root, before, after, run = setup
+    host = "@vue/composition-api"
+    args = seed(setup, "vue", host, "ref")
+    for i, local in enumerate(("value", "otherValue")):
+        source = f"import {{ref as {local}, computed}} from '{host}';"
+        (before / f"test{i}.ts").write_text(source)
+        (after / f"test{i}.ts").write_text(source.replace(host, "vue"))
+    assert "version-matched" in run(*args).output
+    with database(root / "docs.db") as docs:
+        for kind in ("guide", "codemod"):
+            ingest(
+                docs,
+                f"{kind} fixture ref computed {host} vue",
+                kind=kind,
+                framework="vue",
+                origin=f"test/group-{kind}",
+                migration="move_import",
+                source_range="==18.0.0",
+                target_range="==19.0.0",
+            )
+    result = run(*args)
+    assert result.exit_code == 0, result.output
+    assert json.loads(run("inspect", "example").output)["symbols"] == ["computed", "ref"]
+    version = ["example", "--version", "1"]
+    for command in ("test", "approve"):
+        result = run(command, *version)
+        assert result.exit_code == 0, result.output
+    manifest = before / "node_modules/vue/package.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('{"version":"18.0.0"}')
+    blocked = before / "unknown.ts"
+    blocked.write_text(f"import {{ref, unknown}} from '{host}';")
+    result = run("preview", *version, "--project", str(before))
+    assert result.exit_code == 0, result.output
+    preview = json.loads(result.output)
+    assert set(preview["changes"]) == {"test0.ts", "test1.ts"}
+    assert preview["review"] == ["unknown.ts"]
+
+
+def test_partial_group_and_guards():
+    from automigrate.rules.imports import analyze, infer
+    from automigrate.rules.schema import Example
+
+    pairs = [
+        Example(
+            before=f"import {{ go as {local}, stay }} from 'old';",
+            after=f"import {{ stay }} from 'old';\nimport {{ go as {local} }} from 'new';",
+        )
+        for local in ("one", "two")
+    ]
+    edit = infer(pairs)
+    assert edit["retained"] == ["stay"]
+    source = "import {type Data, go as run, stay} from 'old';\r\nrun();"
+    expected = (
+        "import { type Data, stay } from 'old';\r\nimport { go as run } from 'new';\r\nrun();"
+    )
+    blocked = [
+        "import {go, unknown} from 'old';",
+        "import {go, /* note */ stay} from 'old';",
+        "import {go, stay as go} from 'old';",
+        "import {go, stay} from 'old'; const go=1;",
+        "import {go, stay} from 'old'; import {x} from 'new';",
+        "import {go, stay} from 'old'; import {x} from 'old';",
+        "import type {go, stay} from 'old';",
+        "import def, {go, stay} from 'old';",
+    ]
+    assert analyze(rule=edit, samples=[source, expected, *blocked]) == [
+        expected,
+        expected,
+        *blocked,
+    ]
+    assert analyze(rule=dict(host="old", symbol="go", destination="new"), samples=[source]) == [
+        source
+    ]

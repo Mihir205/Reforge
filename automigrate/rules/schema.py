@@ -143,8 +143,29 @@ class ImportCandidate(StrictModel):
         if self.host == self.destination or Version(self.source_version) > Version(self.target_version):
             raise ValueError("Invalid import migration direction")
         expected = f"{self.framework}:{self.source_version}:{self.target_version}:{self.symbol}"
+        if isinstance(self, GroupImportCandidate):
+            expected += ":group"
         if self.selector != expected:
             raise ValueError("Invalid import selector")
         if {e.kind for e in self.evidence} != {"guide", "codemod", "before", "after"}:
             raise ValueError("Missing evidence for this rule")
+        return self
+
+
+class GroupImportCandidate(ImportCandidate):
+    """A separate preview-only contract for evidenced groups of named bindings."""
+
+    symbols: list[str] = Field(min_length=1)
+    retained: list[str]
+    operations: Literal["move_named_group"] = "move_named_group"
+    preconditions: Literal["verified_group_preserve_alias"] = "verified_group_preserve_alias"
+
+    @model_validator(mode="after")
+    def group_scope(self):
+        import re
+
+        names = self.symbols + self.retained
+        if (self.symbol != self.symbols[0] or len(set(names)) != len(names)
+                or not all(re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", s) for s in names)):
+            raise ValueError("Invalid grouped import names")
         return self
