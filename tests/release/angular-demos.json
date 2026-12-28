@@ -1,0 +1,43 @@
+{
+  "archive": "aaf9834f02f7bf0115589d8ffd43bb29b16c277d9d7e7e7c6ccd90613e6dc257",
+  "dependencies": [
+    "@angular/core@20.3.0",
+    "@angular/compiler@20.3.0",
+    "@angular/compiler-cli@20.3.0",
+    "@angular/common@20.3.0",
+    "@angular/platform-browser@20.3.0",
+    "@angular/forms@20.3.0",
+    "@angular/localize@20.3.0",
+    "@ng-bootstrap/ng-bootstrap@19.0.1",
+    "@popperjs/core@2.11.8",
+    "rxjs@7.8.2",
+    "tslib@2.8.1",
+    "typescript@5.9.2",
+    "zone.js@0.15.1",
+    "esbuild@0.25.10",
+    "playwright-core@1.55.0"
+  ],
+  "chrome": "159.0.8154.113",
+  "matching": [
+    "ngbd-accordion-header",
+    "ngbd-alert-selfclosing",
+    "ngbd-carousel-basic",
+    "ngbd-carousel-config",
+    "ngbd-carousel-navigation",
+    "ngbd-nav-keep",
+    "ngbd-pagination-customization",
+    "ngbd-rating-decimal",
+    "ngbd-rating-form",
+    "ngbd-timepicker-validation",
+    "ngbd-toast-closeable",
+    "ngbd-toast-customheader",
+    "ngbd-toast-inline",
+    "ngbd-toast-prevent-autohide",
+    "ngbd-typeahead-http"
+  ],
+  "interactions": [
+    "toast-closeable",
+    "toast-inline",
+    "rating-form"
+  ]
+}

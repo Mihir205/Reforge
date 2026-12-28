@@ -1,0 +1,133 @@
+{
+  "archive": "aaf9834f02f7bf0115589d8ffd43bb29b16c277d9d7e7e7c6ccd90613e6dc257",
+  "files": {
+    "demo/src/app/components/accordion/demos/header/accordion-header.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/alert/demos/selfclosing/alert-selfclosing.html": {
+      "sites": 2,
+      "changed": 2,
+      "skipped": []
+    },
+    "demo/src/app/components/carousel/demos/basic/carousel-basic.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/carousel/demos/config/carousel-config.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/carousel/demos/navigation/carousel-navigation.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/nav/demos/keep-content/nav-keep-content.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/pagination/demos/customization/pagination-customization.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/rating/demos/decimal/rating-decimal.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/rating/demos/form/rating-form.html": {
+      "sites": 2,
+      "changed": 2,
+      "skipped": []
+    },
+    "demo/src/app/components/table/demos/complete/table-complete.html": {
+      "sites": 1,
+      "changed": 0,
+      "skipped": [
+        "ngif_async_pipe"
+      ]
+    },
+    "demo/src/app/components/timepicker/demos/validation/timepicker-validation.html": {
+      "sites": 5,
+      "changed": 5,
+      "skipped": []
+    },
+    "demo/src/app/components/toast/demos/closeable/toast-closeable.html": {
+      "sites": 2,
+      "changed": 2,
+      "skipped": []
+    },
+    "demo/src/app/components/toast/demos/custom-header/toast-custom-header.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/toast/demos/inline/toast-inline.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/components/toast/demos/prevent-autohide/toast-prevent-autohide.html": {
+      "sites": 4,
+      "changed": 4,
+      "skipped": []
+    },
+    "demo/src/app/components/typeahead/demos/http/typeahead-http.html": {
+      "sites": 2,
+      "changed": 2,
+      "skipped": []
+    },
+    "demo/src/app/shared/api-docs/api-docs-class.component.html": {
+      "sites": 8,
+      "changed": 8,
+      "skipped": []
+    },
+    "demo/src/app/shared/api-docs/api-docs-config.component.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "demo/src/app/shared/api-docs/api-docs.component.html": {
+      "sites": 13,
+      "changed": 13,
+      "skipped": []
+    },
+    "demo/src/app/shared/component-wrapper/component-wrapper.component.html": {
+      "sites": 6,
+      "changed": 0,
+      "skipped": [
+        "unsupported_binding",
+        "unsupported_binding"
+      ]
+    },
+    "demo/src/app/shared/examples-page/demo.component.html": {
+      "sites": 2,
+      "changed": 2,
+      "skipped": []
+    },
+    "demo/src/app/shared/page-wrapper/page-wrapper.component.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    },
+    "e2e-app/src/app/dropdown/position/dropdown-position.component.html": {
+      "sites": 1,
+      "changed": 1,
+      "skipped": []
+    }
+  },
+  "changed_files": 21,
+  "changed_sites": 52,
+  "total_sites": 59,
+  "controlled_fixture": {
+    "chrome": "159.0.8154.113",
+    "browser_states": 3,
+    "snapshot": "42aed86a8f8fcdf7ee6ad56eb3919eacd918e9726fbf2562c3b9171b4b7cf233"
+  }
+}

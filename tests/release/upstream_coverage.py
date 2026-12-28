@@ -39,14 +39,15 @@ PROJECTS = {
 }
 
 
-def sources(framework, project=None):
+def sources(framework, project=None, *, suffixes=None):
     repo, tag, digest = project or PROJECTS[framework]
     url = f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}"
     with urlopen(url, timeout=120) as response:
         data = response.read(30_000_000)
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Unexpected archive for {repo}")
-    suffixes = (".html",) if framework == "angular" else (".ts", ".tsx", ".js", ".jsx")
+    if suffixes is None:
+        suffixes = (".html",) if framework == "angular" else (".ts", ".tsx", ".js", ".jsx")
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
         for member in archive:
             if member.isfile() and member.name.endswith(suffixes) and member.size < 300_000:

@@ -182,7 +182,7 @@ def versioned(command):
 @click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.pass_obj
 def preview_rule(db, rule_id, version, project):
-    """Show an approved import or call rule's diff without writing project files."""
+    """Preview an approved rule without writing project files."""
 
     with opened(db) as conn:
         rule = get_candidate(conn, rule_id, version)
@@ -192,8 +192,10 @@ def preview_rule(db, rule_id, version, project):
             from .calls import preview
         elif rule.migration == "move_import":
             from .imports import preview
+        elif rule.migration == "control_flow":
+            from .template_preview import preview
         else:
-            raise ValueError("Select an import move or call rename")
+            raise ValueError("Select an import move, conditional or call rename")
         click.echo(json.dumps(preview(rule, project), indent=2))
 
 
@@ -342,16 +344,17 @@ def dry_run(db, project, docs_db):
 
 @rules.command("apply")
 @versioned
+@click.option("--template-plan", help="Reviewed multi-site Angular preview digest.")
 @click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--output-dir", default="reports", type=click.Path(path_type=Path))
 @click.pass_obj
-def apply_version(db, rule_id, version, project, output_dir):
+def apply_version(db, rule_id, version, project, output_dir, template_plan):
     """Apply an approved rule as one reversible project change."""
     from .workflow import execution
 
     try:
         result = execution.invoke(dict(db=db, rule_id=rule_id, version=version,
-                                       root=project, output=output_dir))
+                                       root=project, output=output_dir, template_plan=template_plan))
     except (ValueError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(json.dumps(result))

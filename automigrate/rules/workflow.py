@@ -124,7 +124,10 @@ def execute(state):
         db.execute("BEGIN IMMEDIATE")
         rule = state["checked"]
         try:
-            result = apply_rule(db, rule, state["root"], state["output"])
+            options = {}
+            if state.get("template_plan") is not None:
+                options["template_plan"] = state["template_plan"]
+            result = apply_rule(db, rule, state["root"], state["output"], **options)
         except Exception as exc:
             audit(db, rule, "execution", {"error": type(exc).__name__})
             db.commit()

@@ -47,7 +47,7 @@ def test_nested_fallback_and_out_of_scope_reference():
     host = '<p *ngIf="ok; else wait">Ready</p>'
     fallback = '<ng-template #wait>No</ng-template>'
     safe = analyze('<section>' + host + fallback + '</section>')
-    assert '@else { No }' in safe["output"] and '#wait' not in safe["output"]
+    assert '@else {No}' in safe["output"] and '#wait' not in safe["output"]
     unsafe = '<section>' + host + '</section>' + fallback
     assert analyze(unsafe)["output"] == unsafe
 

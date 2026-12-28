@@ -18,6 +18,20 @@ def scan_inline(sources: list[str]) -> list[dict]:
     return _request({"batch": sources})
 
 
+def conditional_preview(rule, source, *, inline=False):
+    """Apply one conditional selector at matching sites for a read-only preview."""
+    from automigrate.rules.schema import Candidate
+
+    checked = Candidate.model_validate(rule.model_dump())
+    scope = {"host": checked.host, "alias": "alias" in checked.captures}
+    result = _request({"source": source, "inline": inline, "conditional": scope})
+    if result["output"] != source:
+        repeat = _request({"source": result["output"], "inline": inline, "conditional": scope})
+        if repeat["output"] != result["output"] or repeat["skipped"]:
+            raise ValueError("Conditional preview did not stabilize")
+    return result
+
+
 def _request(payload):
     compiler_root = os.getenv(
         "REFORGE_ANGULAR_ROOT", str(BRIDGE.parents[3] / "fixtures/angular-baseline")

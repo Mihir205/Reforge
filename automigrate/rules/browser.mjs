@@ -29,8 +29,10 @@ try {
       assert.equal(await host.count(), Number(visible));
       if (visible) assert.equal(await host.innerText(), 'Apricot');
       assert.equal(await page.locator('aside').innerText(), 'Unchanged');
-      states.push(await page.locator('check-root').evaluate(root =>
-        [...root.children].map(el => [el.tagName, el.innerText, el.getAttribute('data-check')])));
+      states.push(await page.locator('check-root').evaluate(root => [
+        root.innerText,
+        ...[...root.children].map(el => [el.tagName, el.innerText, el.getAttribute('data-check')])
+      ]));
       await page.locator('button').click();
     }
     snapshots.push(states);

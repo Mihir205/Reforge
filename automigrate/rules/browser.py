@@ -29,10 +29,6 @@ bootstrapApplication((window as any).variant === 'before' ? Before : After);
 def compare_browser(rule):
     if rule.host not in HOSTS:
         raise ValueError("No controlled fixture for this tag")
-    root = CompilerParser().root.resolve()
-    compiler = root / "node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js"
-    cache = root / ".reforge"
-    cache.mkdir(exist_ok=True)
     tag = rule.host
     element = f'<{tag} data-check="host">' + "{{ label }}" + f"</{tag}>"
     before = element.replace("data-check", '*ngIf="visible" data-check')
@@ -45,6 +41,41 @@ def compare_browser(rule):
     after = transform(rule, before)
     if after != expected or transform(rule, after) != after:
         raise ValueError("Unexpected browser fixture edit")
+    main = MAIN
+    if "alias" in rule.captures:
+        main = main.replace("templateUrl:'./after.html'",
+                            "imports:[NgIf], templateUrl:'./after.html'")
+    return _render(main, before, after)
+
+
+def compare_nested(rule):
+    """Compile only controlled templates, never the user's training examples."""
+    from automigrate.adapters.angular.parser import analyze, conditional_preview
+
+    before = (
+        '<section *ngIf="visible"><div *ngFor="let row of [label]">'
+        '<p *ngIf="row" data-check="host">{{row}}</p></div></section>'
+        '<span *ngIf="!visible">Hidden</span>'
+        '<em *ngIf="visible && label as fruit; else missing">{{fruit}}</em>'
+        '<ng-template #missing>Missing {{label}}</ng-template>'
+    )
+    result = conditional_preview(rule, before)
+    if len(result["applied"]) != 3:
+        raise ValueError("Expected three plain conditional matches")
+    after = analyze(result["output"])["output"]
+    if "@else" not in after or "@for" not in after or analyze(after)["output"] != after:
+        raise ValueError("Nested loop or fallback failed")
+    main = MAIN.replace("import {NgIf}", "import {NgIf, NgFor}").replace(
+        "imports:[NgIf]", "imports:[NgIf, NgFor]"
+    )
+    return _render(main, before, after)
+
+
+def _render(main, before, after):
+    root = CompilerParser().root.resolve()
+    compiler = root / "node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js"
+    cache = root / ".reforge"
+    cache.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=cache) as temp:
         folder = Path(temp)
         (folder / "package.json").write_text('{"type":"module"}')
@@ -64,10 +95,6 @@ def compare_browser(rule):
                 )
             )
         )
-        main = MAIN
-        if "alias" in rule.captures:
-            main = main.replace("templateUrl:'./after.html'",
-                                "imports:[NgIf], templateUrl:'./after.html'")
         (folder / "main.ts").write_text(main)
         for name, body in (("before", before), ("after", after)):
             (folder / f"{name}.html").write_text(

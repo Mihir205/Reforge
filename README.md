@@ -36,6 +36,28 @@ The expansion adds [React Testing Library v13.4.0](https://github.com/testing-li
 
 Run `python -m tests.release.real_world --check` to verify the saved decisions against checksum-pinned sources. Omit `--check` to refresh the report. Run `python -m pytest tests/test_real_world.py` for offline regression checks with the Angular baseline dependencies installed.
 
+### Phase 2 Angular template migration
+
+An approved conditional rule can now preview multiple matches across sibling elements, nested templates and static inline component templates. A rule trained on one host stays limited to that tag. Training on different hosts allows the existing wildcard selector. Plain and alias rules remain separate. Shared external templates, dynamic inline values and unsafe fallbacks require review.
+
+```sh
+automigrate rules preview wrap --version 1 --project ./app
+automigrate rules apply wrap --version 1 --project ./app --template-plan PLAN_FROM_PREVIEW
+automigrate rollback ./app --run-dir RUN_DIR_FROM_APPLY
+```
+
+Use the ID and version of an approved Angular 20.3.0 rule. Review the diffs, site counts, affected components and skipped files before passing the returned plan digest. The command checks the plan again, replays each scoped edit and runs project validation. Failed checks restore the batch. Omitting the digest keeps the original single-host application path.
+
+The learned pass leaves loops and other selectors intact. The built-in control-flow migrator handles nested loops and can inline a single-use sibling fallback with simple property interpolation. Async conditions and shared or unresolved references still require review.
+
+**Source-level results.** A wildcard rule learned from two bundled examples changed 52 of 59 conditional sites across 21 of the 23 non-archived ng-bootstrap templates. All changed templates reparsed and a second pass made no edits. The [site report](tests/release/angular-sites.json) lists the two blocked templates and the separate controlled browser check. Run `python -m tests.release.angular_sites` to reproduce with the Angular baseline installed and Chrome available.
+
+The controlled fixture compiled and matched before and after toggling visibility through three states. It exercises nested conditions, a loop, an alias and an interpolated fallback.
+
+**Component validation.** The [offline browser run](tests/release/angular-demos.json) covered 15 of the 23 non-archived templates (65.2%). These were the standalone demos with no relative TypeScript imports. All 15 compiled before and after the rewrite and matched on initial text, element structure and form state. Three also passed interaction checks for closing toasts and clearing a rating. Six additional rewritten templates only passed source checks. Two files stayed unchanged.
+
+Run `python -m tests.release.angular_demos` to repeat the comparison. It downloads the checksum-pinned ng-bootstrap 15.1.2 examples, builds both versions with Angular 20.3.0 and ng-bootstrap 19.0.1, then runs Chrome offline with placeholder images. Both builds use strict Angular templates. The older demo classes need TypeScript's strict property initialization and strict function types disabled. Unused NgIf imports can produce compiler warnings. This measures component rendering and selected interactions, not complete application behaviour or coverage of all eligible directives.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.

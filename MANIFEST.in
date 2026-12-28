@@ -15,4 +15,6 @@ include tests/release/rule-coverage.json
 include tests/release/grouped-results.json
 include tests/release/angular-repeat.json tests/release/upstream-results.json
 include tests/release/real_world.mjs tests/release/real-world.json
+include tests/release/angular-sites.json
+include tests/release/demo_browser.cjs tests/release/angular-demos.json
 recursive-include tests/release/examples *.json

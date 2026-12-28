@@ -52,7 +52,9 @@ def plan(root, rule, impacts=None):
     return edits
 
 
-def apply_rule(db, rule, project: Path, output: Path):
+def apply_rule(db, rule, project: Path, output: Path, *, template_plan=None):
+    if template_plan is not None and rule.migration != "control_flow":
+        raise ValueError("A template plan requires an Angular conditional rule")
     if rule.migration in {"move_import", "rename_call"}:
         raise ValueError("Import and call rules are preview-only. Use rules preview.")
     if lifecycle(db, rule)[0] != "active":
@@ -66,7 +68,14 @@ def apply_rule(db, rule, project: Path, output: Path):
                     run_dir=str(output / report["run_id"]))
     root = project.resolve()
     impacts = {}
-    edits = plan(root, rule, impacts)
+    if template_plan is None:
+        edits = plan(root, rule, impacts)
+    else:
+        from .template_preview import prepare, verify
+        preview, edits = prepare(rule, root)
+        if preview["plan"] != template_plan:
+            raise ValueError("Stale or mismatched template plan. Preview again")
+        impacts = {name: row["affected"] for name, row in preview["changes"].items()}
     if not edits:
         return {"changed": 0, "status": "no_matches"}
     run_id = "run_" + uuid4().hex
@@ -87,11 +96,13 @@ def apply_rule(db, rule, project: Path, output: Path):
                 raise ValueError(f"Concurrent edit to {name}")
             staged.append(name)
             replace_bytes(path, migrated)
-        for name, (_, data) in edits.items():
+        for name, (original, data) in edits.items():
             text = data.decode()
+            verification = (run_verification_agent(name, text) if template_plan is None
+                            else verify(rule, name, original, (root / name).read_bytes()))
             checks[name] = {
                 "SecretsScan": run_secrets_scan(name, text),
-                "VerificationAgent": run_verification_agent(name, text),
+                "VerificationAgent": verification,
                 **run_static_validation(name, str(root), framework=rule.framework,
                                         migration_type=rule.migration),
             }

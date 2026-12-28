@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const compiler = require.resolve('@angular/compiler', {paths: [process.argv[2]]});
 const {HtmlParser, parseTemplate} = await import(pathToFileURL(compiler));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const {pattern} = request;
+const {pattern, conditional} = request;
 
 function transform(source) {
 const parsed = parseTemplate(source, 'template.html');
@@ -66,6 +66,16 @@ function structural(node, attr, siblings) {
   const template = bindings.get(node.sourceSpan.start.offset);
   const values = new Map(template?.templateAttrs.map(a => [a.name, a.value?.source]));
   const vars = template?.variables ?? [];
+  if (conditional) {
+    if (attr.name !== '*ngIf' || (conditional.host !== '*' && conditional.host !== node.name) ||
+        conditional.alias !== Boolean(vars.length)) return;
+    if (values.has('ngIfElse') || !node.endSourceSpan ||
+        (vars.length && (!/^[A-Za-z_]\w*$/.test(vars[0].name) ||
+          !attr.value.trim().endsWith('as ' + vars[0].name) ||
+          /(?:\s#|\sref-|@let\s|<ng-template\b)/i.test(node.sourceSpan.toString())))) {
+      return record(attr, 'unsupported_binding', 'Conditional requires manual scope review');
+    }
+  }
   if (!template || !hasBoundary(node) || node.name === 'ng-template' ||
       /&(?:#\d+|#x[\da-f]+|\w+);/i.test(attr.value)) {
     return record(attr, 'unsupported_binding', 'Unsupported structural binding');
@@ -83,14 +93,16 @@ function structural(node, attr, siblings) {
       const refs = siblings.filter(n => n.name === 'ng-template' &&
         n.attrs.length === 1 && n.attrs[0].name === '#' + fallback);
       const ref = refs[0];
-      // Only inline a single, static sibling with no other use in the template.
+      // Keep the fallback in its original parent scope. Never inline other directives.
+      const body = ref?.endSourceSpan && source.slice(ref.startSourceSpan.end.offset, ref.endSourceSpan.start.offset);
       if (!ref?.endSourceSpan || refs.length !== 1 || !/^\w+$/.test(fallback) ||
-          source.split(fallback).length !== 3 || ref.sourceSpan.toString().match(/[*{}[\]()]/)) {
+          source.split(fallback).length !== 3 || /[*[\]()#@]|\b(?:ref-|let-|ng-template)/.test(body) ||
+          /[{}]/.test(body.replace(/\{\{\s*[\w$]+(?:\??\.[\w$]+)*\s*\}\}/g, ''))) {
         return record(attr, 'ngif_else', 'Shared or unresolved template reference: ' + fallback);
       }
       if (record(attr, 'ngif_else')) {
-        const body = source.slice(ref.startSourceSpan.end.offset, ref.endSourceSpan.start.offset);
-        wrap(node, attr, '@if (' + expr + alias + ')', ' @else { ' + body + ' }');
+        const content = body.startsWith('<') && body.endsWith('>') ? ' ' + body + ' ' : body;
+        wrap(node, attr, '@if (' + expr + alias + ')', ' @else {' + content + '}');
         edits.push([ref.sourceSpan.start.offset, ref.sourceSpan.end.offset, '']);
       }
       return;
@@ -149,6 +161,7 @@ function switchBlock(node, attr) {
 function visit(nodes) {
   for (const node of nodes) {
     for (const attr of node.attrs ?? []) {
+      if (conditional && attr.name !== '*ngIf') continue;
       if (attr.name === '[ngSwitch]') switchBlock(node, attr);
       else if (/^\*ng(?:If|For|SwitchCase|SwitchDefault)$/.test(attr.name)) structural(node, attr, nodes);
       else if (/^\[ng(?:If|ForOf|SwitchCase)\]$/.test(attr.name)) record(attr, 'explicit_template', 'Explicit binding');
@@ -159,6 +172,9 @@ function visit(nodes) {
 
 let output = source;
 let errors = [...(parsed.errors ?? []), ...html.errors];
+if (conditional && /<script\b|\son\w+\s*=|javascript\s*:/i.test(source)) {
+  return {matches, skipped:['unsafe_template'], applied:[], output:source};
+}
 if (!errors.length) {
   index(parsed.nodes);
   visit(html.rootNodes);
