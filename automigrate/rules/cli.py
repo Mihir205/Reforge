@@ -191,6 +191,36 @@ def preview_rule(db, rule_id, version, project):
         click.echo(json.dumps(preview(rule, project), indent=2))
 
 
+@rules.command("coordinate")
+@versioned
+@click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--output-dir", default="reports", type=click.Path(file_okay=False, path_type=Path))
+@click.option("--apply-plan", help="Exact digest returned by the reviewed preview.")
+@click.pass_obj
+def coordinate_rule(db, rule_id, version, project, output_dir, apply_plan):
+    """Check a target-version TypeScript project and coordinate named import moves."""
+    from .coordinate import coordinate
+    from .registry import audit
+    from .validation import validate
+
+    with opened(db) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        rule = get_candidate(conn, rule_id, version)
+        if rule.migration != "move_import" or lifecycle(conn, rule)[0] != "active":
+            raise ValueError("Select an approved import rule")
+        validate(conn, rule)
+        try:
+            result = coordinate(project, rule, output_dir, apply_plan)
+        except Exception as exc:
+            if apply_plan is not None:
+                audit(conn, rule, "execution", dict(error=type(exc).__name__))
+                conn.commit()
+            raise
+        if apply_plan is not None:
+            audit(conn, rule, "execution", result)
+        click.echo(json.dumps(result, indent=2))
+
+
 @rules.command("validate")
 @versioned
 @click.pass_obj

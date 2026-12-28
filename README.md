@@ -56,7 +56,23 @@ import { stay } from 'old';
 import { go as run } from 'new';
 ```
 
-Grouped rules preserve aliases and keep inline type bindings on the source module. Unknown value names, duplicate local bindings, existing destination imports, and comments inside a group that needs splitting go to review. The CLI produces previews only. It does not load application packages to verify arbitrary exports.
+Grouped rules preserve aliases and keep inline type bindings on the source module. Unknown value names, duplicate local bindings, existing destination imports, and comments inside a group that needs splitting go to review. Partial moves remain preview-only.
+
+### Phase 4 coordinated TypeScript migrations
+
+Use `rules coordinate` for a **previously approved import rule** after installing its exact target package version. The project needs a root `tsconfig.json` and destination declarations that resolve inside the target package. For example, if the approved Vue rule moves both `ref` and `computed`, Reforge can update a component's direct import and a shared module's named re-export together. Consumers of that shared module keep their local names.
+
+```sh
+automigrate rules coordinate vue_group --version 1 --project ./app
+automigrate rules coordinate vue_group --version 1 --project ./app --apply-plan PLAN_FROM_PREVIEW
+automigrate rollback ./app --run-dir RUN_DIR_FROM_APPLY
+```
+
+1. Review each diff and the affected consumers, including transitive imports through shared modules. The first command type-checks proposed changes in memory without writing source files.
+2. Pass the returned `plan` digest to apply. Reforge rejects stale plans, backs up the selected files and checks the TypeScript project again after writing. A failed check restores the batch. Concurrent edits are preserved and reported for manual recovery.
+3. Keep the returned `run_dir` for an optional later rollback. The rollback command restores the entire run after checking the backup and file hashes.
+
+This command handles complete named moves within one TypeScript project. One rule covers either single bindings or groups. Wildcard re-exports, partial moves, mixed binding shapes and project references require review. Files excluded from the TypeScript program, framework templates and runtime behaviour are outside the compiler check. Run the application's own tests before release. The original source-version `rules preview` command stays read-only.
 
 ## Fully automatic rule generation
 
@@ -275,7 +291,7 @@ The graph connects Angular templates, JSX/TSX component tags and Vue single-file
 
 ### Derive a shared import rule
 
-The first shared rule moves a single named value import to a framework package (`react`, `vue` or `@angular/core`). It preserves the local name, aliases and the rest of the file. These rules produce **reviewable previews only**. The Angular control-flow and signal-input rule families retain their existing execution paths.
+The first shared rule moves a single named value import to a framework package (`react`, `vue` or `@angular/core`). It preserves the local name, aliases and the rest of the file. For supported target-version projects see [coordinated TypeScript migrations](#phase-4-coordinated-typescript-migrations). The Angular control-flow and signal-input rule families retain their existing execution paths.
 
 Prepare two matching directories containing at least two distinct before/after pairs of JS, JSX, TS or TSX files. Each pair must change only the same module string for the same symbol. For example, one pair can use a plain named import and another can use an alias. Use small, non-sensitive examples because the registry stores their full text.
 
