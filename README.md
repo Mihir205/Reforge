@@ -4,6 +4,21 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
+## Increasing real-world migration coverage
+
+**16 weeks · 480 hours at 30 hours per week.** The [initial source scan](tests/release/upstream-results.json) examined 1,216 files across four projects. Learned rules changed two of the 131 files containing target syntax. Some files contain multiple migration opportunities and some may need no changes. Eligible coverage is still unmeasured.
+
+| Phase | Timeline | Work | Completion check |
+| --- | --- | --- | --- |
+| 1. Real-world analysis and benchmarking | Weeks 1–2 · 60 hours | Revisit all 131 files, classify skips, separate irrelevant hits from unsupported migrations and expand the pinned open-source sample. | Publish framework baselines with a reason and reproducible test for each skip. |
+| 2. Advanced Angular templates | Weeks 3–5 · 90 hours | Handle multiple directives, nested conditions and loops, aliases, else branches and template references in inline and external templates. Preserve variable scope. | Target 60–75% of eligible Angular cases with successful compilation and browser checks. |
+| 3. JavaScript and TypeScript migrations | Weeks 6–8 · 90 hours | Support mixed, default, named and namespace imports, CommonJS, destructuring, dynamic imports and aliases. Verify replacement APIs and prevent binding conflicts or duplicate dependencies. | Target 70–85% of eligible import cases with passing behaviour checks. |
+| 4. Project-wide dependency migration | Weeks 9–11 · 90 hours | Trace components, services, shared modules, barrels, re-exports and cycles. Coordinate code, configuration and dependency updates. | Demonstrate passing builds and tests, then inject a failure and verify complete rollback. |
+| 5. AI-powered rule discovery | Weeks 12–14 · 90 hours | Cluster unsupported patterns, retrieve official guidance and real examples, propose rules with an LLM and validate them in isolation. Store reusable candidates and route uncertain cases to review. | Show recovery on unseen cases and safe refusal on ambiguous ones. Target 80–90% of supported patterns. |
+| 6. Production validation and release | Weeks 15–16 · 60 hours | Expand to at least 20 open-source projects and 10,000 files. Run builds, regression, integration and browser tests. Measure accuracy, coverage, runtime, repeat edits and rollback reliability. | Publish per-framework reports and release notes. Require held-out targets and no known critical regressions for a release candidate. |
+
+These percentages are engineering targets. Define eligibility before testing, count unsupported eligible cases as misses and report unresolved cases separately. Measure verified migrations against eligible opportunities. Track incorrect edits and changes to unrelated code separately. Reserve held-out projects for validation and keep the small controlled benchmarks as regression checks.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.
