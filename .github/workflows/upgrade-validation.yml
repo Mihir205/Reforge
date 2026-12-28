@@ -32,6 +32,26 @@ jobs:
       - run: python -m pytest -q --tb=short
         env:
           REFORGE_BROWSER_TESTS: "1"
+      - name: Refresh rule release evidence
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m tests.release.upstream_coverage
+          if ($LASTEXITCODE) { exit 1 }
+          python -m tests.release.angular_repeat
+          if ($LASTEXITCODE) { exit 1 }
+          python -m tests.release.learning_benchmark | Set-Content -Encoding utf8 tests/release/grouped-results.json
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pytest -q tests/test_rule_coverage.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: rule-coverage
+          path: |
+            tests/release/upstream-results.json
+            tests/release/angular-repeat.json
+            tests/release/grouped-results.json
+            tests/release/rule-coverage.json
+          if-no-files-found: error
 
   browser:
     runs-on: windows-latest

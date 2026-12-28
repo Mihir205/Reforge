@@ -1,3 +1,9 @@
+# Unreleased — Automatic rule coverage
+
+Reforge now learns Angular conditional aliases and grouped import moves. Approved TypeScript moves can be reviewed and applied across files with rollback. An optional local model can propose a combined import rule from overlapping examples. Recovered rules require review.
+
+The [release checks](README.md#phase-6-release-validation) passed all eight corrected cases. The historical React example still asks for an unsupported export and remains blocked. Only two of 131 upstream files containing the selected patterns changed. Broader template matching, mixed imports and CommonJS remain open work.
+
 # Reforge 0.4.0 — Angular dependency upgrades
 
 The new [upgrade command](README.md#automatic-angular-upgrades) stages npm projects from Angular 16 through 20. Each stage runs the application's build and test scripts. Review the final copy before adopting changes. Recovery uses retained copies and checked project fingerprints.

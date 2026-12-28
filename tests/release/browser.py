@@ -35,8 +35,8 @@ def run(root, *cmd, capture=False):
     return result.stdout
 
 
-def install(work):
-    for version, ts, zone in MATRIX:
+def install(work, matrix=MATRIX):
+    for version, ts, zone in matrix:
         root = work / version
         root.mkdir(exist_ok=True)
         packages = [

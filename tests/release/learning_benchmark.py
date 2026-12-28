@@ -83,7 +83,7 @@ def alias_rule():
     return learn("bench_alias", pairs, evidence)
 
 
-def evaluate(expanded=False, *, corrected=False):
+def plain_rule():
     examples = [
         DEFAULTS[0],
         Example(
@@ -96,7 +96,25 @@ def evaluate(expanded=False, *, corrected=False):
         )
         for i, e in enumerate(examples, 1)
     ]
-    rule = learn("bench", examples, evidence)
+    return learn("bench", examples, evidence)
+
+
+def import_rules(name):
+    host, symbol, second, _ = CASES[name]
+    dest = PROFILES[name].destination
+    training = [f"import {{ {symbol}{alias} }} from '{host}';" for alias in ("", " as local")]
+    edit = infer([Example(before=s, after=s.replace(host, dest)) for s in training])
+    other = "act" if name == "react" else second
+    groups = [
+        f"import {{ {other} as extra, {symbol} as {local} }} from '{host}';"
+        for local in ("primary", "alternate")
+    ]
+    group = infer([Example(before=s, after=s.replace(host, dest)) for s in groups])
+    return edit, group
+
+
+def evaluate(expanded=False, *, corrected=False):
+    rule = plain_rule()
     inputs = [
         '<div *ngIf="ready">Checkout</div>',
         '<div *ngIf="user as u">{{u}}</div>',
@@ -123,15 +141,7 @@ def evaluate(expanded=False, *, corrected=False):
     outputs = [transform(alias, transform(rule, s)) for s in inputs]
     yield "angular", inputs, outputs, expected, rule
     for name, (host, symbol, second, body) in CASES.items():
-        dest = PROFILES[name].destination
-        training = [f"import {{ {symbol}{alias} }} from '{host}';" for alias in ("", " as local")]
-        edit = infer([Example(before=s, after=s.replace(host, dest)) for s in training])
-        other = "act" if name == "react" else second
-        groups = [
-            f"import {{ {other} as extra, {symbol} as {local} }} from '{host}';"
-            for local in ("primary", "alternate")
-        ]
-        group = infer([Example(before=s, after=s.replace(host, dest)) for s in groups])
+        edit, group = import_rules(name)
         if corrected and name == "react":
             second = "act as flush"
         inputs = [
@@ -157,12 +167,12 @@ def benchmark(work):
     results = {}
     for name, inputs, outputs, expected, rule in evaluate(corrected=True):
         results[name] = score(inputs, outputs, expected)
+        if outputs != expected:
+            raise ValueError(f"Unexpected corrected benchmark output for {name}")
         if name == "angular":
             compare_browser(rule)
             compare_browser(alias_rule())
             continue
-        if outputs != expected:
-            raise ValueError(f"Unexpected executable sample for {name}")
         checks = {
             "react": "typeof act === 'function' && act === flush",
             "vue": "typeof ref === 'function' && typeof computed === 'function'",

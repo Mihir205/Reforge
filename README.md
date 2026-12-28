@@ -23,7 +23,7 @@ Coverage measures required cases attempted. Accuracy measures correct edits amon
 
 With the Angular baseline dependencies installed, run `python -m tests.release.rule_coverage` from the repository root. Review the [case-by-case report](tests/release/rule-coverage.json) before accepting any new snapshot. Run `python -m pytest tests/test_rule_coverage.py` to compare current output against the saved results. These checks use local parsers and measure exact source edits. Browser validation runs separately.
 
-Both sets started at 4/8 with four unchanged controls each. The expanded set uses small examples adapted from the catalog and baseline templates plus synthetic multiline, grouped alias and namespace import cases. Larger external projects are still pending.
+Both sets started at 4/8 with four unchanged controls each. The expanded set uses small examples adapted from the catalog and baseline templates plus synthetic multiline, grouped alias and namespace import cases. See [Phase 6](#phase-6-release-validation) for separate upstream results.
 
 **React fixture issue.** The original grouped case expects `render` to move from `react-dom/test-utils` to `react`. Neither pinned module exports it. The original case stays in the report and the rule skips it. The corrected v2 set changes only this case to import `act` under two local names.
 
@@ -87,6 +87,32 @@ For example, use three matching file pairs that move `ref, computed`, `computed,
 The local Ollama endpoint receives module names, grouped symbols, framework, versions and validation feedback. It receives no file contents. Reforge accepts only a structured proposal matching the observed names. Invalid responses get one retry by default, configurable from zero to two. Unsupported changes, model refusal, failed replay or exhausted retries return `human_review` with exit code 2 and save no rule.
 
 Reforge replays the paired changes and checks a new combined import with aliases, negative cases and a second pass. Successful new revisions stay inactive. Use `automigrate rules inspect vue_combined` to see the model and correction history. Run `automigrate rules test vue_combined --version 1` for the first revision before manual approval. Retesting uses the stored examples without contacting the model. Recovery does not edit project files.
+
+### Phase 6 release validation
+
+The [controlled cases](tests/release/rule-coverage.json) remain at 7/8 on the historical set and 8/8 on both corrected v2 and expanded sets. All four controls per set stayed unchanged. The [browser benchmark](tests/release/grouped-results.json) passed all four framework fixtures and three grouped export checks.
+
+**How often did these same learned rules change upstream files?** The [source-only run](tests/release/upstream-results.json) checked 1,216 files across four pinned archives. Of the 131 files containing the target syntax, two changed. A second pass produced no further edits.
+
+| Framework and upstream tag | Files scanned | Pattern matches | Files changed | Observed limitation |
+| --- | ---: | ---: | ---: | --- |
+| [Angular ng-bootstrap 15.1.2](https://github.com/ng-bootstrap/ng-bootstrap/tree/15.1.2) | 987 | 114 | 0 | The learned rules expect a single outer conditional div. The sample includes archived demos. |
+| [React Hooks Testing Library v8.0.1](https://github.com/testing-library/react-hooks-testing-library/tree/v8.0.1) | 52 | 2 | 2 | Both diffs only move the act import in the DOM and server helpers. |
+| [Vue Apollo v4.0.0-alpha.4](https://github.com/vuejs/apollo/tree/v4.0.0-alpha.4) | 151 | 11 | 0 | Imports include additional names and mixed bindings outside the learned examples. |
+| [Preact Compat 3.19.0](https://github.com/preactjs/preact-compat/tree/3.19.0) | 26 | 4 | 0 | CommonJS require calls are outside the named import rules. |
+
+These counts measure file matches. They do not establish how many edits were necessary or whether the upstream applications run after migration. The runner checks archive hashes, reads HTML for Angular and JS/JSX/TS/TSX for the other projects, and skips files of 300,000 bytes or larger. It looks for ngIf attributes or references to the source package in from and require expressions. It never runs these archives.
+
+Separately, the [Angular application checks](tests/release/angular-repeat.json) used the built-in control-flow migrator on Tour of Heroes and Forms. Both built on Angular 20.3.0 before and after migration, produced matching Chrome interaction snapshots and had zero second-pass edits. These checks exercise the built-in migrator separately from the learned rules.
+
+To reproduce with the repository installed, Angular baseline dependencies, npm and Chrome available, run the following from the repository root. The first two commands refresh their JSON reports. The third prints the corrected browser report. A manual run of the Upgrade validation workflow also collects all four reports as the rule-coverage artifact.
+
+```sh
+python -m tests.release.upstream_coverage
+python -m tests.release.angular_repeat
+python -m tests.release.learning_benchmark
+python -m pytest -q tests/test_rule_coverage.py
+```
 
 ## Fully automatic rule generation
 
