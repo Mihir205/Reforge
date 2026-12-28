@@ -64,7 +64,8 @@ def preview(state):
                 result["unsupported"].append(dict(file=name, operation=op))
             if "*ngIf" in source:
                 sources[name] = source
-    facts = inspect_pairs([dict(before=s, after="") for s in sources.values()]) if sources else []
+    facts = inspect_pairs([dict(before=s, after="", allowAlias=True)
+                           for s in sources.values()]) if sources else []
     with registry(state["db"]) as db:
         active = []
         for rule in candidates(db):
@@ -83,7 +84,12 @@ def preview(state):
                 result["unsupported"].append(dict(file=name, operation="*ngIf",
                     reason="Expected one owner and one simple conditional host"))
                 continue
-            rule = next((r for r in active if r.host in ("*", fact["host"])), None)
+            rule = next((r for r in active if r.host in ("*", fact["host"])
+                         and ("alias" in r.captures) == ("alias" in fact)), None)
+            if not rule and "alias" in fact:
+                result["unsupported"].append(dict(file=name, operation="*ngIf",
+                    reason="No approved conditional alias rule"))
+                continue
             result["matches"].append(dict(impact(graph, name),
                 rule={"id": rule.id, "version": rule.version} if rule else None))
             if not rule:

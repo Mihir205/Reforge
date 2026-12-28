@@ -52,7 +52,10 @@ def learn_rule(db, before, after, rule_id, migration):
             from .signal import learn as learn_signal
             return save(conn, learn_signal(rule_id or "angular_signal_input", before, after))
         examples, evidence = paired_examples(before, after)
-        save(conn, learn(rule_id or "angular_ngif_to_if", examples, evidence))
+        candidate = learn(rule_id or "angular_ngif_to_if", examples, evidence)
+        if not rule_id and "alias" in candidate.captures:
+            candidate = candidate.model_copy(update={"id": "angular_ngif_alias"})
+        save(conn, candidate)
 
 
 @rules.command("generate")

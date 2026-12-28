@@ -162,14 +162,20 @@ class AngularAdapter(FrameworkAdapter):
         from .parser import analyze
 
         checked = Candidate.model_validate(rule.model_dump())
-        match, = inspect_pairs([{"before": source, "after": ""}])
+        alias = "alias" in checked.captures
+        match, = inspect_pairs([{"before": source, "after": "", "allowAlias": alias}])
         if not match.get("eligible") or checked.host not in ("*", match["host"]):
             return source
-        parsed = analyze(source, "ngif_simple")
-        if parsed["skipped"] or parsed["applied"] != ["ngif_simple"]:
-            return source
-        output = parsed["output"]
-        proof, = inspect_pairs([{"before": source, "after": output}])
+        if alias:
+            if "alias" not in match:
+                return source
+            output = match["output"]
+        else:
+            parsed = analyze(source, "ngif_simple")
+            if parsed["skipped"] or parsed["applied"] != ["ngif_simple"]:
+                return source
+            output = parsed["output"]
+        proof, = inspect_pairs([{"before": source, "after": output, "allowAlias": alias}])
         if not proof.get("eligible") or proof["edits"] != checked.operations:
             raise ValueError("Generated edit did not preserve the matched element and condition")
         return output

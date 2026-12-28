@@ -40,6 +40,8 @@ def history(db, rule_id):
 
 
 def eligible(rule):
+    if isinstance(rule, Candidate) and "alias" in rule.captures:
+        raise ValueError("Manual review required for conditional aliases")
     if not isinstance(rule, Candidate) or rule.host not in HOSTS or rule.model is not None:
         raise ValueError("Manual review required for this rule family, model or host")
     texts = [s for e in rule.examples for s in (e.before, e.after)]

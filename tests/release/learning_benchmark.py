@@ -63,6 +63,26 @@ def score(inputs, outputs, expected):
     )
 
 
+def alias_rule():
+    pairs = [
+        Example(
+            before='<div *ngIf="profile as p">{{p.name}}</div>',
+            after="@if (profile; as p) { <div>{{p.name}}</div> }",
+        ),
+        Example(
+            before='<div *ngIf="order as row">{{row.id}}</div>',
+            after="@if (order; as row) { <div>{{row.id}}</div> }",
+        ),
+    ]
+    evidence = [
+        Evidence(
+            origin="alias-example", line=i, digest=sha256(e.model_dump_json().encode()).hexdigest()
+        )
+        for i, e in enumerate(pairs, 1)
+    ]
+    return learn("bench_alias", pairs, evidence)
+
+
 def evaluate(expanded=False):
     examples = [
         DEFAULTS[0],
@@ -98,7 +118,9 @@ def evaluate(expanded=False):
             "@if (user; as person) { <div>{{ person.name }}</div> }",
             inputs[-1],
         ]
-    outputs = [get_adapter("angular").apply_candidate(rule, s) for s in inputs]
+    alias = alias_rule()
+    transform = get_adapter("angular").apply_candidate
+    outputs = [transform(alias, transform(rule, s)) for s in inputs]
     yield "angular", inputs, outputs, expected, rule
     for name, (host, symbol, second, body) in CASES.items():
         dest = PROFILES[name].destination
@@ -128,6 +150,7 @@ def benchmark(work):
         results[name] = score(inputs, outputs, expected)
         if name == "angular":
             compare_browser(rule)
+            compare_browser(alias_rule())
             continue
         if outputs[0] != expected[0]:
             raise ValueError(f"Unexpected executable sample for {name}")

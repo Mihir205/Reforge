@@ -9,7 +9,7 @@ import subprocess
 from automigrate.analysis.index import CompilerParser
 from automigrate.knowledge.search import search
 from automigrate.knowledge.store import bundled, database
-from .schema import Candidate, CONTRACT, Evidence, Example, Proposal
+from .schema import ALIAS_CONTRACT, Candidate, CONTRACT, Evidence, Example, Proposal
 
 DEFAULTS = [
     Example(before='<div *ngIf="loggedIn">Welcome</div>',
@@ -50,15 +50,21 @@ def inspect_pairs(pairs):
 
 
 def compare(examples, negatives):
+    if len(examples) < 2:
+        raise ValueError("Supply at least two conditional examples")
     pairs = [e.model_dump() for e in examples] + [{"before": text, "after": ""} for text in negatives]
-    facts = inspect_pairs(pairs)
+    facts = inspect_pairs([dict(pair, allowAlias=i < len(examples))
+                           for i, pair in enumerate(pairs)])
     for i, fact in enumerate(facts):
         if "error" in fact:
             raise ValueError(f"Example {i + 1}: {fact['error']}")
         if fact["eligible"] != (i < len(examples)):
             raise ValueError(f"Example {i + 1} contradicts the selector or its preconditions")
     positive = facts[:len(examples)]
-    for capture in CONTRACT["captures"]:
+    if len({"alias" in item for item in positive}) > 1:
+        raise ValueError("Learn aliased and plain conditionals separately")
+    contract = ALIAS_CONTRACT if "alias" in positive[0] else CONTRACT
+    for capture in contract["captures"]:
         if len({item[capture] for item in positive}) < 2:
             raise ValueError(f"Examples must vary the {capture} capture")
     return positive
@@ -101,6 +107,9 @@ def propose(model, facts, passages, graph_facts, *, metrics=None):
 
 def learn(rule_id, examples, evidence, *, model=None, project=None, docs_db=None):
     facts = compare(examples, NEGATIVES)
+    contract = ALIAS_CONTRACT if "alias" in facts[0] else CONTRACT
+    if model and contract is ALIAS_CONTRACT:
+        raise ValueError("Alias rules require reviewed pairs")
     hosts = {item["host"] for item in facts}
     host = "*" if len(hosts) > 1 else hosts.pop()
     negatives = list(NEGATIVES)
@@ -133,4 +142,4 @@ def learn(rule_id, examples, evidence, *, model=None, project=None, docs_db=None
         if host != "*" and extended[-1]["host"] != host:
             raise ValueError("Model proposal exceeds observed host scope")
     return Candidate(id=rule_id, version=1, host=host, evidence=evidence, examples=examples,
-                     negatives=negatives, model=model, graph_digest=graph_digest, **CONTRACT)
+                     negatives=negatives, model=model, graph_digest=graph_digest, **contract)

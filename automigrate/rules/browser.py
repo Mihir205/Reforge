@@ -37,6 +37,10 @@ def compare_browser(rule):
     element = f'<{tag} data-check="host">' + "{{ label }}" + f"</{tag}>"
     before = element.replace("data-check", '*ngIf="visible" data-check')
     expected = "@if (visible) { " + element + " }"
+    if "alias" in rule.captures:
+        element = element.replace("{{ label }}", '<b *ngIf="visible">{{ fruit }}</b>')
+        before = element.replace("data-check", '*ngIf="visible && label as fruit" data-check')
+        expected = "@if (visible && label; as fruit) { " + element + " }"
     transform = get_adapter(rule.framework).apply_candidate
     after = transform(rule, before)
     if after != expected or transform(rule, after) != after:
@@ -60,7 +64,11 @@ def compare_browser(rule):
                 )
             )
         )
-        (folder / "main.ts").write_text(MAIN)
+        main = MAIN
+        if "alias" in rule.captures:
+            main = main.replace("templateUrl:'./after.html'",
+                                "imports:[NgIf], templateUrl:'./after.html'")
+        (folder / "main.ts").write_text(main)
         for name, body in (("before", before), ("after", after)):
             (folder / f"{name}.html").write_text(
                 '<button (click)="visible = !visible">Toggle</button>'

@@ -29,6 +29,8 @@ def validate(db, candidate):
             raise ValueError("Signal host scope differs from training data")
         return {"schema": True, "examples": len(candidate.examples)}
     facts = compare(candidate.examples, candidate.negatives)
+    if ("alias" in facts[0]) != ("alias" in candidate.captures):
+        raise ValueError("Alias scope differs from training examples")
     if candidate.host != "*" and any(f["host"] != candidate.host for f in facts):
         raise ValueError("Candidate scope excludes a training example")
     return {"schema": True, "examples": len(facts), "negatives": len(candidate.negatives)}
@@ -124,15 +126,19 @@ def exercise(db, candidate):
     tag = "section" if candidate.host == "*" else candidate.host
     if not re.fullmatch("div|section|article|aside|span|p|main|li|header|footer|b|i|strong|h[1-6]", tag):
         raise ValueError("No controlled render fixture for this host")
-    body = "<strong>{{ label }}</strong>"
-    source = f'<{tag} data-rule="held-out" *ngIf="visible">{body}</{tag}>'
-    expected = f'@if (visible) {{ <{tag} data-rule="held-out">{body}</{tag}> }}'
+    alias = "alias" in candidate.captures
+    body = "<strong>{{ fruit }}</strong>" if alias else "<strong>{{ label }}</strong>"
+    condition = "visible && label as fruit" if alias else "visible"
+    header = "visible && label; as fruit" if alias else "visible"
+    source = f'<{tag} data-rule="held-out" *ngIf="{condition}">{body}</{tag}>'
+    expected = f'@if ({header}) {{ <{tag} data-rule="held-out">{body}</{tag}> }}'
     if any(e.before.strip() == source for e in candidate.examples):
         raise ValueError("Held-out example overlaps training data")
     output = transform(candidate, source)
     if output != expected or transform(candidate, output) != output:
         raise ValueError("Held-out output or idempotence mismatch")
-    negatives = [*candidate.negatives, f'<{tag} *ngIf="value as item">item</{tag}>',
+    excluded = "value" if alias else "value as item"
+    negatives = [*candidate.negatives, f'<{tag} *ngIf="{excluded}">item</{tag}>',
                  f'<{tag} *ngIf="visible; else other">Text</{tag}>',
                  f'<{tag} *ngIf="stream | async">Text</{tag}>']
     if candidate.host != "*":

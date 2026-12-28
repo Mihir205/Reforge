@@ -23,9 +23,17 @@ Coverage measures required cases attempted. Accuracy measures correct edits amon
 
 With the Angular baseline dependencies installed, run `python -m tests.release.rule_coverage` from the repository root. Review the [case-by-case report](tests/release/rule-coverage.json) before accepting any new snapshot. Run `python -m pytest tests/test_rule_coverage.py` to compare current output against the saved results. These checks use local parsers and measure exact source edits. Browser validation runs separately.
 
-Both sets currently score 4/8 with four unchanged controls each. The expanded set uses small examples adapted from the catalog and baseline templates plus synthetic multiline, grouped alias and namespace import cases. Larger external projects are still pending.
+Both sets started at 4/8 with four unchanged controls each. The expanded set uses small examples adapted from the catalog and baseline templates plus synthetic multiline, grouped alias and namespace import cases. Larger external projects are still pending.
 
 **React fixture issue.** The original grouped case expects `render` to move from `react-dom/test-utils` to `react`. Neither pinned module exports it. Preserve the historical score for comparison and keep that edit blocked. The expanded set uses two local names for `act`. Before claiming 8/8, version the corrected benchmark and publish its results separately.
+
+### Phase 2 Angular conditional aliases
+
+Both [coverage sets](tests/release/rule-coverage.json) now score **5/8 (62.5%)**. All five attempted edits match their expected output and all four controls remain unchanged in each set. Three grouped imports remain unresolved per set.
+
+Use `automigrate rules learn --before examples/before --after examples/after` with two or more matching HTML pairs that vary the condition, alias and element content. For example, `<div *ngIf="user as u">{{u}}</div>` becomes `@if (user; as u) { <div>{{u}}</div> }`. Keep plain conditionals in a separate training set.
+
+The default alias rule ID is `angular_ngif_alias`. Test the returned revision with `automigrate rules test angular_ngif_alias --version 1` for a first revision. Approval requires manual review. Existing plain rules retain their original scope. The alias rule wraps one outer host and preserves nested markup, including inner conditionals. Async pipes in the outer condition, fallback templates and template references stay outside this rule.
 
 ## Fully automatic rule generation
 

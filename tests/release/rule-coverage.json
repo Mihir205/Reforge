@@ -3,14 +3,14 @@
     "totals": {
       "required": 8,
       "controls": 4,
-      "covered": 4,
-      "attempted": 4,
-      "coverage": 0.5,
+      "covered": 5,
+      "attempted": 5,
+      "coverage": 0.625,
       "accuracy": 1.0,
       "false_positive_rate": 0.0,
-      "correct": 4,
+      "correct": 5,
       "incorrect": 0,
-      "missed": 4,
+      "missed": 3,
       "preserved": 4,
       "false_positive": 0,
       "analysis_error": 0
@@ -19,14 +19,14 @@
       "angular": {
         "required": 2,
         "controls": 1,
-        "covered": 1,
-        "attempted": 1,
-        "coverage": 0.5,
+        "covered": 2,
+        "attempted": 2,
+        "coverage": 1.0,
         "accuracy": 1.0,
         "false_positive_rate": 0.0,
-        "correct": 1,
+        "correct": 2,
         "incorrect": 0,
-        "missed": 1,
+        "missed": 0,
         "preserved": 1,
         "false_positive": 0,
         "analysis_error": 0
@@ -89,9 +89,8 @@
         "id": "angular.alias",
         "before": "<div *ngIf=\"user as u\">{{u}}</div>",
         "expected": "@if (user; as u) { <div>{{u}}</div> }",
-        "actual": "<div *ngIf=\"user as u\">{{u}}</div>",
-        "result": "missed",
-        "reason": "The conditional matcher excludes alias declarations."
+        "actual": "@if (user; as u) { <div>{{u}}</div> }",
+        "result": "correct"
       },
       {
         "id": "angular.static",
@@ -173,14 +172,14 @@
     "totals": {
       "required": 8,
       "controls": 4,
-      "covered": 4,
-      "attempted": 4,
-      "coverage": 0.5,
+      "covered": 5,
+      "attempted": 5,
+      "coverage": 0.625,
       "accuracy": 1.0,
       "false_positive_rate": 0.0,
-      "correct": 4,
+      "correct": 5,
       "incorrect": 0,
-      "missed": 4,
+      "missed": 3,
       "preserved": 4,
       "false_positive": 0,
       "analysis_error": 0
@@ -189,14 +188,14 @@
       "angular": {
         "required": 2,
         "controls": 1,
-        "covered": 1,
-        "attempted": 1,
-        "coverage": 0.5,
+        "covered": 2,
+        "attempted": 2,
+        "coverage": 1.0,
         "accuracy": 1.0,
         "false_positive_rate": 0.0,
-        "correct": 1,
+        "correct": 2,
         "incorrect": 0,
-        "missed": 1,
+        "missed": 0,
         "preserved": 1,
         "false_positive": 0,
         "analysis_error": 0
@@ -259,9 +258,8 @@
         "id": "angular.alias",
         "before": "<div *ngIf=\"user as person\">{{ person.name }}</div>",
         "expected": "@if (user; as person) { <div>{{ person.name }}</div> }",
-        "actual": "<div *ngIf=\"user as person\">{{ person.name }}</div>",
-        "result": "missed",
-        "reason": "The conditional matcher excludes alias declarations."
+        "actual": "@if (user; as person) { <div>{{ person.name }}</div> }",
+        "result": "correct"
       },
       {
         "id": "angular.static",

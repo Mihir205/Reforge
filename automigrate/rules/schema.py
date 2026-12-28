@@ -65,10 +65,10 @@ class Candidate(StrictModel):
     migration: Literal["control_flow"] = "control_flow"
     source_version: Literal["20.3.0"] = "20.3.0"
     target_version: Literal["20.3.0"] = "20.3.0"
-    selector: Literal["StructuralDirective.ngIf"] = "StructuralDirective.ngIf"
+    selector: Literal["StructuralDirective.ngIf", "StructuralDirective.ngIfAlias"] = "StructuralDirective.ngIf"
     host: str = Field(pattern=r"^(\*|[A-Za-z][\w.:-]*)$")
-    captures: list[Literal["condition", "element"]]
-    preconditions: list[Literal["single_binding", "no_alias", "no_async", "explicit_boundary"]]
+    captures: list[Literal["condition", "element", "alias"]]
+    preconditions: list[Literal["single_binding", "no_alias", "one_alias", "no_async", "explicit_boundary"]]
     dependencies: list[Literal["no_template_reference"]]
     operations: list[Literal["remove_ngIf", "wrap_if"]]
     validation: list[Literal["reparse", "preserve_host", "preserve_condition", "idempotence"]]
@@ -81,7 +81,8 @@ class Candidate(StrictModel):
 
     @model_validator(mode="after")
     def enforce_contract(self):
-        for key, value in CONTRACT.items():
+        contract = ALIAS_CONTRACT if self.selector == ALIAS_CONTRACT["selector"] else CONTRACT
+        for key, value in contract.items():
             if getattr(self, key) != value:
                 raise ValueError(f"Invalid rule contract for {key}")
         return self
@@ -93,6 +94,14 @@ CONTRACT = {
     "dependencies": ["no_template_reference"],
     "operations": ["remove_ngIf", "wrap_if"],
     "validation": ["reparse", "preserve_host", "preserve_condition", "idempotence"],
+}
+
+
+ALIAS_CONTRACT = {
+    **CONTRACT,
+    "selector": "StructuralDirective.ngIfAlias",
+    "captures": ["condition", "element", "alias"],
+    "preconditions": ["single_binding", "one_alias", "no_async", "explicit_boundary"],
 }
 
 
