@@ -18,4 +18,5 @@ include tests/release/real_world.mjs tests/release/real-world.json
 include tests/release/angular-sites.json
 include tests/release/demo_browser.cjs tests/release/angular-demos.json
 include tests/release/import_forms.cjs tests/release/import-forms.json
+include tests/release/project-wide.json
 recursive-include tests/release/examples *.json

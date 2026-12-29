@@ -42,10 +42,21 @@ if ((deps.react || deps.vue).split('.')[0] === process.env.REFORGE_FAIL_MAJOR) {
 """
 
 
-def verify(work, name, deps, source, target):
+def verify(work, name, deps, source, target, project_wide=False):
     app = work / name
     (app / "src").mkdir(parents=True)
     entry = app / ("src/main.jsx" if name == "react" else "src/main.js")
+    if project_wide:
+        source = "import {check} from './service.js'; check();\n" + source
+        (app / "src/api.js").write_text("export {act as perform} from 'react-dom/test-utils';\n")
+        (app / "src/shared.js").write_text(
+            "export {perform} from './api.js'; export {check} from './service.js';\n"
+        )
+        (app / "src/service.js").write_text(
+            "import {perform} from './shared.js'; export function check(){"
+            "if(typeof perform !== 'function') throw Error('Missing act');}\n"
+        )
+        (app / "tsconfig.json").write_text('{"compilerOptions":{"jsx":"react","allowJs":true}}')
     entry.write_text(source, encoding="utf8")
     if name == "vue":
         (app / "src/App.js").write_text(
@@ -90,17 +101,41 @@ def verify(work, name, deps, source, target):
         "--output",
         str(output),
     ]
-    verify_stages(name, app, output, args, target - 1, target, target)
+    if project_wide:
+        args.append("--project-wide")
+    report = verify_stages(name, app, output, args, target - 1, target, target)
+    if project_wide:
+        base, final = json.loads((output / "upgrade.json").read_bytes())
+        assert "src/service.js" in final["affected"]
+        assert ["src/service.js", "src/shared.js"] in final["cycles"]
+        for file in (
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "src/api.js",
+            "src/main.jsx",
+        ):
+            original = (app / file).read_bytes()
+            assert (Path(base["path"]) / file).read_bytes() == original
+            assert (Path(final["path"]) / file).read_bytes() != original
+        report.update(
+            affected=final["affected"], cycles=final["cycles"], changes=final["migrations"]
+        )
+        (work / "project-wide.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf8"
+        )
     print(name, "passed", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", type=Path)
-    parser.add_argument("--case", choices=["react", "vue"])
+    parser.add_argument("--case", choices=["react", "vue", "project-wide"])
     args = parser.parse_args()
     work = args.work or Path(tempfile.mkdtemp(prefix="reforge-plugins-"))
     print(work, flush=True)
+    if args.case == "project-wide":
+        verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19, True)
     if args.case in (None, "react"):
         verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19)
     if args.case in (None, "vue"):

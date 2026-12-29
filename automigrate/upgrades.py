@@ -39,6 +39,8 @@ def checkpoint(root, output, target, transform, resume, rollback, adapter):
     )
     if not adapter.legacy_settings:
         settings["framework"] = adapter.name
+    if getattr(adapter, "project_wide", False):
+        settings["project_wide"] = True
     config = output / "settings.json"
     history = output / "upgrade.json"
     if not resume and rollback is None:
@@ -123,6 +125,8 @@ def run_stages(
     if rollback is not None:
         return report
     for major in range(report[-1]["major"] + 1 if report else current, target + 1):
+        if getattr(adapter, "project_wide", False) and major not in adapter.packages:
+            continue
         stage = "runtime"
         try:
             start = time.monotonic()

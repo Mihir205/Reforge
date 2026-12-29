@@ -74,6 +74,23 @@ The [source report](tests/release/import-forms.json) records 13 previews across 
 
 Run `python -m tests.release.import_forms` to refresh the report. The runner checks package exports, type-checks a controlled Vue example and compares six isolated examples before and after migration in offline Chrome. The upstream applications were not built or run, so verified application coverage remains unmeasured.
 
+### Phase 4 project-wide dependency migration
+
+Use `--project-wide` for the three pinned transitions above. Start with a trusted single npm app with a lockfile and noninteractive build and test scripts. Install the analysis tools with `npm ci --prefix fixtures/angular-baseline`.
+
+```sh
+automigrate upgrade ./app --framework react --target 19 --project-wide --dry-run
+automigrate upgrade ./app --framework react --target 19 --project-wide --output ./stages
+```
+
+The preview lists proposed diffs, affected source files and dependency cycles. The planner follows local imports and named re-exports through shared modules. It requires at least one supported legacy module reference. React and Vue also require a supported legacy mount in a single main or index entry. Wildcard exports from the legacy module, unresolved relative imports, dynamic module paths and unsupported plugin setup require review.
+
+The second command runs npm and project scripts in separate copies. It updates imports, the mount where applicable, package versions and the lockfile. React can also switch a root JSON compiler configuration from classic JSX to `react-jsx`. Vue and Preact remove the old compatibility dependency. Use `--framework vue --target 3` or `--framework preact --target 10` for those paths.
+
+Only stages that pass build and test enter `stages/upgrade.json`. After a failure, inspect `failure.json` and the failed copy. Repeat the second command with `--resume` to retry from the last verified stage or with `--rollback-to 18` to select the React 18 checkpoint. Earlier and failed copies remain available. The source stays unchanged. Use a new output directory if you edit the source.
+
+The [React sample report](tests/release/project-wide.json) records a shared re-export, a service cycle, matching Chrome output, an injected React 19 test failure, recovery, rollback and replay. Run `python tests/release/plugin_paths.py --case project-wide` with npm and Chrome to reproduce. The test also checks the original source, configuration, manifest and lockfile against the restored checkpoint. Vue and Preact have planning tests and Preact has a simulated npm stage test. Full application verification for those two paths remains open.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.

@@ -145,6 +145,12 @@ function scan(name,source) {
         } else if (!accept(imported)) return review('unverified named export');
       }
     }
+  } else if (ts.isExportDeclaration(decl)) {
+    const entries=decl.exportClause;
+    if (decl.isTypeOnly || decl.attributes || !entries || !ts.isNamedExports(entries) ||
+        !entries.elements.every(e=>!e.isTypeOnly && ts.isIdentifier(e.propertyName ?? e.name) &&
+          accept((e.propertyName ?? e.name).text))) return review('unverified re-export');
+    kind='reexport';
   } else if (isLoader(decl)) {
     const common=isRequire(decl.expression);
     kind=common?'require':'dynamic';

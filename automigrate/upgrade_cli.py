@@ -10,13 +10,19 @@ from automigrate.upgrades import run_stages
 
 @click.command("upgrade")
 @click.option(
-    "--framework", type=click.Choice(list(upgrade_plugins())), default="angular", show_default=True
+    "--framework",
+    type=click.Choice([*upgrade_plugins(), "preact"]),
+    default="angular",
+    show_default=True,
 )
 @click.argument("project", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--target", required=True, type=click.IntRange(1))
 @click.option("--output", type=click.Path(path_type=Path))
 @click.option("--node18", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--dry-run", is_flag=True)
+@click.option(
+    "--project-wide", is_flag=True, help="Coordinate pinned React, Vue or Preact changes."
+)
 @click.option(
     "--control-flow",
     "transform",
@@ -27,21 +33,39 @@ from automigrate.upgrades import run_stages
 @click.option("--rollback-to", "rollback", type=click.IntRange(1))
 @click.option("--suggest", "model", help="Local Ollama model for failure guidance")
 def upgrade(
-    framework, project, target, output, node18, dry_run, transform, resume, rollback, model
+    framework,
+    project,
+    target,
+    output,
+    node18,
+    dry_run,
+    transform,
+    resume,
+    rollback,
+    model,
+    project_wide,
 ):
     """Upgrade a trusted npm workspace in a separate output directory."""
     try:
         if sum((dry_run, resume, rollback is not None)) > 1:
             raise ValueError("Choose only one of dry-run, resume or rollback")
-        plugin = upgrade_plugins()[framework]
+        if project_wide and framework not in ("react", "vue", "preact"):
+            raise ValueError("Project-wide upgrades support React, Vue and Preact")
         if framework == "angular":
             if not 16 <= target <= 20:
                 raise ValueError("Angular targets must be 16 through 20")
-            adapter = plugin(node18)
+            adapter = upgrade_plugins()[framework](node18)
         else:
             if node18 or transform or model:
                 raise ValueError("--node18, --control-flow and --suggest are Angular-only")
-            adapter = plugin()
+            if project_wide:
+                from automigrate.adapters.project_upgrade import ProjectUpgrade
+
+                adapter = ProjectUpgrade(framework)
+            elif framework == "preact":
+                raise ValueError("Preact requires --project-wide")
+            else:
+                adapter = upgrade_plugins()[framework]()
         if dry_run:
             result = adapter.plan(project, target)
         else:

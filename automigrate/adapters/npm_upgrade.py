@@ -46,7 +46,10 @@ class NpmUpgrade:
         if not all(pkg.get("scripts", {}).get(k) for k in ("test", "build")):
             raise ValueError("Noninteractive build and test scripts required")
         deps = pkg.get("dependencies", {}) | pkg.get("devDependencies", {})
-        if {"@angular/core", "vue", "react"}.intersection(deps) != {self.name}:
+        frameworks = {"@angular/core", "vue", "react"}
+        if getattr(self, "project_wide", False):
+            frameworks.add("preact")
+        if frameworks.intersection(deps) != {self.name}:
             raise ValueError("Expected one matching framework")
         lock = read(root / "package-lock.json").get("packages", {})
         for name, version in self.packages[source].items():

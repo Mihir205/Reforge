@@ -1,0 +1,57 @@
+{
+  "framework": "react",
+  "sample": "react",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 18,
+      "seconds": 5.36,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 19,
+      "seconds": 7.53,
+      "migrations": 4,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "aa994900c965ed165f4ffcb785249aacac2d9d579c42abc6f5926d548ce629aa",
+  "browser_match": true,
+  "injected_failure": 19,
+  "resumed_from": 18,
+  "rollback_to": 18,
+  "replay_browser_match": true,
+  "affected": [
+    "src/api.js",
+    "src/main.jsx",
+    "src/service.js",
+    "src/shared.js"
+  ],
+  "cycles": [
+    [
+      "src/service.js",
+      "src/shared.js"
+    ]
+  ],
+  "changes": [
+    {
+      "file": "src/main.jsx",
+      "operation": "mount"
+    },
+    {
+      "file": "tsconfig.json",
+      "operation": "jsx runtime"
+    },
+    {
+      "file": "src/api.js",
+      "operation": "reexport"
+    },
+    {
+      "file": "package.json",
+      "operation": "dependencies"
+    }
+  ]
+}
