@@ -58,6 +58,22 @@ The controlled fixture compiled and matched before and after toggling visibility
 
 Run `python -m tests.release.angular_demos` to repeat the comparison. It downloads the checksum-pinned ng-bootstrap 15.1.2 examples, builds both versions with Angular 20.3.0 and ng-bootstrap 19.0.1, then runs Chrome offline with placeholder images. Both builds use strict Angular templates. The older demo classes need TypeScript's strict property initialization and strict function types disabled. Unused NgIf imports can produce compiler warnings. This measures component rendering and selected interactions, not complete application behaviour or coverage of all eligible directives.
 
+### Phase 3 JavaScript and TypeScript import previews
+
+Run `automigrate rules preview-imports --framework vue --project ./app` to inspect suggested diffs and review reasons. Choose `react`, `vue` or `preact`. This read-only command checks the installed source versions below. It uses a built-in list of verified exports, independent of learned rule approvals. It does not install dependencies, change source files or apply a project upgrade.
+
+| Source packages | Target | Source previews / matches |
+| --- | --- | ---: |
+| React and React DOM 18.3.1 | React 19.2.4 | 3/4 |
+| Vue 2.6.14 and @vue/composition-api 1.7.2 | Vue 3.5.22 | 9/11 |
+| Preact 8.5.3 and preact-compat 3.19.0 | preact/compat 10.26.4 | 1/4 |
+
+The planner follows named imports, aliases, namespace members, Preact default and mixed imports, CommonJS property reads, destructuring and awaited literal imports. It can mark Vue `Ref` as a type and merge `Vue.nextTick` calls into a named Vue import when that is the default binding's only use. Unknown exports, shadowed loaders, ambiguous bindings and unsafe merges need review.
+
+The [source report](tests/release/import-forms.json) records 13 previews across 19 matches in four pinned archives. Six files remain for review, including two Vue plugin setups, a React declaration file, two removed Preact APIs and one legacy element representation. The replay tests source text against expected edits without running those projects or assuming their installed dependency versions.
+
+Run `python -m tests.release.import_forms` to refresh the report. The runner checks package exports, type-checks a controlled Vue example and compares six isolated examples before and after migration in offline Chrome. The upstream applications were not built or run, so verified application coverage remains unmeasured.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.

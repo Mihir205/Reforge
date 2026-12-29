@@ -43,11 +43,13 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.angular_demos
           if ($LASTEXITCODE) { exit 1 }
+          python -m tests.release.import_forms
+          if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.angular_repeat
           if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.learning_benchmark | Set-Content -Encoding utf8 tests/release/grouped-results.json
           if ($LASTEXITCODE) { exit 1 }
-          python -m pytest -q tests/test_rule_coverage.py
+          python -m pytest -q tests/test_rule_coverage.py tests/test_import_plan.py
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
         with:
@@ -57,6 +59,7 @@ jobs:
             tests/release/angular-repeat.json
             tests/release/angular-sites.json
             tests/release/angular-demos.json
+            tests/release/import-forms.json
             tests/release/grouped-results.json
             tests/release/rule-coverage.json
           if-no-files-found: error

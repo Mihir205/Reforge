@@ -1,0 +1,171 @@
+{
+  "projects": {
+    "testing-library/react-hooks-testing-library": {
+      "framework": "react",
+      "tag": "v8.0.1",
+      "files": {
+        "src/dom/pure.ts": {
+          "kind": "named",
+          "symbols": [
+            "act"
+          ]
+        },
+        "src/server/pure.ts": {
+          "kind": "named",
+          "symbols": [
+            "act"
+          ]
+        }
+      },
+      "changed": 2,
+      "matched": 2
+    },
+    "vuejs/apollo": {
+      "framework": "vue",
+      "tag": "v4.0.0-alpha.4",
+      "files": {
+        "packages/test-e2e-composition/src/main.js": {
+          "reason": "existing destination import"
+        },
+        "packages/test-ssr-composition/src/main.js": {
+          "reason": "existing destination import"
+        },
+        "packages/vue-apollo-composable/src/useApolloClient.ts": {
+          "kind": "named",
+          "symbols": [
+            "inject"
+          ]
+        },
+        "packages/vue-apollo-composable/src/useLoading.ts": {
+          "kind": "named",
+          "symbols": [
+            "computed"
+          ]
+        },
+        "packages/vue-apollo-composable/src/useMutation.ts": {
+          "kind": "named",
+          "symbols": [
+            "onBeforeUnmount",
+            "ref"
+          ]
+        },
+        "packages/vue-apollo-composable/src/useQuery.ts": {
+          "kind": "named",
+          "symbols": [
+            "Ref",
+            "computed",
+            "getCurrentInstance",
+            "isRef",
+            "nextTick",
+            "onBeforeUnmount",
+            "onServerPrefetch",
+            "ref",
+            "watch"
+          ]
+        },
+        "packages/vue-apollo-composable/src/useResult.ts": {
+          "kind": "named",
+          "symbols": [
+            "Ref",
+            "computed"
+          ]
+        },
+        "packages/vue-apollo-composable/src/useSubscription.ts": {
+          "kind": "named",
+          "symbols": [
+            "Ref",
+            "computed",
+            "getCurrentInstance",
+            "isRef",
+            "nextTick",
+            "onBeforeUnmount",
+            "ref",
+            "watch"
+          ]
+        },
+        "packages/vue-apollo-composable/src/util/loadingTracking.ts": {
+          "kind": "named",
+          "symbols": [
+            "Ref",
+            "getCurrentInstance",
+            "onBeforeUnmount",
+            "onUnmounted",
+            "ref",
+            "watch"
+          ]
+        },
+        "packages/vue-apollo-composable/src/util/paramToReactive.ts": {
+          "kind": "named",
+          "symbols": [
+            "Ref",
+            "computed",
+            "isRef",
+            "reactive"
+          ]
+        },
+        "packages/vue-apollo-composable/src/util/paramToRef.ts": {
+          "kind": "named",
+          "symbols": [
+            "Ref",
+            "computed",
+            "isRef",
+            "ref"
+          ]
+        }
+      },
+      "changed": 9,
+      "matched": 11
+    },
+    "preactjs/preact-compat": {
+      "framework": "preact",
+      "tag": "3.19.0",
+      "files": {
+        "lib/ReactFragment.js": {
+          "reason": "legacy element shape"
+        },
+        "lib/ReactMount.js": {
+          "kind": "require",
+          "symbols": [
+            "unmountComponentAtNode"
+          ]
+        },
+        "lib/create-react-class.js": {
+          "reason": "unverified member export"
+        },
+        "lib/react-dom-factories.js": {
+          "reason": "unverified member export"
+        }
+      },
+      "changed": 1,
+      "matched": 4
+    },
+    "testing-library/react-testing-library": {
+      "framework": "react",
+      "tag": "v13.4.0",
+      "files": {
+        "src/act-compat.js": {
+          "kind": "namespace",
+          "symbols": [
+            "act"
+          ]
+        },
+        "types/index.d.ts": {
+          "reason": "declaration file"
+        }
+      },
+      "changed": 1,
+      "matched": 2
+    }
+  },
+  "controlled": {
+    "chrome": "159.0.8154.113",
+    "passed": [
+      "react_namespace.js",
+      "react_destructure.js",
+      "vue_tick.ts",
+      "preact_mixed.js",
+      "preact_dynamic.js",
+      "preact_member.js"
+    ]
+  }
+}

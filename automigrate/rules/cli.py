@@ -199,6 +199,19 @@ def preview_rule(db, rule_id, version, project):
         click.echo(json.dumps(preview(rule, project), indent=2))
 
 
+@rules.command("preview-imports")
+@click.option("--framework", type=click.Choice(["react", "vue", "preact"]), required=True)
+@click.option("--project", type=click.Path(exists=True, file_okay=False, path_type=Path), required=True)
+def preview_imports(framework, project):
+    """Preview pinned API moves across import forms without modifying application files."""
+    from .import_plan import preview
+
+    try:
+        click.echo(json.dumps(preview(framework, project), indent=2))
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 @rules.command("coordinate")
 @versioned
 @click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))
