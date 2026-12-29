@@ -1,0 +1,149 @@
+[
+  {
+    "framework": "angular",
+    "repo": "ng-bootstrap/ng-bootstrap",
+    "tag": "15.1.2",
+    "sha256": "aaf9834f02f7bf0115589d8ffd43bb29b16c277d9d7e7e7c6ccd90613e6dc257",
+    "held_out": false
+  },
+  {
+    "framework": "react",
+    "repo": "testing-library/react-hooks-testing-library",
+    "tag": "v8.0.1",
+    "sha256": "81d4b71d13432b178c31102c5b811ebf86c77daf83fddd93ab31f805e942a4af",
+    "held_out": false
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/apollo",
+    "tag": "v4.0.0-alpha.4",
+    "sha256": "f79504f5cdf2e7c6c1880f5575debe1106603fb96372d4da1a08b91c5b05d1dc",
+    "held_out": false
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact-compat",
+    "tag": "3.19.0",
+    "sha256": "252e8a6c6f3db8299d1ee74419af536966c316db7438ee9f4c1e16787a3b848a",
+    "held_out": false
+  },
+  {
+    "framework": "react",
+    "repo": "testing-library/react-testing-library",
+    "tag": "v13.4.0",
+    "sha256": "7c734e5d0e35101939d724d101c8651dec8f749842785bd2f826bcd760895ee9",
+    "held_out": false
+  },
+  {
+    "framework": "angular",
+    "repo": "angular/components",
+    "tag": "16.2.14",
+    "sha256": "9c7e94b58f6604c8bf5ba003034c75c1c4269cd70b7c3449402af8c270d9713a",
+    "held_out": true
+  },
+  {
+    "framework": "angular",
+    "repo": "angular/angular",
+    "tag": "16.2.12",
+    "sha256": "354d1aea0468aeed7eb4d50e6f6c8207ad9c9ddc754e72f27b63e4109ff8e3ba",
+    "held_out": true
+  },
+  {
+    "framework": "angular",
+    "repo": "ngrx/platform",
+    "tag": "16.3.0",
+    "sha256": "0b5140f6c77fa0d926613b13be3e3389e499ad31b9672e39151f80f45da2855a",
+    "held_out": true
+  },
+  {
+    "framework": "angular",
+    "repo": "angular/angular-cli",
+    "tag": "16.2.16",
+    "sha256": "07e2cca8739d1f1af8c84daedd8069a50496444279deefc0ed3fce6172be2f11",
+    "held_out": true
+  },
+  {
+    "framework": "react",
+    "repo": "facebook/react",
+    "tag": "v18.3.1",
+    "sha256": "6f03e6929b400504862652bc1bdfb6d3d638ddb55bacfb942253c5d7d09a644f",
+    "held_out": true
+  },
+  {
+    "framework": "react",
+    "repo": "reduxjs/react-redux",
+    "tag": "v8.1.3",
+    "sha256": "3c496c5e9edaffe7c0dceb396ffd5e281ee1eb0c96231ddb3db0a35e20ab670d",
+    "held_out": true
+  },
+  {
+    "framework": "react",
+    "repo": "testing-library/user-event",
+    "tag": "v14.5.2",
+    "sha256": "42ca427df22d9d7c1ed9f588b6fabf783840dfe76dc0159f4fdd327cd09ed513",
+    "held_out": true
+  },
+  {
+    "framework": "react",
+    "repo": "remix-run/react-router",
+    "tag": "react-router@6.22.3",
+    "sha256": "1912536e9bf33563f6f670305ac4517d7eb421130254d96e4661e459a0029afc",
+    "held_out": true
+  },
+  {
+    "framework": "react",
+    "repo": "TanStack/query",
+    "tag": "v4.36.1",
+    "sha256": "3255e54748d7841bd489318ebbc8f6ffafde2f87b437d89349d2052d9f4d8aff",
+    "held_out": true
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/core",
+    "tag": "v3.5.22",
+    "sha256": "1577991edee694033981a601df5dbf1f53e4dc97d760d4edae91852ece0526dc",
+    "held_out": true
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue",
+    "tag": "v2.6.14",
+    "sha256": "e2bfe4c1ed8c6a486691f0736e96e1f1cc16dd32f36ea82d2c9767cc05122dc1",
+    "held_out": true
+  },
+  {
+    "framework": "vue",
+    "repo": "vueuse/vueuse",
+    "tag": "v5.3.0",
+    "sha256": "7da409b7d569e0c3469f6f1ed27e7c791caf6c45292b233af0104fa61869f14d",
+    "held_out": true
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/router",
+    "tag": "v4.3.0",
+    "sha256": "e73a9833932535c69da10f4715f277df978dbab950326b9bd579ea2ea3c03bf5",
+    "held_out": true
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact",
+    "tag": "10.26.4",
+    "sha256": "6af65a288c3a44dd7a70df07c751019ca517d7e9093fc0f305e44da8315ec2a4",
+    "held_out": true
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/signals",
+    "tag": "@preact/signals@1.3.0",
+    "sha256": "9e860b1eaeb69126f41ed650386a13618d3a9b11cb9b2679d997f93c32e690e5",
+    "held_out": true
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact-router",
+    "tag": "4.1.2",
+    "sha256": "403fb990dbeeaae93ae6acb182068c9772f0a46d57f6aded4f0bbc326dc432f5",
+    "held_out": true
+  }
+]

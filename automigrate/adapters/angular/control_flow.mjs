@@ -199,7 +199,11 @@ return {matches, skipped, conditionalBlocks,
 }
 
 let result;
-if (request.batch || request.inline) {
+if (request.previews) {
+  const {inlineTemplates} = await import('./inline.mjs');
+  result = request.previews.map(({source, inline}) =>
+    inline ? inlineTemplates(source, transform) : transform(source));
+} else if (request.batch || request.inline) {
   const {inlineTemplates} = await import('./inline.mjs');
   result = request.batch ? request.batch.map(source => {
     const {matches, external} = inlineTemplates(source, transform);

@@ -1,0 +1,87 @@
+import json
+
+import pytest
+
+from tests.release import validation as v
+from tests.release.upstream_coverage import sources
+
+
+def test_saved_validation():
+    report = json.loads((v.HERE / "validation.json").read_bytes())
+    pins = json.loads((v.HERE / "validation-pins.json").read_bytes())
+    assert len(pins) == len(report["projects"]) >= 20
+    assert report["totals"]["scanned"] >= 10000
+    for pin, row in zip(pins, report["projects"], strict=True):
+        assert pin.items() <= row.items()
+        assert row["matched"] == row["changed"] + row["review"]
+        assert len(row["changed_files"]) == row["changed"]
+        assert sum(row["reasons"].values()) == row["review"]
+        assert row["exact_checks"] == row["exact_passed"]
+        assert row["repeat_edits"] == 0 and not row["failures"]
+    assert report == v.summarize(report["projects"])
+
+
+def test_gate(monkeypatch):
+    rows = json.loads((v.HERE / "validation.json").read_bytes())["projects"]
+    with pytest.raises(ValueError, match="Duplicate"):
+        v.summarize(rows + rows)
+    monkeypatch.setattr(v, "verified", lambda row: False)
+    assert v.summarize(rows)["status"] == "blocked"
+    assert "Insufficient corpus" in v.summarize(rows[:1])["blockers"]
+
+
+def test_bad_cache(tmp_path):
+    (tmp_path / "example_repo.tgz").write_bytes(b"wrong archive")
+    with pytest.raises(ValueError, match="Unexpected archive"):
+        list(sources("react", ("example/repo", "tag", "abc"), cache=tmp_path))
+
+
+def test_stale_evidence(tmp_path, monkeypatch):
+    monkeypatch.setattr(v, "HERE", tmp_path)
+    folder = tmp_path / "held-out"
+    folder.mkdir()
+    row = dict(sha256="archive", framework="react", outputs_sha256="digest", changed_files=["a.js"])
+    assert not v.verified(row)
+    evidence = dict(
+        framework="react",
+        outputs_sha256="digest",
+        critical_regressions=0,
+        verified_files=["a.js"],
+        build=True,
+        test=True,
+        browser_match=True,
+        rollback=True,
+        input_unchanged=True,
+        replay_browser_match=True,
+    )
+    path = folder / "archive.json"
+    path.write_text(json.dumps(evidence))
+    assert v.verified(row)
+    assert not v.verified(dict(row, outputs_sha256="changed"))
+    path.write_text(json.dumps(dict(evidence, rollback=False)))
+    assert not v.verified(row)
+
+
+def test_strict_exit(tmp_path, monkeypatch):
+    rows = json.loads((v.HERE / "validation.json").read_bytes())["projects"]
+    pins = (v.HERE / "validation-pins.json").read_bytes()
+    (tmp_path / "validation-pins.json").write_bytes(pins)
+    (tmp_path / "rule-coverage.json").write_bytes((v.HERE / "rule-coverage.json").read_bytes())
+    (tmp_path / "project-wide.json").write_bytes((v.HERE / "project-wide.json").read_bytes())
+    monkeypatch.setattr(v, "HERE", tmp_path)
+    monkeypatch.setattr(
+        v, "scan", lambda pin, cache: next(r for r in rows if r["repo"] == pin["repo"])
+    )
+    monkeypatch.setattr("sys.argv", ["validation", "--require-release"])
+    with pytest.raises(SystemExit) as caught:
+        v.main()
+    assert caught.value.code == 1
+    assert json.loads((tmp_path / "validation.json").read_bytes())["blockers"]
+
+
+def test_batch():
+    inputs = {"a.html": '<p *ngIf="valid">hello</p>', "b.html": '<p *ngIf="data | async">x</p>'}
+    rows = v.inspect("angular", inputs)
+    assert rows["a.html"]["output"] == v.expected("angular", "a.html", inputs["a.html"])
+    assert rows["b.html"]["output"] == inputs["b.html"]
+    assert rows["b.html"]["reason"]

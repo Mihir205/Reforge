@@ -1,4 +1,12 @@
-# Unreleased — Automatic rule coverage
+# Unreleased — Real-world validation
+
+The [Phase 6 benchmark](README.md#phase-6-real-world-release-validation) covers 16,995 files in 21 repositories. It previews Angular templates in batches and checks source imports for React, Vue and Preact. All 327 changed files stayed stable on replay and 30 matched independent expected text. Another 323 matching files require review.
+
+**Release candidate blocked.** Only Angular produced held-out edits. Those projects still need build, browser and rollback evidence. The full scan measures source changes and cannot establish production migration accuracy. The new release check exits unsuccessfully with `--require-release` while these gaps remain.
+
+The Angular demo compiler warned about unused `NgIf` imports after template conversion. The demos passed browser checks. Review component imports after applying a template edit.
+
+# Earlier milestone — Automatic rule coverage
 
 Reforge now learns Angular conditional aliases and grouped import moves. Approved TypeScript moves can be reviewed and applied across files with rollback. An optional local model can propose a combined import rule from overlapping examples. Recovered rules require review.
 

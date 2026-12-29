@@ -39,11 +39,16 @@ PROJECTS = {
 }
 
 
-def sources(framework, project=None, *, suffixes=None):
+def sources(framework, project=None, *, suffixes=None, cache=None):
     repo, tag, digest = project or PROJECTS[framework]
     url = f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}"
-    with urlopen(url, timeout=120) as response:
-        data = response.read(30_000_000)
+    cached = cache / (repo.replace("/", "_") + ".tgz") if cache else None
+    if cached and cached.is_file():
+        with cached.open("rb") as handle:
+            data = handle.read(80_000_000)
+    else:
+        with urlopen(url, timeout=120) as response:
+            data = response.read(80_000_000)
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Unexpected archive for {repo}")
     if suffixes is None:

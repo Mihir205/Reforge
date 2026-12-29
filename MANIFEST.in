@@ -20,4 +20,5 @@ include tests/release/demo_browser.cjs tests/release/angular-demos.json
 include tests/release/import_forms.cjs tests/release/import-forms.json
 include tests/release/project-wide.json
 include tests/release/discovery.json
+include tests/release/validation-pins.json tests/release/validation.json
 recursive-include tests/release/examples *.json

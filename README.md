@@ -107,6 +107,26 @@ Save to a new file outside the project. A successful preview creates an inactive
 
 The [local Qwen run](tests/release/discovery.json) recovered one previously skipped declaration from React Testing Library v13.4.0 and rejected a synthetic unsafe export. Separate TypeScript probes compiled against both React versions. Run `python -m tests.release.discovery qwen2.5-coder:3b` with the local model, Angular baseline tooling, npm and network access to repeat the check. The upstream project was not built. Other patterns still require review, and the 80–90% target remains unverified.
 
+### Phase 6 real-world release validation
+
+**Release candidate blocked.** The [source report](tests/release/validation.json) covers 21 [checksum-pinned projects](tests/release/validation-pins.json). Five appeared in earlier phases. The other 16 were held out for this run. Of the 327 proposed edits, 282 came from held-out Angular projects. None of the new React, Vue or Preact projects produced an edit.
+
+| Framework | Projects | Files scanned | Matching files | Proposed changes | Needs review | Held-out changes | Exact output checks passed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Angular | 5 | 12,229 | 548 | 314 | 234 | 282 | 17/17 |
+| React | 7 | 2,919 | 81 | 3 | 78 | 0 | 3/3 |
+| Vue | 5 | 1,518 | 13 | 9 | 4 | 0 | 9/9 |
+| Preact | 4 | 329 | 8 | 1 | 7 | 0 | 1/1 |
+| **Total** | **21** | **16,995** | **650** | **327** | **323** | **282** | **30/30** |
+
+The scanner reads files under 300,000 bytes. It checks Angular HTML and TypeScript for `*ngIf` and JS/TS variants for legacy package names in other frameworks. It includes tests, examples and archived files. It skips Vue single-file components. The matching count includes text that may need no migration. A proposed change may cover only part of a file. The 327/650 ratio measures how often the preview changed a matching file. Application migration coverage remains unknown.
+
+The cached scan took 43.6 seconds. All 327 proposals were stable on a second pass. Independent expected text was available for 17 simple Angular templates and all 13 changed import files. The other 297 proposals lack an independent correctness check. The [controlled rules](tests/release/rule-coverage.json) and four saved rollback checks are reported separately. Preact has no recorded full rollback run.
+
+Run `npm ci --prefix fixtures/angular-baseline --ignore-scripts` and `python -m tests.release.validation` to refresh the report. This downloads tagged archives, verifies SHA-256 and reads source in memory without executing upstream apps. Use `--cache DIRECTORY` for existing archives named `owner_repo.tgz`. The manual GitHub validation workflow also generates the report. Run `python -m pytest tests/test_corpus_validation.py` for offline checks.
+
+Use `python -m tests.release.validation --require-release` to fail when release evidence is missing. Each framework needs a held-out change. Each changed held-out project needs a reviewed report in `tests/release/held-out/<archive-sha256>.json` matching the framework, output digest and changed files. The [evidence check](tests/release/validation.py) requires passing builds, tests, browser comparison, rollback and replay, unchanged input and zero critical regressions. No held-out application results have been supplied.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.
