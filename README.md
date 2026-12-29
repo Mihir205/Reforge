@@ -4,6 +4,27 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
+## Production readiness roadmap
+
+**Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.
+
+**Release status remains blocked.** The [real-world benchmark](#phase-6-real-world-release-validation) scanned 16,995 files across 21 projects. Reforge proposed changes in 327 of 650 matching files and flagged 323 for review. Only Angular produced changes on previously unseen projects. The next milestone is to demonstrate that complete applications still work after migration.
+
+| Phase | Timeline | Work | Completion check |
+| --- | --- | --- | --- |
+| 1. Improve migration coverage | Weeks 1–3 · 90 hours | Classify the 323 files awaiting review. Group recurring patterns, extend AST rules across all four frameworks and add tests for code that should stay unchanged. | Target 75–85% of eligible migration cases. Report missed cases, incorrect edits and unnecessary changes by framework. |
+| 2. Migrate complete applications | Weeks 4–6 · 90 hours | Coordinate source, configuration, dependency and lockfile updates. Resolve compatibility issues across shared modules and multiple entry points. | Migrate at least 10 complete open-source applications and reproduce successful builds before and after each upgrade. |
+| 3. Verify application behaviour | Weeks 7–9 · 90 hours | Automate builds, existing tests and browser comparisons. Exercise rendering, navigation, forms and interactions. Capture runtime errors and visual differences. | Compare each migrated app with its baseline. Investigate differences, inject failures and verify automatic rollback restores the last working version. |
+| 4. Expand AI-assisted rule generation | Weeks 10–12 · 90 hours | Use official guidance and real examples to propose rules for unsupported patterns. Validate candidates on unseen projects, score confidence, save reusable rules and route uncertain cases to review. | Target 85–90% of eligible cases across the supported frameworks. Demonstrate safe refusal of ambiguous cases. |
+| 5. Improve security, performance and scalability | Weeks 13–14 · 60 hours | Isolate downloaded projects before running scripts. Restrict commands and rule operations. Add incremental analysis and caching, improve error logs and measure memory use. | Process a single project with at least 10,000 files. Compare runtime and peak memory on initial and repeat runs, and verify unsafe operations are blocked. |
+| 6. Validate and release v1.0 | Weeks 15–16 · 60 hours | Run end-to-end regression tests across supported versions. Improve CLI errors, verify installation instructions, automate packaging and deployment, and publish a readiness report. | Test 30 or more projects overall. Publish v1.0 only if all release checks pass and no known critical regressions remain. Otherwise publish the remaining blockers. |
+
+### Measuring production readiness
+
+Define eligible migration cases and reserve unseen projects before extending the rules. Calculate coverage as verified migrations divided by all eligible cases, including unsupported cases as misses. Report unresolved cases separately. Keep source previews, successful builds, behaviour checks and rollback results separate so a file edit alone never counts as a verified application migration.
+
+Use trusted applications or isolated environments for early build and browser tests. Before release, run `python -m tests.release.validation --require-release` and review the [validation report](tests/release/validation.json) alongside the application, security and performance results.
+
 ## Increasing real-world migration coverage
 
 **16 weeks · 480 hours at 30 hours per week.** The [initial source scan](tests/release/upstream-results.json) examined 1,216 files across four projects. Learned rules changed two of the 131 files containing target syntax. Some files contain multiple migration opportunities and some may need no changes. Eligible coverage is still unmeasured.
