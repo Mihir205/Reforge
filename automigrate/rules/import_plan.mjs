@@ -8,7 +8,8 @@ const {host,destination,values,types,allow_default} = profile;
 
 function scan(name,source) {
   const review = reason => ({reason});
-  if (/\.d\.[cm]?ts$/i.test(name)) return review('declaration file');
+  const declaration=/\.d\.[cm]?ts$/i.test(name);
+  if (declaration && !profile.declarationRule) return review('declaration file');
   const ast = ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true);
   if (ast.parseDiagnostics.length) return review('parse error');
   const nodes = [];
@@ -44,7 +45,12 @@ function scan(name,source) {
     locals.add(id.text);
     return true;
   }
+  const overloads = new Set();
   for (const stmt of ast.statements) {
+    if (declaration && ts.isFunctionDeclaration(stmt) && !stmt.body && stmt.name) {
+      if (overloads.has(stmt.name.text)) continue;
+      overloads.add(stmt.name.text);
+    }
     if (ts.isImportDeclaration(stmt)) {
       const clause=stmt.importClause, list=clause?.namedBindings;
       if (!bind(clause?.name) || !bind(list?.name ?? list)) return review('binding collision');
@@ -99,7 +105,21 @@ function scan(name,source) {
         ts.isIdentifier(e.propertyName ?? e.name) && accept((e.propertyName ?? e.name).text));
   }
   let kind;
-  if (existing.length) {
+  if (declaration) {
+    const clause=decl.importClause, list=clause?.namedBindings;
+    if (!ts.isImportDeclaration(decl) || decl.parent!==ast || clause?.name ||
+        clause?.isTypeOnly || !list || !ts.isNamedImports(list) || list.elements.length!==1 ||
+        nodes.some(n=>ts.isModuleDeclaration(n) || ts.isExportAssignment(n)))
+      return review('ambiguous declaration');
+    const entry=list.elements[0], id=entry.name;
+    if (entry.isTypeOnly || (entry.propertyName ?? id).text!=='act' ||
+        !ts.isIdentifier(entry.propertyName ?? id)) return review('unsupported declaration API');
+    const refs=uses(id);
+    if (!refs.length || refs.some(n=>!ts.isTypeQueryNode(n.parent) || n.parent.exprName!==n) ||
+        nodes.some(n=>ts.isIdentifier(n) && n.text===id.text && n!==id &&
+          n!==entry.propertyName && !refs.includes(n)))
+      return review('expected only typeof references');
+  } else if (existing.length) {
     const old = existing[0].parent;
     const id = old.importClause?.name;
     const bindings = decl.importClause?.namedBindings;

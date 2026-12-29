@@ -1,0 +1,42 @@
+{
+  "framework": "react",
+  "source": "18.3.1",
+  "target": "19.2.4",
+  "clusters": {
+    "declaration file": [
+      "unsafe.d.ts",
+      "types/index.d.ts"
+    ]
+  },
+  "review": {
+    "unsafe.d.ts": "expected only typeof references"
+  },
+  "candidate": {
+    "scope": "0a6c240d29858c157642dbdc2d8c1805ce604e15b68d8d3f8777e6774f29eb35",
+    "rule": {
+      "operation": "move_named_import",
+      "symbol": "act",
+      "destination": "react",
+      "guard": "typeof_only"
+    },
+    "evidence": {
+      "guide": "https://react.dev/warnings/react-dom-test-utils",
+      "guidance": "React replaces the test-utils act export with react.act. Other test-utils APIs were removed.",
+      "example": "https://github.com/testing-library/react-hooks-testing-library/blob/v8.0.1/src/dom/pure.ts",
+      "observed": "import { act } from 'react-dom/test-utils'"
+    },
+    "status": "inactive",
+    "source": "18.3.1",
+    "target": "19.2.4"
+  },
+  "model": "qwen2.5-coder:3b",
+  "repository": "testing-library/react-testing-library",
+  "tag": "v13.4.0",
+  "isolated_type_checks": [
+    "React 18.3.1 with types 18.3.1",
+    "React 19.2.4 with types 19.2.0"
+  ],
+  "recovered": [
+    "types/index.d.ts"
+  ]
+}

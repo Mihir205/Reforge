@@ -91,6 +91,22 @@ Only stages that pass build and test enter `stages/upgrade.json`. After a failur
 
 The [React sample report](tests/release/project-wide.json) records a shared re-export, a service cycle, matching Chrome output, an injected React 19 test failure, recovery, rollback and replay. Run `python tests/release/plugin_paths.py --case project-wide` with npm and Chrome to reproduce. The test also checks the original source, configuration, manifest and lockfile against the restored checkpoint. Vue and Preact have planning tests and Preact has a simulated npm stage test. Full application verification for those two paths remains open.
 
+### Phase 5 AI-assisted discovery for skipped imports
+
+`rules discover-imports` groups files by the reason the Phase 3 preview skipped them. It uses the same installed source versions for React, Vue and Preact. Run it without a model to inspect the groups. The first model-assisted pattern covers React declarations with a single named `act` import used only in `typeof` queries.
+
+```sh
+automigrate rules discover-imports --framework react --project ./app
+automigrate rules discover-imports --framework react --project ./app --model qwen2.5-coder:3b --save ./act-candidate.json
+automigrate rules discover-imports --framework react --project ./another-app --candidate ./act-candidate.json
+```
+
+The model receives a pattern summary, a count, versions and bundled evidence from [React's guidance](https://react.dev/warnings/react-dom-test-utils) and a [React Hooks Testing Library example](https://github.com/testing-library/react-hooks-testing-library/blob/v8.0.1/src/dom/pure.ts). No project source or file paths go to Ollama. The model selects a restricted operation. Reforge checks the proposal against a fixed scope, runs positive and negative parser checks, and verifies that only the module path changes. Uncertain cases stay in the review list.
+
+Save to a new file outside the project. A successful preview creates an inactive candidate. Replay checks its evidence, versions, operation and guards again without calling a model. Neither command edits application files or enables automatic application.
+
+The [local Qwen run](tests/release/discovery.json) recovered one previously skipped declaration from React Testing Library v13.4.0 and rejected a synthetic unsafe export. Separate TypeScript probes compiled against both React versions. Run `python -m tests.release.discovery qwen2.5-coder:3b` with the local model, Angular baseline tooling, npm and network access to repeat the check. The upstream project was not built. Other patterns still require review, and the 80–90% target remains unverified.
+
 ## Increasing automatic rule coverage from 50% to 100%
 
 **12 weeks · 360 hours at 30 hours per week.** The [original benchmark](tests/release/learning-results.json) has four correct edits out of eight required changes and four unchanged controls. The gaps are an Angular conditional alias and grouped imports in React, Vue and Preact. The goal is eight correct edits, no incorrect edits and no changes to controls. Keep a separate expanding benchmark for real projects so new cases never change the original denominator.

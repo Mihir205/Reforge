@@ -212,6 +212,30 @@ def preview_imports(framework, project):
         raise click.ClickException(str(exc)) from exc
 
 
+@rules.command("discover-imports")
+@click.option("--framework", type=click.Choice(["react", "vue", "preact"]), required=True)
+@click.option("--project", type=click.Path(exists=True, file_okay=False, path_type=Path), required=True)
+@click.option("--model", help="Installed local Ollama model.")
+@click.option("--candidate", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--save", type=click.Path(dir_okay=False, path_type=Path))
+def discover_imports(framework, project, model, candidate, save):
+    """Group skipped imports and optionally preview a restricted declaration rule."""
+    from .discovery import discover
+
+    if model and candidate:
+        raise click.UsageError("Choose a model or a saved candidate")
+    try:
+        if save and save.resolve().is_relative_to(project.resolve()):
+            raise ValueError("Save candidates outside the source project")
+        result = discover(framework, project, model=model, candidate=candidate)
+        if save and "candidate" in result:
+            with save.open("x", encoding="utf8") as handle:
+                json.dump(result["candidate"], handle, indent=2)
+        click.echo(json.dumps(result, indent=2))
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 @rules.command("coordinate")
 @versioned
 @click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path))

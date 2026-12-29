@@ -52,8 +52,9 @@ MOVES = {
 }
 
 
-def inspect_files(framework, files):
+def inspect_files(framework, files, *, declaration_rule=False):
     profile = dict(MOVES[framework], destination=PROFILES[framework].destination)
+    profile["declarationRule"] = declaration_rule and framework == "react"
     result = subprocess.run(
         ["node", Path(__file__).with_suffix(".mjs"), CompilerParser().root.resolve()],
         input=json.dumps(dict(profile=profile, files=files)),
