@@ -1,9 +1,73 @@
 import json
+from hashlib import sha256
 
 import pytest
 
 from tests.release import validation as v
 from tests.release.upstream_coverage import sources
+
+
+def test_candidate_screening():
+    from tests.release.candidate_audit import screen
+
+    audit = json.loads((v.HERE / "candidate-audit.json").read_bytes())
+    pins = json.loads((v.HERE / "release-candidates.json").read_bytes())
+    assert audit["screened"] == len(pins)
+    for pin, row in zip(pins, audit["projects"], strict=True):
+        assert pin.items() <= row.items()
+        assert len(row["locked_roots"]) <= row["build_test_roots"]
+    assert audit["with_locked_root"] == sum(bool(p["locked_roots"]) for p in audit["projects"])
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        screen(pins[0], b"bad archive")
+
+
+def test_independent_case_coverage(tmp_path, monkeypatch):
+    monkeypatch.setattr(v, "HERE", tmp_path)
+    for folder in ("eligibility", "held-out"):
+        (tmp_path / folder).mkdir()
+    row = dict(
+        held_out=True,
+        sha256="archive",
+        framework="react",
+        outputs_sha256="digest",
+        changed_files=["app.js"],
+    )
+    assert v.independent_coverage([row])["percent"] is None
+    plan = tmp_path / "eligibility/archive.json"
+    plan.write_text(json.dumps({"first": "app.js", "missed": "unhandled.js"}))
+    evidence = dict(
+        framework="react",
+        outputs_sha256="digest",
+        verified_files=["app.js"],
+        critical_regressions=0,
+        build=True,
+        test=True,
+        browser_match=True,
+        rollback=True,
+        input_unchanged=True,
+        replay_browser_match=True,
+        eligibility_sha256=sha256(plan.read_bytes()).hexdigest(),
+    )
+    path = tmp_path / "held-out/archive.json"
+    for ids in (["first", "first"], ["missed"], ["unknown"]):
+        path.write_text(json.dumps(dict(evidence, verified_cases=ids)))
+        assert v.independent_coverage([row])["percent"] is None
+    path.write_text(json.dumps(dict(evidence, verified_cases=["first"])))
+    assert v.independent_coverage([row])["percent"] == 50
+    plan.write_text('{"first": "app.js"}')
+    assert v.independent_coverage([row])["percent"] is None
+
+
+@pytest.mark.parametrize("passed,blocked", [(89999, True), (90000, False)])
+def test_release_threshold_uses_exact_counts(monkeypatch, passed, blocked):
+    rows = json.loads((v.HERE / "readiness.json").read_bytes())["projects"]
+    monkeypatch.setattr(
+        v,
+        "independent_coverage",
+        lambda _: dict(eligible=100000, verified=passed, percent=90.0),
+    )
+    report = v.production_report(rows)
+    assert ("Independent case coverage below 90%" in report["blockers"]) is blocked
 
 
 def test_candidate_inventory():
@@ -40,7 +104,7 @@ def test_production_readiness():
     assert all(r["matched"] == r["changed"] + r["review"] for r in rows)
     assert not any(r["failures"] or r["repeat_edits"] for r in rows)
     assert all(not r["held_out"] for r in rows[:32])
-    assert "Fewer than 30 projects" in v.production_report(rows[:29])["blockers"]
+    assert "Fewer than 72 release projects" in v.production_report(rows[:32])["blockers"]
     altered = [dict(rows[0], sha256="stale"), *rows[1:]]
     assert "Incomplete or mismatched production corpus" in v.production_report(altered)["blockers"]
     repeated = [dict(rows[0], repeat_edits=1), *rows[1:]]

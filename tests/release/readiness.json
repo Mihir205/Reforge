@@ -1,6 +1,9 @@
 {
   "status": "blocked",
   "blockers": [
+    "Fewer than 72 release projects",
+    "Independent case coverage unverified",
+    "angular: isolated upgrades unavailable",
     "angular: no independent release projects",
     "vue: no independent release projects",
     "react: no independent release projects",
@@ -9,13 +12,13 @@
   "totals": {
     "scanned": 29032,
     "matched": 689,
-    "changed": 345,
-    "review": 344,
+    "changed": 350,
+    "review": 339,
     "repeat_edits": 0,
-    "exact_checks": 42,
-    "exact_passed": 42,
+    "exact_checks": 47,
+    "exact_passed": 47,
     "projects": 32,
-    "seconds": 130.872
+    "seconds": 37.542
   },
   "frameworks": {
     "angular": {
@@ -28,7 +31,7 @@
         "exact_checks": 17,
         "exact_passed": 17,
         "projects": 5,
-        "seconds": 72.181
+        "seconds": 26.448
       },
       "held_out": {
         "scanned": 0,
@@ -71,7 +74,7 @@
         "exact_checks": 11,
         "exact_passed": 11,
         "projects": 10,
-        "seconds": 16.044
+        "seconds": 2.722
       },
       "held_out": {
         "scanned": 0,
@@ -108,13 +111,13 @@
       "all": {
         "scanned": 14495,
         "matched": 89,
-        "changed": 13,
-        "review": 76,
+        "changed": 18,
+        "review": 71,
         "repeat_edits": 0,
-        "exact_checks": 13,
-        "exact_passed": 13,
+        "exact_checks": 18,
+        "exact_passed": 18,
         "projects": 12,
-        "seconds": 37.135
+        "seconds": 7.455
       },
       "held_out": {
         "scanned": 0,
@@ -157,7 +160,7 @@
         "exact_checks": 1,
         "exact_passed": 1,
         "projects": 5,
-        "seconds": 5.512
+        "seconds": 0.917
       },
       "held_out": {
         "scanned": 0,
@@ -205,7 +208,7 @@
       "repeat_edits": 0,
       "exact_checks": 1,
       "exact_passed": 1,
-      "seconds": 14.055,
+      "seconds": 5.987,
       "reasons": {
         "no verified edit": 9,
         "ngif_async_pipe": 1,
@@ -263,7 +266,7 @@
       "repeat_edits": 0,
       "exact_checks": 2,
       "exact_passed": 2,
-      "seconds": 1.322,
+      "seconds": 0.551,
       "reasons": {},
       "changed_files": [
         "src/dom/pure.ts",
@@ -285,7 +288,7 @@
       "repeat_edits": 0,
       "exact_checks": 9,
       "exact_passed": 9,
-      "seconds": 3.277,
+      "seconds": 0.751,
       "reasons": {
         "existing destination import": 2
       },
@@ -316,7 +319,7 @@
       "repeat_edits": 0,
       "exact_checks": 1,
       "exact_passed": 1,
-      "seconds": 1.399,
+      "seconds": 0.521,
       "reasons": {
         "no verified edit": 2,
         "legacy element shape": 1,
@@ -341,7 +344,7 @@
       "repeat_edits": 0,
       "exact_checks": 1,
       "exact_passed": 1,
-      "seconds": 2.509,
+      "seconds": 0.488,
       "reasons": {
         "no verified edit": 1,
         "declaration file": 1
@@ -365,7 +368,7 @@
       "repeat_edits": 0,
       "exact_checks": 7,
       "exact_passed": 7,
-      "seconds": 13.43,
+      "seconds": 7.824,
       "reasons": {
         "inline_review": 4,
         "ngif_async_pipe": 2,
@@ -521,7 +524,7 @@
       "repeat_edits": 0,
       "exact_checks": 9,
       "exact_passed": 9,
-      "seconds": 36.123,
+      "seconds": 10.613,
       "reasons": {
         "unsupported_binding": 13,
         "inline_review": 9,
@@ -681,7 +684,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 7.174,
+      "seconds": 1.917,
       "reasons": {
         "no verified edit": 5,
         "ngif_async_pipe": 1,
@@ -727,7 +730,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.399,
+      "seconds": 0.107,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -746,7 +749,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 6.521,
+      "seconds": 2.512,
       "reasons": {
         "duplicate source or existing destination": 8,
         "existing destination import": 53,
@@ -771,7 +774,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.106,
+      "seconds": 0.064,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -790,7 +793,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 0.741,
+      "seconds": 0.027,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -809,7 +812,7 @@
       "repeat_edits": 0,
       "exact_checks": 8,
       "exact_passed": 8,
-      "seconds": 1.746,
+      "seconds": 0.847,
       "reasons": {},
       "changed_files": [
         "packages/react-router-dom-v5-compat/__tests__/compat-router-test.tsx",
@@ -837,7 +840,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 7.727,
+      "seconds": 0.412,
       "reasons": {
         "existing destination import": 1
       },
@@ -858,7 +861,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.152,
+      "seconds": 0.07,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -877,7 +880,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.044,
+      "seconds": 0.049,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -896,7 +899,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.276,
+      "seconds": 0.24,
       "reasons": {
         "no verified edit": 2
       },
@@ -917,7 +920,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 0.929,
+      "seconds": 0.029,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -936,7 +939,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.196,
+      "seconds": 0.3,
       "reasons": {
         "no verified edit": 2
       },
@@ -957,7 +960,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 0.759,
+      "seconds": 0.04,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -976,7 +979,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 0.982,
+      "seconds": 0.019,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -990,20 +993,20 @@
       "held_out": false,
       "scanned": 8655,
       "matched": 3,
-      "changed": 1,
-      "review": 2,
+      "changed": 3,
+      "review": 0,
       "repeat_edits": 0,
-      "exact_checks": 1,
-      "exact_passed": 1,
-      "seconds": 8.703,
-      "reasons": {
-        "existing destination import": 2
-      },
+      "exact_checks": 3,
+      "exact_passed": 3,
+      "seconds": 1.016,
+      "reasons": {},
       "changed_files": [
+        "packages/material-ui-styles/src/makeStyles/makeStyles.test.js",
+        "packages/material-ui-styles/src/withStyles/withStyles.test.js",
         "packages/material-ui/src/withWidth/withWidth.test.js"
       ],
       "failures": [],
-      "outputs_sha256": "7391e1bd8d105d99e88a85bc0621671a62128bdc5e96ad5194b8a761b44c01bd"
+      "outputs_sha256": "8b22e4e043be6f2c82f63f8fb8dfebeacf405c70d74a70a84d82f6bdb1719b3e"
     },
     {
       "repo": "vuejs/pinia",
@@ -1018,7 +1021,7 @@
       "repeat_edits": 0,
       "exact_checks": 2,
       "exact_passed": 2,
-      "seconds": 1.815,
+      "seconds": 0.71,
       "reasons": {
         "default export requires API or plugin migration": 1,
         "unverified named export": 9,
@@ -1045,7 +1048,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.479,
+      "seconds": 0.378,
       "reasons": {
         "duplicate source or existing destination": 5,
         "unverified named export": 3,
@@ -1069,7 +1072,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 2.124,
+      "seconds": 0.055,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -1083,18 +1086,19 @@
       "held_out": false,
       "scanned": 76,
       "matched": 2,
-      "changed": 0,
-      "review": 2,
+      "changed": 2,
+      "review": 0,
       "repeat_edits": 0,
-      "exact_checks": 0,
-      "exact_passed": 0,
-      "seconds": 1.09,
-      "reasons": {
-        "existing destination import": 2
-      },
-      "changed_files": [],
+      "exact_checks": 2,
+      "exact_passed": 2,
+      "seconds": 0.508,
+      "reasons": {},
+      "changed_files": [
+        "tests/Portal.test.tsx",
+        "tests/react.test.tsx"
+      ],
       "failures": [],
-      "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "outputs_sha256": "350f9bc2989abd7d5b33a29aa8436f9077150971b27becebaf0d5a3f3a3124f5"
     },
     {
       "repo": "reactjs/react-modal",
@@ -1109,7 +1113,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.273,
+      "seconds": 0.347,
       "reasons": {
         "existing destination import": 1
       },
@@ -1130,7 +1134,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.176,
+      "seconds": 0.037,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -1149,7 +1153,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.505,
+      "seconds": 0.39,
       "reasons": {
         "existing destination import": 1,
         "default export requires API or plugin migration": 1
@@ -1171,7 +1175,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 2.332,
+      "seconds": 0.059,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -1190,7 +1194,7 @@
       "repeat_edits": 0,
       "exact_checks": 0,
       "exact_passed": 0,
-      "seconds": 1.235,
+      "seconds": 0.046,
       "reasons": {},
       "changed_files": [],
       "failures": [],
@@ -1204,20 +1208,25 @@
       "held_out": false,
       "scanned": 2564,
       "matched": 2,
-      "changed": 1,
-      "review": 1,
+      "changed": 2,
+      "review": 0,
       "repeat_edits": 0,
-      "exact_checks": 1,
-      "exact_passed": 1,
-      "seconds": 2.273,
-      "reasons": {
-        "existing destination import": 1
-      },
+      "exact_checks": 2,
+      "exact_passed": 2,
+      "seconds": 0.628,
+      "reasons": {},
       "changed_files": [
+        "src/mantine-core/src/NumberInput/NumberInput.test.tsx",
         "src/mantine-hooks/src/use-timeout/use-timeout.test.ts"
       ],
       "failures": [],
-      "outputs_sha256": "1705b0bdce055e8c927790cfb6f65c19a0757e60e3476faff955d897fe026385"
+      "outputs_sha256": "5fd78059c881de3bd0fd02dcad6c30c5b5ba66d9a4a665454bed3aa471a63e83"
     }
-  ]
+  ],
+  "independent_coverage": {
+    "eligible": 0,
+    "verified": 0,
+    "missing_evidence": 0,
+    "percent": null
+  }
 }

@@ -261,15 +261,63 @@ def production_pins():
     return pins + independent
 
 
+def independent_coverage(rows):
+    """Count reviewed case IDs only when the matching app evidence passes."""
+    eligible = passed = missing = 0
+    for row in rows:
+        if not row["held_out"]:
+            continue
+        filename = row["sha256"] + ".json"
+        plan = HERE / "eligibility" / filename
+        evidence = HERE / "held-out" / filename
+        if not plan.is_file() or not evidence.is_file() or not verified(row):
+            missing += 1
+            continue
+        raw = plan.read_bytes()
+        cases = json.loads(raw)
+        proof = json.loads(evidence.read_bytes())
+        ids = proof.get("verified_cases")
+        if (
+            not isinstance(cases, dict)
+            or not cases
+            or not all(isinstance(path, str) and path and key for key, path in cases.items())
+            or proof.get("eligibility_sha256") != sha256(raw).hexdigest()
+            or not isinstance(ids, list)
+            or not all(
+                isinstance(key, str) and cases.get(key) in row["changed_files"] for key in ids
+            )
+            or len(ids) != len(set(ids))
+        ):
+            missing += 1
+            continue
+        eligible += len(cases)
+        passed += len(ids)
+    return dict(
+        eligible=eligible,
+        verified=passed,
+        missing_evidence=missing,
+        percent=round(100 * passed / eligible, 2) if eligible and not missing else None,
+    )
+
+
 def production_report(rows):
+    from automigrate.isolation import TARGETS
+
     result = summarize(rows)
     pins = production_pins()
     if len(rows) != len(pins) or any(
         not pin.items() <= row.items() for pin, row in zip(pins, rows)
     ):
         result["blockers"].append("Incomplete or mismatched production corpus")
-    if len(rows) < 30:
-        result["blockers"].append("Fewer than 30 projects")
+    if len(rows) < 72:
+        result["blockers"].append("Fewer than 72 release projects")
+    coverage = result["independent_coverage"] = independent_coverage(rows)
+    if coverage["percent"] is None:
+        result["blockers"].append("Independent case coverage unverified")
+    elif 10 * coverage["verified"] < 9 * coverage["eligible"]:
+        result["blockers"].append("Independent case coverage below 90%")
+    for name in sorted(set(FRAMEWORKS) - set(TARGETS)):
+        result["blockers"].append(f"{name}: isolated upgrades unavailable")
     for key, framework in result["frameworks"].items():
         if not framework["controlled_rollback"]["attempts"]:
             result["blockers"].append(f"{key}: missing controlled rollback evidence")

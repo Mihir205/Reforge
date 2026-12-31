@@ -6,7 +6,7 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 ## Final production readiness roadmap
 
-**Release remains blocked.** The [baseline](tests/release/readiness.json) covers 32 development repositories. Of 689 matching files, 345 produced previews and 344 need review. Verified migration coverage is still unknown. The current release is 0.4.0.
+**v1.0 remains blocked.** The [release check](tests/release/readiness.json) covers 32 development repositories. Of 689 matching files, 350 produced previews and 339 need review. Verified migration coverage is still unknown. The current package version is 0.4.0.
 
 Plan for **12 weeks (360 hours)** at 30 hours per week for one developer. Allow another 4–8 weeks for major compatibility issues. The release decision depends on the evidence below.
 
@@ -99,6 +99,21 @@ Run `python -m tests.release.scale_check --large` with development dependencies 
 | [100,000](tests/release/scale-check-100000.json) | 28.25 s / 1,525 MiB | 11.52 s / 932 MiB | 17.50 s / 1,622 MiB |
 
 Both projects had zero unresolved references and identical graph hashes across the three runs. Editing one value re-resolved only 100 files, although peak memory still exceeded the initial scan. These are analysis measurements. The isolated upgrade input limit remains 25,000 files.
+
+### Phase 6 release decision and blockers
+
+The [candidate audit](tests/release/candidate-audit.json) verified all 40 archive checksums without running project code. Twelve repositories contained a non-workspace package with a direct framework dependency, build and test scripts and an npm lockfile in the same directory. This is a prerequisite check only. Review those packages for compatible locked versions, runnable applications and independence. The other 28 need a different application path or replacement.
+
+| Release requirement | Evidence | Remaining work |
+| --- | --- | --- |
+| 72 distinct release repositories | 32 development repositories and zero approved independent projects | Approve ten independent projects per framework and reproduce their baseline builds. |
+| At least 90% verified migration coverage | Unknown | Freeze eligible cases, then verify upgrades, browser behaviour and rollback. Include missed cases. |
+| Isolated upgrades | Limited offline React, Vue and Preact checks | Complete Angular isolation and verify all supported workflows before release. |
+| No critical regressions | Controlled samples only | Review failures and require zero critical regressions for every independent application. |
+
+Run `python -m tests.release.candidate_audit` to refresh the screening results. Before scoring, commit a JSON object mapping stable case IDs to source paths in `tests/release/eligibility/<archive-sha256>.json` for each approved archive. Record expected outcomes during review. Add the SHA-256 of that file as `eligibility_sha256` and the list of passing IDs as `verified_cases` to the [application evidence](#phase-6-real-world-release-validation). Missing evidence, changed plans, duplicate IDs and claims for unchanged files prevent a verified score.
+
+Run `python -m tests.release.validation --require-release` to refresh the release decision. A blocked result exits with code 1. The [installation and packaging instructions](#production-phase-6-release-decision) explain how to check the distribution before staging a release.
 
 ## Production readiness roadmap
 
@@ -233,7 +248,7 @@ Run `python -m tests.release.scale_check` with the development dependencies and 
 
 ### Production Phase 6 release decision
 
-**v1.0 remains blocked.** The [production scan](tests/release/readiness.json) checked 29,032 source files across 32 distinct repositories. Of 689 matching files, 345 produced previews and 344 need review. All 42 independently specified output checks passed. A second pass produced zero additional edits. These counts measure source previews. The ten React browser examples come from one collection and do not establish application coverage across frameworks.
+**v1.0 remains blocked.** The [production scan](tests/release/readiness.json) checked 29,032 source files across 32 distinct repositories. Of 689 matching files, 350 produced previews and 339 need review. All 47 independently specified output checks passed. A second pass produced zero additional edits. These counts measure source previews. The ten React browser examples come from one collection and do not establish application coverage across frameworks.
 
 The historical 21 repositories and 11 additional discovery repositories have informed development. Reserve fresh projects for Angular, React, Vue and Preact in [release-holdout.json](tests/release/release-holdout.json) using the [pin format](tests/release/validation-pins.json) with `held_out` set to true. Each framework needs an independent change with [application evidence](#phase-6-real-world-release-validation). Review eligible-case coverage and critical regressions before approving any release.
 

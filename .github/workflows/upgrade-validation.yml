@@ -44,6 +44,7 @@ jobs:
           cd "$RUNNER_TEMP"
           automigrate --version
           automigrate list-frameworks
+          automigrate upgrade-isolated --help
           automigrate inspect "$REFORGE_ANGULAR_ROOT" -j
       - uses: actions/upload-artifact@v4
         with:
@@ -68,15 +69,20 @@ jobs:
           node-version: "22.18.0"
       - run: python -m pip install .
       - run: npm ci --prefix fixtures/angular-baseline --ignore-scripts
-      - name: Require fresh release evidence
+      - name: Screen pinned candidates
         run: |
-          Remove-Item -LiteralPath tests/release/readiness.json -ErrorAction SilentlyContinue
-          python -m tests.release.validation --require-release
+          Remove-Item -LiteralPath tests/release/readiness.json,tests/release/candidate-audit.json
+          python -m tests.release.candidate_audit
+      - name: Require fresh release evidence
+        id: gate
+        run: python -m tests.release.validation --require-release
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && (steps.gate.outcome == 'failure' || steps.gate.outcome == 'success')
         with:
           name: readiness
-          path: tests/release/readiness.json
+          path: |
+            tests/release/readiness.json
+            tests/release/candidate-audit.json
           if-no-files-found: error
 
   draft:
