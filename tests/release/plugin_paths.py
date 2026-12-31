@@ -1,4 +1,4 @@
-"""Opt-in npm + Chrome smoke test for both staged upgrade plugins."""
+"""Opt-in npm and Chrome checks for React, Vue and Preact."""
 
 import argparse
 import json
@@ -19,10 +19,24 @@ VUE = """import Vue from 'vue';
 import App from './App.js';
 new Vue({ render: h => h(App) }).$mount('#app');
 """
+PREACT = """import {render} from 'preact';
+import {h, Counter} from './shared.js';
+render(h(Counter), document.getElementById('app'));
+"""
+COUNTER = """import {Component, createElement as h} from 'preact-compat';
+export {h};
+export class Counter extends Component {
+  render() {
+    return h('section', null, h('main', null, 'Reforge sample'),
+      h('button', {onClick: () => this.setState({clicked: true})},
+        this.state.clicked ? 'Updated' : 'Start'));
+  }
+}
+"""
 CHECK = """const {chromium} = require('playwright-core');
 const assert = require('node:assert/strict');
 const deps = require('./package.json').dependencies;
-if ((deps.react || deps.vue).split('.')[0] === process.env.REFORGE_FAIL_MAJOR) {
+if ((deps.react || deps.vue || deps.preact).split('.')[0] === process.env.REFORGE_FAIL_MAJOR) {
   process.exit(3);
 }
 (async () => {
@@ -35,15 +49,26 @@ if ((deps.react || deps.vue).split('.')[0] === process.env.REFORGE_FAIL_MAJOR) {
     await page.addScriptTag({path:'dist/app.js'});
     const text = await page.locator('main').innerText({timeout:5000});
     assert.equal(text,'Reforge sample');
+    const states = [];
+    if (deps.preact) {
+      const button = page.locator('button');
+      states.push(await button.innerText({timeout:5000}));
+      await button.click({timeout:5000});
+      await page.getByText('Updated', {exact:true}).waitFor({timeout:5000});
+      states.push(await button.innerText());
+      assert.deepEqual(states, ['Start','Updated']);
+    }
     assert.deepEqual(errors,[]);
-    require('node:fs').writeFileSync('snapshot.json',JSON.stringify({text,chrome:browser.version()}));
+    require('node:fs').writeFileSync('snapshot.json',JSON.stringify({text,chrome:browser.version(),
+      ...(states.length ? {states} : {})}));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e); process.exitCode=1;});
 """
 
 
 def verify(work, name, deps, source, target, project_wide=False):
-    app = work / name
+    vue_shared = name == "vue" and "@vue/composition-api" in deps
+    app = work / ("vue-shared" if vue_shared else name)
     (app / "src").mkdir(parents=True)
     entry = app / ("src/main.jsx" if name == "react" else "src/main.js")
     if project_wide:
@@ -58,7 +83,20 @@ def verify(work, name, deps, source, target, project_wide=False):
         )
         (app / "tsconfig.json").write_text('{"compilerOptions":{"jsx":"react","allowJs":true}}')
     entry.write_text(source, encoding="utf8")
-    if name == "vue":
+    if name == "preact":
+        (app / "src/shared.js").write_text(COUNTER)
+    if vue_shared:
+        (app / "src/shared.js").write_text(
+            "import {isRef} from '@vue/composition-api';\n"
+            "export function label(x) { return isRef(x) ? x.value : x; }\n"
+        )
+        (app / "src/App.js").write_text(
+            "import * as Vue from 'vue'; import {label} from './shared.js';\n"
+            "export default {render(legacy){"
+            "const h = typeof legacy === 'function' ? legacy : Vue.h;"
+            "return h('main', label('Reforge sample'));}};"
+        )
+    elif name == "vue":
         (app / "src/App.js").write_text(
             "import { h } from 'vue'; export default {render(){return h('main','Reforge sample')}};"
         )
@@ -105,7 +143,7 @@ def verify(work, name, deps, source, target, project_wide=False):
         check=True,
         timeout=240,
     )
-    output = work / (name + "-out")
+    output = work / (app.name + "-out")
     args = [
         sys.executable,
         "-m",
@@ -121,7 +159,39 @@ def verify(work, name, deps, source, target, project_wide=False):
     ]
     if project_wide:
         args.extend(["--project-wide", "--entry", "src/main.jsx", "--entry", "src/admin.jsx"])
-    report = verify_stages(name, app, output, args, target - 1, target, target)
+    if name == "preact" or vue_shared:
+        args.append("--project-wide")
+    first = int(deps[name].split(".")[0])
+    report = verify_stages(name, app, output, args, first, target, target, direct=True)
+    if vue_shared:
+        final = json.loads((output / "upgrade.json").read_bytes())[-1]
+        stage = Path(final["path"])
+        assert "createApp(App)" in (stage / "src/main.js").read_text()
+        assert "from 'vue'" in (stage / "src/shared.js").read_text()
+        assert "src/App.js" in final["affected"]
+        lock = json.loads((stage / "package-lock.json").read_bytes())["packages"]
+        assert "node_modules/@vue/composition-api" not in lock
+        assert lock["node_modules/vue"]["version"] == "3.5.22"
+        report.update(source=deps, target=lock[""]["dependencies"], affected=final["affected"])
+        (work / "vue-shared-report.json").write_text(json.dumps(report, indent=2) + "\n")
+    if name == "preact":
+        base, final = json.loads((output / "upgrade.json").read_bytes())
+        stage = Path(final["path"])
+        assert (stage / "src/shared.js").read_text() == COUNTER.replace(
+            "preact-compat", "preact/compat"
+        )
+        assert (stage / "src/main.js").read_bytes() == entry.read_bytes()
+        lock = json.loads((stage / "package-lock.json").read_bytes())["packages"]
+        assert "node_modules/preact-compat" not in lock
+        assert lock["node_modules/preact"]["version"] == "10.26.4"
+        assert "src/main.js" in final["affected"]
+        report.update(
+            source=deps,
+            target=lock[""]["dependencies"],
+            affected=final["affected"],
+            states=json.loads((stage / "snapshot.json").read_bytes())["states"],
+        )
+        (work / "preact-report.json").write_text(json.dumps(report, indent=2) + "\n")
     if project_wide:
         base, final = json.loads((output / "upgrade.json").read_bytes())
         assert "src/service.js" in final["affected"]
@@ -149,7 +219,7 @@ def verify(work, name, deps, source, target, project_wide=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", type=Path)
-    parser.add_argument("--case", choices=["react", "vue", "project-wide"])
+    parser.add_argument("--case", choices=["react", "vue", "vue-shared", "preact", "project-wide"])
     args = parser.parse_args()
     work = args.work or Path(tempfile.mkdtemp(prefix="reforge-plugins-"))
     print(work, flush=True)
@@ -159,3 +229,7 @@ if __name__ == "__main__":
         verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19)
     if args.case in (None, "vue"):
         verify(work, "vue", {"vue": "2.7.16"}, VUE, 3)
+    if args.case in (None, "vue-shared"):
+        verify(work, "vue", {"vue": "2.6.14", "@vue/composition-api": "1.7.2"}, VUE, 3)
+    if args.case in (None, "preact"):
+        verify(work, "preact", {"preact": "8.5.3", "preact-compat": "3.19.0"}, PREACT, 10)

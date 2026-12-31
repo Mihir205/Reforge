@@ -37,6 +37,19 @@ Five more files produced previews across Material UI, React Component Util and M
 
 Run `python -m tests.release.coverage_replay` with the compiler fixture installed to reproduce the comparison. Use `--cache DIRECTORY` for previously downloaded archives. The command reads the 32 development repositories only. Keep the independent candidate pool separate.
 
+### Phase 3 cross-framework upgrades
+
+Reforge now exercises [Preact](tests/release/examples/preact-report.json) and [Vue shared modules](tests/release/examples/vue-shared-report.json) with npm and Chrome. Before installing the target framework, Reforge removes the legacy compatibility dependency from the staged project with scripts disabled for that removal. Strict peer dependency checks stay enabled. The checks compare browser output, inject a failing test, resume from the source version, roll back and replay the upgrade.
+
+For trusted, single-package npm apps matching the [tested versions](#cross-framework-validation), preview changes with these commands. Remove `--dry-run` to build and test in a separate output directory. Project scripts run on the host.
+
+```sh
+automigrate upgrade ./preact-app --framework preact --project-wide --target 10 --output ./preact-out --dry-run
+automigrate upgrade ./vue-app --framework vue --project-wide --target 3 --output ./vue-out --dry-run
+```
+
+These controlled examples leave the independent release requirements in place. Unsupported exports, custom plugin setup and unresolved dependencies still require review.
+
 ## Production readiness roadmap
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.
@@ -277,7 +290,7 @@ The second command runs npm and project scripts in separate copies. It updates i
 
 Only stages that pass build and test enter `stages/upgrade.json`. After a failure, inspect `failure.json` and the failed copy. Repeat the second command with `--resume` to retry from the last verified stage or with `--rollback-to 18` to select the React 18 checkpoint. Earlier and failed copies remain available. The source stays unchanged. Use a new output directory if you edit the source.
 
-The [React sample report](tests/release/project-wide.json) records a shared re-export, a service cycle, matching Chrome output, an injected React 19 test failure, recovery, rollback and replay. Run `python tests/release/plugin_paths.py --case project-wide` with npm and Chrome to reproduce. The test also checks the original source, configuration, manifest and lockfile against the restored checkpoint. Vue and Preact have planning tests and Preact has a simulated npm stage test. Full application verification for those two paths remains open.
+The [React sample report](tests/release/project-wide.json) records a shared re-export, a service cycle, matching Chrome output, an injected React 19 test failure, recovery, rollback and replay. Run `python tests/release/plugin_paths.py --case project-wide` with npm and Chrome to reproduce. The test also checks the original source, configuration, manifest and lockfile against the restored checkpoint. See the [cross-framework checks](#cross-framework-validation) for Vue and Preact.
 
 ### Phase 5 AI-assisted discovery for skipped imports
 
@@ -569,8 +582,11 @@ These are the release samples for single npm applications. The table describes t
 | [Angular Forms](tests/release/examples/forms-report.json) | Same five versions | Required field validation and form submission | Fail at 17, resume from 16, roll back to 19 and repeat 20 |
 | [React](tests/release/examples/react-report.json) | React and React DOM 18.3.1 → 19.2.4 | Compare rendered text after switching to createRoot | Fail at 19, resume from 18, roll back to 18 and repeat 19 |
 | [Vue](tests/release/examples/vue-report.json) | 2.7.16 → 3.5.22 | Compare rendered text after switching to createApp | Fail at 3, resume from 2, roll back to 2 and repeat 3 |
+| [Vue shared module](tests/release/examples/vue-shared-report.json) | 2.6.14 with @vue/composition-api 1.7.2 → 3.5.22 | Render a label through a shared isRef helper | Fail at 3, resume from 2, roll back to 2 and repeat 3 |
+| [Preact](tests/release/examples/preact-report.json) | 8.5.3 with preact-compat 3.19.0 → 10.26.4 | Click a shared component's button and verify Start changes to Updated | Fail at 10, resume from 8, roll back to 8 and repeat 10 |
+| [React multi-entry](tests/release/project-wide.json) | 18.3.1 → 19.2.4 | Check both mounts and the shared API | Fail at 19, resume from 18, roll back to 18 and repeat 19 |
 
-The [GitHub Actions workflow](.github/workflows/upgrade-validation.yml) runs the Python tests and four independent Windows browser jobs on pull requests, pushes to main and manual dispatch. Each browser job installs the package, builds each stage, runs its tests and compares snapshots. It checks the original files after each command. A failed stage must stay out of the validated history. Replay must produce a new copy with the same browser result. Each successful job uploads only its JSON report. Timings cover the first successful pass of each stage and exclude failed attempts and replay.
+The [GitHub Actions workflow](.github/workflows/upgrade-validation.yml) runs the Python tests and seven Windows browser jobs on pull requests, pushes to main and manual dispatch. Each browser job builds the sample, runs its tests and compares snapshots. A failed stage must stay out of the validated history. Replay must produce a new copy with the same browser result. Each successful job uploads its JSON report.
 
 To reproduce the checks, install the checkout and its compiler fixture below, then run these commands with Chrome available. Use fresh output directories outside the checkout. Replace the Node 18 directory with your local installation. The Angular examples are downloaded from the pinned upstream source and checked against reviewed hashes.
 
@@ -578,6 +594,7 @@ To reproduce the checks, install the checkout and its compiler fixture below, th
 python -m pytest -q
 python tests/release/upgrade_path.py --work ../angular-checks --node18 C:/tools/node18
 python tests/release/plugin_paths.py --work ../plugin-checks
+python tests/release/plugin_paths.py --case project-wide --work ../react-multi-checks
 ```
 
 Use `--case forms` or `--case toh-pt2` for one Angular example and `--case react` or `--case vue` for one plugin example. The injected failures are expected. A successful run exits with code zero and writes a fresh sample report in the work directory.

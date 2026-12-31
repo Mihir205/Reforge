@@ -100,8 +100,8 @@
         "analysis_error": 0
       },
       "controlled_rollback": {
-        "attempts": 1,
-        "passed": 1
+        "attempts": 2,
+        "passed": 2
       }
     },
     "react": {
@@ -186,8 +186,8 @@
         "analysis_error": 0
       },
       "controlled_rollback": {
-        "attempts": 0,
-        "passed": 0
+        "attempts": 1,
+        "passed": 1
       }
     }
   },

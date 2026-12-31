@@ -1,0 +1,42 @@
+{
+  "framework": "preact",
+  "sample": "preact",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 8,
+      "seconds": 4.03,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 10,
+      "seconds": 6.36,
+      "migrations": 2,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "b7bff8912edd5658ca5ffcc973d20dee933186cd0296475d2a5c9b27e4019d84",
+  "browser_match": true,
+  "injected_failure": 10,
+  "resumed_from": 8,
+  "rollback_to": 8,
+  "replay_browser_match": true,
+  "source": {
+    "preact": "8.5.3",
+    "preact-compat": "3.19.0"
+  },
+  "target": {
+    "preact": "10.26.4"
+  },
+  "affected": [
+    "src/main.js",
+    "src/shared.js"
+  ],
+  "states": [
+    "Start",
+    "Updated"
+  ]
+}

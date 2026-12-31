@@ -1,0 +1,39 @@
+{
+  "framework": "vue",
+  "sample": "vue-shared",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 2,
+      "seconds": 3.94,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 3,
+      "seconds": 6.81,
+      "migrations": 3,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "aa994900c965ed165f4ffcb785249aacac2d9d579c42abc6f5926d548ce629aa",
+  "browser_match": true,
+  "injected_failure": 3,
+  "resumed_from": 2,
+  "rollback_to": 2,
+  "replay_browser_match": true,
+  "source": {
+    "vue": "2.6.14",
+    "@vue/composition-api": "1.7.2"
+  },
+  "target": {
+    "vue": "3.5.22"
+  },
+  "affected": [
+    "src/App.js",
+    "src/main.js",
+    "src/shared.js"
+  ]
+}

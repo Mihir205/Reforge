@@ -176,11 +176,29 @@ class ProjectUpgrade(NpmUpgrade):
         self.details = {"migrations": []}
         if not initial:
             changes, self.details = self.prepare(folder, major)
+            # Remove obsolete peer constraints while the staged manifest still
+            # declares the compatible source version. Keep strict npm checks.
+            removed = self.packages[min(self.packages)].keys() - self.packages[major].keys()
+            if removed:
+                self.npm(
+                    folder,
+                    env,
+                    "uninstall",
+                    *sorted(removed),
+                    "--package-lock-only",
+                    "--ignore-scripts",
+                    "--no-audit",
+                    "--no-fund",
+                )
             for name, text in changes.items():
                 self.expected[name] = text.encode("utf8")
                 (folder / name).write_bytes(self.expected[name])
         versions = super().install(folder, major, initial, env)
         lock = read(folder / "package-lock.json")["packages"]
+        if not initial:
+            for package in removed:
+                if "node_modules/" + package in lock:
+                    raise ValueError(f"Legacy dependency remains in lockfile: {package}")
         for name, version in versions.items():
             if lock["node_modules/" + name]["version"] != version:
                 raise ValueError(f"Lock mismatch for {name}")

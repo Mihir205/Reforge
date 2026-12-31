@@ -7,6 +7,30 @@ from pathlib import Path
 import pytest
 
 
+@pytest.mark.parametrize(
+    "sample,framework,source,target,legacy",
+    [
+        ("preact", "preact", "8.5.3", "10.26.4", "preact-compat"),
+        ("vue-shared", "vue", "2.6.14", "3.5.22", "@vue/composition-api"),
+    ],
+)
+def test_shared_module_reports(sample, framework, source, target, legacy):
+    path = Path(__file__).parent / "release/examples" / f"{sample}-report.json"
+    data = json.loads(path.read_bytes())
+    assert data["framework"] == framework and data["sample"] == sample
+    assert data["source"][framework] == source and legacy in data["source"]
+    assert data["target"] == {framework: target}
+    first, last = int(source.split(".")[0]), int(target.split(".")[0])
+    assert [stage["major"] for stage in data["stages"]] == [first, last]
+    assert all(stage["build"] == stage["test"] == "passed" for stage in data["stages"])
+    assert data["injected_failure"] == last
+    assert data["resumed_from"] == data["rollback_to"] == first
+    assert data["input_unchanged"] and data["browser_match"] and data["replay_browser_match"]
+    assert {"src/shared.js", "src/main.js"} <= set(data["affected"])
+    if framework == "preact":
+        assert data["states"] == ["Start", "Updated"]
+
+
 @pytest.fixture
 def harness(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parent / "release"))

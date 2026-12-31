@@ -198,7 +198,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sample: [toh-pt2, forms, react, vue, project-wide]
+        sample: [toh-pt2, forms, react, vue, vue-shared, preact, project-wide]
     steps:
       - uses: actions/checkout@v4
         with:

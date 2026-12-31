@@ -271,6 +271,8 @@ def production_report(rows):
     if len(rows) < 30:
         result["blockers"].append("Fewer than 30 projects")
     for key, framework in result["frameworks"].items():
+        if not framework["controlled_rollback"]["attempts"]:
+            result["blockers"].append(f"{key}: missing controlled rollback evidence")
         count = framework["held_out"]["projects"]
         if not count:
             result["blockers"].remove(f"{key}: no held-out changes")

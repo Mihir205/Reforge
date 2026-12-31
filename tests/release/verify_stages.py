@@ -15,7 +15,8 @@ def source_hashes(root):
     }
 
 
-def verify_stages(framework, root, output, args, first, target, fail_at=None):
+def verify_stages(framework, root, output, args, first, target, fail_at=None, *, direct=False):
+    majors = [first, target] if direct else list(range(first, target + 1))
     original = source_hashes(root)
     history = output / "upgrade.json"
     failure = output / "failure.json"
@@ -41,14 +42,14 @@ def verify_stages(framework, root, output, args, first, target, fail_at=None):
         error = json.loads(failure.read_bytes())
         assert (error["major"], error["stage"]) == (fail_at, "test")
         prior = json.loads(history.read_bytes())
-        assert [r["major"] for r in prior] == list(range(first, fail_at))
+        assert [r["major"] for r in prior] == majors[: majors.index(fail_at)]
         run("--resume")
     else:
         prior = []
         run()
     rows = json.loads(history.read_bytes())
     assert rows[: len(prior)] == prior and not failure.exists()
-    assert [r["major"] for r in rows] == list(range(first, target + 1))
+    assert [r["major"] for r in rows] == majors
     assert all(r["migrations"] for r in rows[1:])
     snapshots = [(Path(r["path"]) / "snapshot.json").read_bytes() for r in rows]
     assert len(set(snapshots)) == 1, "Browser output changed"
@@ -73,7 +74,7 @@ def verify_stages(framework, root, output, args, first, target, fail_at=None):
         rollback_to=None,
     )
     if fail_at:
-        run("--rollback-to", str(target - 1))
+        run("--rollback-to", str(majors[-2]))
         assert json.loads(history.read_bytes()) == rows[:-1]
         run("--resume")
         replay = json.loads(history.read_bytes())
@@ -81,7 +82,7 @@ def verify_stages(framework, root, output, args, first, target, fail_at=None):
         assert replay[-1]["path"] != rows[-1]["path"]
         assert (Path(replay[-1]["path"]) / "snapshot.json").read_bytes() == snapshots[0]
         assert not failure.exists()
-        report.update(rollback_to=target - 1, replay_browser_match=True)
+        report.update(rollback_to=majors[-2], replay_browser_match=True)
     path = root.parent / (root.name + "-report.json")
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     return report

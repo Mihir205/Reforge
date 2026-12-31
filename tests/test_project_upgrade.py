@@ -139,6 +139,15 @@ def test_preact_stages(tmp_path, monkeypatch):
     (root / "src/api.js").write_text("export {Component} from 'preact-compat';")
 
     def simulate_npm(folder, env, command, *args):
+        if command == "uninstall":
+            assert args[0] == "preact-compat"
+            assert "--package-lock-only" in args and "--ignore-scripts" in args
+            assert env["npm_config_strict_peer_deps"] == "true"
+            assert (
+                json.loads((folder / "package.json").read_bytes())["dependencies"]["preact"]
+                == "8.5.3"
+            )
+            return
         if command == "run":
             return
         deps = json.loads((folder / "package.json").read_bytes())["dependencies"]
