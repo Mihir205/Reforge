@@ -4,6 +4,23 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
+## Final production readiness roadmap
+
+**Release remains blocked.** The [baseline](tests/release/readiness.json) covers 32 development repositories. Of 689 matching files, 345 produced previews and 344 need review. Verified migration coverage is still unknown. The current release is 0.4.0.
+
+Plan for **12 weeks (360 hours)** at 30 hours per week for one developer. Allow another 4–8 weeks for major compatibility issues. The release decision depends on the evidence below.
+
+| Phase | Timeline | Work and completion criteria |
+| --- | --- | --- |
+| 1. Independent real-world validation | Weeks 1–2 · 60 hours | Reserve 40 unseen open-source projects, ten each for Angular, React, Vue and Preact. Pin source revisions and checksums, exclude prior development projects, define eligible cases and record baseline results by framework. Track incorrect edits, misses, failures and cases awaiting verification. |
+| 2. Improve migration coverage | Weeks 3–5 · 90 hours | Classify the 344 development files awaiting review. Expand AST rules and automatic rule generation for complex imports, dependencies and project layouts. Add negative tests for unnecessary changes. Target at least 90% verified coverage of eligible cases. |
+| 3. Complete cross-framework migration | Weeks 6–7 · 60 hours | Complete Preact upgrades and improve Angular, React and Vue. Coordinate dependency, configuration and lockfile changes across modules and shared libraries. Demonstrate working builds before and after migration for all four frameworks. |
+| 4. Verify application behaviour | Weeks 8–9 · 60 hours | Run existing test suites and compare rendering, navigation, forms and API interactions. Investigate visual changes and runtime errors. Inject failures and verify recovery, rollback, replay and unchanged inputs on independent applications. |
+| 5. Strengthen security and reliability | Weeks 10–11 · 60 hours | Isolate all supported migration workflows for untrusted projects. Restrict commands and AI operations, test crash recovery and improve diagnostics. Compare initial and incremental runtime and peak memory at 50,000 and 100,000 files. |
+| 6. Validate and release v1.0 | Week 12 · 30 hours | Rerun regression and independent checks across at least 72 distinct repositories overall. Verify clean installation, documentation, GitHub Actions and distribution packages. Require all preceding checks and zero known critical regressions. Publish v1.0.0 only on success. Otherwise publish the outstanding blockers. |
+
+Freeze eligibility and expected outcomes before scoring. Divide verified migrations by all eligible cases, including unsupported cases and failures in the denominator. Report previews separately. Use development examples for tuning and replace any independent project used to design a fix before scoring the release.
+
 ## Production readiness roadmap
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.
