@@ -2,6 +2,7 @@ import {createRequire} from 'node:module';
 import {readFileSync,realpathSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require(require.resolve('playwright-core',{paths:[process.argv[2]]}));
@@ -20,6 +21,8 @@ try {
   const ctx=await browser.newContext({viewport:{width:plan.width,height:800},
     serviceWorkers:'block',offline:true,locale:'en-US',timezoneId:'UTC'});
   const errors=[];
+  const api=plan.api ?? [];
+  let checked=0;
   await ctx.route('**/*',async route=>{
     const req=route.request();
     const url=new URL(req.url());
@@ -30,6 +33,29 @@ try {
         return route.fulfill({contentType:'text/css',body:''});
       errors.push('Unexpected remote resource: '+req.resourceType());
       return route.abort();
+    }
+    if(api.length && ['xhr','fetch'].includes(req.resourceType())){
+      const expected=api[checked];
+      const reject=reason=>{
+        errors.push('API request '+(checked+1)+': '+reason);
+        return route.abort();
+      };
+      if(!expected) return reject('unexpected extra request');
+      if(req.method()!==expected.method || url.pathname+url.search!==expected.path)
+        return reject('method or path mismatch');
+      const body=req.postData();
+      if(expected.body===null){
+        if(body!==null) return reject('unexpected body');
+      } else {
+        if(!/^application\/json(?:;|$)/i.test(req.headers()['content-type'] ?? ''))
+          return reject('expected JSON content type');
+        try {
+          if(!isDeepStrictEqual(JSON.parse(body),expected.body)) return reject('body mismatch');
+        } catch {return reject('invalid JSON');}
+      }
+      checked++;
+      return route.fulfill({status:expected.status,contentType:'application/json',
+        body:JSON.stringify(expected.response)});
     }
     try {
       const file=realpathSync(path.join(root,url.pathname==='/'?'index.html':decodeURIComponent(url.pathname)));
@@ -64,8 +90,20 @@ try {
     if(step.action==='fill') await el.fill(step.value);
     else if(step.action==='click') await el.click();
     else if(step.action==='hover') await el.hover();
-    else await el.waitFor({state:'visible'});
+    else {
+      await el.waitFor({state:'visible'});
+      if(step.expect_text!=null){
+        const deadline=Date.now()+6000;
+        while(await el.innerText({timeout:6000})!==step.expect_text){
+          if(errors.length || Date.now()>=deadline)
+            throw Error(errors[0] ?? 'Expected text mismatch at step '+states.length);
+          await page.waitForTimeout(50);
+        }
+      }
+    }
     await snapshot();
   }
-  process.stdout.write(JSON.stringify({chrome:browser.version(),states}));
+  if(checked!==api.length) throw Error('Missing API request '+(checked+1));
+  process.stdout.write(JSON.stringify({chrome:browser.version(),states,
+    ...(api.length ? {api_checks:checked} : {})}));
 } finally {await browser.close();}

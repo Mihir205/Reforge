@@ -50,6 +50,34 @@ automigrate upgrade ./vue-app --framework vue --project-wide --target 3 --output
 
 These controlled examples leave the independent release requirements in place. Unsupported exports, custom plugin setup and unresolved dependencies still require review.
 
+### Phase 4 browser and API verification
+
+Use `--browser-check` with a trusted app and a static `dist/index.html` build as described in the [browser setup](#production-phase-3-browser-verification). The following plan enters a synthetic item, submits the form and waits for confirmation.
+
+```json
+{
+  "ready": "form",
+  "api": [
+    {
+      "method": "POST",
+      "path": "/api/items",
+      "body": {"name": "Apples"},
+      "status": 201,
+      "response": {"message": "Saved Apples"}
+    }
+  ],
+  "steps": [
+    {"action": "fill", "selector": "input", "value": "Apples"},
+    {"action": "click", "selector": "button"},
+    {"action": "wait", "selector": "output", "expect_text": "Saved Apples"}
+  ]
+}
+```
+
+With a nonempty `api` list, Chrome intercepts same-origin fetch and XMLHttpRequest calls in order. Each request must match the method, path including query string and optional JSON object body. The browser receives the supplied JSON response offline. Missing, extra or mismatched requests fail verification. Use up to 50 exchanges of 64 KiB each. The `expect_text` field checks exact visible text on a wait step. Use synthetic data and keep credentials out of plans.
+
+The [React form report](tests/release/examples/react-api-report.json) covers rendering, form state, a POST request, confirmation and hash navigation. An injected wrong payload blocked React 19 after the build and app tests passed. React 18 stayed active. A clean retry, rollback and replay matched all four browser snapshots. Run `python tests/release/plugin_paths.py --case react-api` with npm, Chrome and the compiler fixture to reproduce. This controlled check uses a simulated API. Independent application tests and live backend behaviour remain unverified.
+
 ## Production readiness roadmap
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.
@@ -585,8 +613,9 @@ These are the release samples for single npm applications. The table describes t
 | [Vue shared module](tests/release/examples/vue-shared-report.json) | 2.6.14 with @vue/composition-api 1.7.2 → 3.5.22 | Render a label through a shared isRef helper | Fail at 3, resume from 2, roll back to 2 and repeat 3 |
 | [Preact](tests/release/examples/preact-report.json) | 8.5.3 with preact-compat 3.19.0 → 10.26.4 | Click a shared component's button and verify Start changes to Updated | Fail at 10, resume from 8, roll back to 8 and repeat 10 |
 | [React multi-entry](tests/release/project-wide.json) | 18.3.1 → 19.2.4 | Check both mounts and the shared API | Fail at 19, resume from 18, roll back to 18 and repeat 19 |
+| [React API form](tests/release/examples/react-api-report.json) | 18.3.1 → 19.2.4 | Check form input, request body, confirmation and navigation | Reject a wrong payload at 19, resume, roll back to 18 and repeat 19 |
 
-The [GitHub Actions workflow](.github/workflows/upgrade-validation.yml) runs the Python tests and seven Windows browser jobs on pull requests, pushes to main and manual dispatch. Each browser job builds the sample, runs its tests and compares snapshots. A failed stage must stay out of the validated history. Replay must produce a new copy with the same browser result. Each successful job uploads its JSON report.
+The [GitHub Actions workflow](.github/workflows/upgrade-validation.yml) runs the Python tests and eight Windows browser jobs on pull requests, pushes to main and manual dispatch. Each browser job builds the sample, runs its tests and compares snapshots. A failed stage must stay out of the validated history. Replay must produce a new copy with the same browser result. Each successful job uploads its JSON report.
 
 To reproduce the checks, install the checkout and its compiler fixture below, then run these commands with Chrome available. Use fresh output directories outside the checkout. Replace the Node 18 directory with your local installation. The Angular examples are downloaded from the pinned upstream source and checked against reviewed hashes.
 

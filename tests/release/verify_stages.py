@@ -15,32 +15,51 @@ def source_hashes(root):
     }
 
 
-def verify_stages(framework, root, output, args, first, target, fail_at=None, *, direct=False):
+def verify_stages(
+    framework,
+    root,
+    output,
+    args,
+    first,
+    target,
+    fail_at=None,
+    *,
+    direct=False,
+    browser_failure=False,
+):
     majors = [first, target] if direct else list(range(first, target + 1))
     original = source_hashes(root)
     history = output / "upgrade.json"
     failure = output / "failure.json"
     env = dict(os.environ)
     env.pop("REFORGE_FAIL_MAJOR", None)
+    env.pop("REFORGE_FAIL_BROWSER", None)
+    flag = "REFORGE_FAIL_BROWSER" if browser_failure else "REFORGE_FAIL_MAJOR"
 
     def run(*flags, fail=False):
         result = subprocess.run(
             [*args, *flags],
             timeout=1800,
-            env=env | ({"REFORGE_FAIL_MAJOR": str(fail_at)} if fail else {}),
+            env=env | ({flag: str(fail_at)} if fail else {}),
+            stderr=subprocess.PIPE if fail and browser_failure else None,
         )
         assert source_hashes(root) == original, "Input project changed"
         if not fail:
             result.check_returncode()
         else:
             assert result.returncode, "Injected test failure was ignored"
+            if browser_failure:
+                assert b"API request 1: body mismatch" in result.stderr, result.stderr
 
     run("--dry-run")
     assert not output.exists()
     if fail_at:
         run(fail=True)
         error = json.loads(failure.read_bytes())
-        assert (error["major"], error["stage"]) == (fail_at, "test")
+        assert (error["major"], error["stage"]) == (
+            fail_at,
+            "browser" if browser_failure else "test",
+        )
         prior = json.loads(history.read_bytes())
         assert [r["major"] for r in prior] == majors[: majors.index(fail_at)]
         run("--resume")
@@ -81,6 +100,9 @@ def verify_stages(framework, root, output, args, first, target, fail_at=None, *,
         assert replay[:-1] == rows[:-1] and replay[-1]["major"] == target
         assert replay[-1]["path"] != rows[-1]["path"]
         assert (Path(replay[-1]["path"]) / "snapshot.json").read_bytes() == snapshots[0]
+        if browser_failure:
+            assert rows[0]["browser"] == rows[-1]["browser"] == replay[-1]["browser"]
+            report.update(browser=rows[0]["browser"], failure_stage="browser")
         assert not failure.exists()
         report.update(rollback_to=majors[-2], replay_browser_match=True)
     path = root.parent / (root.name + "-report.json")

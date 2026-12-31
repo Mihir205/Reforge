@@ -1,0 +1,50 @@
+{
+  "framework": "react",
+  "sample": "react-api",
+  "input_unchanged": true,
+  "stages": [
+    {
+      "major": 18,
+      "seconds": 5.25,
+      "migrations": 0,
+      "build": "passed",
+      "test": "passed"
+    },
+    {
+      "major": 19,
+      "seconds": 5.61,
+      "migrations": 1,
+      "build": "passed",
+      "test": "passed"
+    }
+  ],
+  "browser_sha256": "aa994900c965ed165f4ffcb785249aacac2d9d579c42abc6f5926d548ce629aa",
+  "browser_match": true,
+  "injected_failure": 19,
+  "resumed_from": 18,
+  "rollback_to": 18,
+  "browser": {
+    "chrome": "159.0.8154.113",
+    "states": [
+      {
+        "page": "94281c562d44fa048697ee8510e756042af8317d390a1617f2f5ea3a3f475996",
+        "visual": "6dbda8cac1e1301ee7f20c13bbfcfb35a95acdfde7571c2300f7acc61d14eba7"
+      },
+      {
+        "page": "8426fcef96355a33d8ac13d87cbed4c18db6f8e5fab555573e70c04c41186bc6",
+        "visual": "6208372039f41d4b423eb594eaf41547f0faa63f77cc7c615277f406927a9ba1"
+      },
+      {
+        "page": "32f23cb7e8fd0532ca242f61f5df083042b3cafaf3281ec1dec0937016262a8b",
+        "visual": "fbe014d469e8a22448d95ba361626eea1efcb189a0f340dfd9d463e3de9f444e"
+      },
+      {
+        "page": "32f23cb7e8fd0532ca242f61f5df083042b3cafaf3281ec1dec0937016262a8b",
+        "visual": "fbe014d469e8a22448d95ba361626eea1efcb189a0f340dfd9d463e3de9f444e"
+      }
+    ],
+    "api_checks": 1
+  },
+  "failure_stage": "browser",
+  "replay_browser_match": true
+}

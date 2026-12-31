@@ -143,8 +143,8 @@
         "analysis_error": 0
       },
       "controlled_rollback": {
-        "attempts": 2,
-        "passed": 2
+        "attempts": 3,
+        "passed": 3
       }
     },
     "preact": {

@@ -73,6 +73,78 @@ def test_plan_guards(tmp_path):
     assert result.exit_code and "BrowserPlan" in result.output
 
 
+def test_api_guards_and_legacy_plan():
+    old = BrowserPlan.model_validate(FLOW)
+    assert json.loads(old.wire_json()) == {
+        **FLOW,
+        "width": 1000,
+        "placeholder_assets": False,
+        "steps": [dict(value=None) | s for s in FLOW["steps"]],
+    }
+    get = dict(method="GET", path="/api/items", response=[])
+    for override in (
+        {"method": "TRACE"},
+        {"body": {}},
+        {"path": "//remote"},
+        {"path": "/api#x"},
+        {"status": 302},
+        {"status": 204},
+        {"response": "x" * 65536},
+    ):
+        with pytest.raises(ValueError):
+            BrowserPlan(**FLOW, api=[get | override])
+    with pytest.raises(ValueError, match="Text assertions"):
+        BrowserPlan(ready="body", steps=[dict(action="click", selector="a", expect_text="ok")])
+    with pytest.raises(ValueError, match="API request count"):
+        compare({"api_checks": 2}, {"api_checks": 1})
+
+
+def test_api_recovery_report():
+    path = Path(__file__).parent / "release/examples/react-api-report.json"
+    report = json.loads(path.read_bytes())
+    assert report["failure_stage"] == "browser" and report["injected_failure"] == 19
+    assert report["resumed_from"] == report["rollback_to"] == 18
+    assert report["input_unchanged"] and report["replay_browser_match"]
+    assert report["browser"]["api_checks"] == 1
+    states = report["browser"]["states"]
+    assert len(states) == 4 and states[0] != states[1] and states[1] != states[-1]
+    assert "Apples" not in json.dumps(report)
+
+
+@pytest.mark.skipif(os.getenv("REFORGE_BROWSER_TESTS") != "1", reason="Requires Chrome")
+def test_offline_api_sequence(tmp_path):
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    html = dist / "index.html"
+    html.write_text("""<button>Load</button><output>Idle</output><script>
+      document.querySelector('button').onclick = async () => {
+        const data = await fetch('/api/list?q=1').then(r => r.json());
+        const saved = await fetch('/api/save', {method:'POST',
+          headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+        document.querySelector('output').innerText = (await saved.json()).text;
+      };
+    </script>""")
+    get = dict(method="GET", path="/api/list?q=1", response={"x": 1, "y": 2})
+    post = dict(method="POST", path="/api/save", body={"y": 2, "x": 1}, response={"text": "Done"})
+    steps = [
+        dict(action="click", selector="button"),
+        dict(action="wait", selector="output", expect_text="Done"),
+    ]
+
+    def run(api):
+        return capture(tmp_path, BrowserPlan(ready="button", steps=steps, api=api))
+
+    assert run([get, post])["api_checks"] == 2
+    for expected, message in (
+        ([post, get], "method or path mismatch"),
+        ([get], "unexpected extra request"),
+        ([get, post, get], "Missing API request 3"),
+        ([get, post | {"body": {"x": 3}}], "body mismatch"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            run(expected)
+
+
 def test_state_mismatches():
     initial = dict(page="a", visual="b")
     baseline = dict(chrome="one", states=[initial])

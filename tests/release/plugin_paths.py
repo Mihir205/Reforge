@@ -15,6 +15,42 @@ import ReactDOM from 'react-dom';
 function App() { return <main>Reforge sample</main>; }
 ReactDOM.render(<App/>, document.getElementById('app'));
 """
+REACT_API = """import React from 'react';
+import ReactDOM from 'react-dom';
+function App() {
+  const [message, setMessage] = React.useState('Ready');
+  async function save(event) {
+    event.preventDefault();
+    const name = event.currentTarget.elements.itemName.value;
+    const response = await fetch('/api/items', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:window.badRequest ? 'wrong' : name})
+    });
+    setMessage((await response.json()).message);
+    location.hash = 'saved';
+  }
+  return <><main>Reforge sample</main><form onSubmit={save}>
+    <input name="itemName"/><button>Save</button></form><output>{message}</output></>;
+}
+ReactDOM.render(<App/>, document.getElementById('app'));
+"""
+API_FLOW = {
+    "ready": "form",
+    "api": [
+        dict(
+            method="POST",
+            path="/api/items",
+            body={"name": "Apples"},
+            status=201,
+            response={"message": "Saved Apples"},
+        )
+    ],
+    "steps": [
+        dict(action="fill", selector="input", value="Apples"),
+        dict(action="click", selector="button"),
+        dict(action="wait", selector="output", expect_text="Saved Apples"),
+    ],
+}
 VUE = """import Vue from 'vue';
 import App from './App.js';
 new Vue({ render: h => h(App) }).$mount('#app');
@@ -68,7 +104,8 @@ if ((deps.react || deps.vue || deps.preact).split('.')[0] === process.env.REFORG
 
 def verify(work, name, deps, source, target, project_wide=False):
     vue_shared = name == "vue" and "@vue/composition-api" in deps
-    app = work / ("vue-shared" if vue_shared else name)
+    api_check = source == REACT_API
+    app = work / ("react-api" if api_check else "vue-shared" if vue_shared else name)
     (app / "src").mkdir(parents=True)
     entry = app / ("src/main.jsx" if name == "react" else "src/main.js")
     if project_wide:
@@ -129,6 +166,16 @@ def verify(work, name, deps, source, target, project_wide=False):
         pkg["scripts"]["build"] = (
             "esbuild app=src/main.jsx admin=src/admin.jsx --bundle --jsx=automatic --outdir=dist"
         )
+    if api_check:
+        (work / "flow.json").write_text(json.dumps(API_FLOW))
+        (app / "index.cjs").write_text(
+            "const bad = require('./package.json').dependencies.react.split('.')[0] "
+            "=== process.env.REFORGE_FAIL_BROWSER;"
+            "require('fs').writeFileSync('dist/index.html',"
+            "'<div id=app></div><script>window.badRequest='+bad+'</script>"
+            "<script src=/app.js></script>');"
+        )
+        pkg["scripts"]["build"] += " --minify && node index.cjs"
     (app / "package.json").write_text(json.dumps(pkg))
     subprocess.run(
         [
@@ -162,7 +209,11 @@ def verify(work, name, deps, source, target, project_wide=False):
     if name == "preact" or vue_shared:
         args.append("--project-wide")
     first = int(deps[name].split(".")[0])
-    report = verify_stages(name, app, output, args, first, target, target, direct=True)
+    if api_check:
+        args.extend(["--browser-check", str(work / "flow.json")])
+    report = verify_stages(
+        name, app, output, args, first, target, target, direct=True, browser_failure=api_check
+    )
     if vue_shared:
         final = json.loads((output / "upgrade.json").read_bytes())[-1]
         stage = Path(final["path"])
@@ -219,7 +270,9 @@ def verify(work, name, deps, source, target, project_wide=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", type=Path)
-    parser.add_argument("--case", choices=["react", "vue", "vue-shared", "preact", "project-wide"])
+    parser.add_argument(
+        "--case", choices=["react", "react-api", "vue", "vue-shared", "preact", "project-wide"]
+    )
     args = parser.parse_args()
     work = args.work or Path(tempfile.mkdtemp(prefix="reforge-plugins-"))
     print(work, flush=True)
@@ -227,6 +280,8 @@ if __name__ == "__main__":
         verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19, True)
     if args.case in (None, "react"):
         verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT, 19)
+    if args.case in (None, "react-api"):
+        verify(work, "react", {"react": "18.3.1", "react-dom": "18.3.1"}, REACT_API, 19)
     if args.case in (None, "vue"):
         verify(work, "vue", {"vue": "2.7.16"}, VUE, 3)
     if args.case in (None, "vue-shared"):
