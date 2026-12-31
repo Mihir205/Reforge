@@ -21,6 +21,12 @@ from automigrate.upgrades import run_stages
 @click.option("--node18", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--dry-run", is_flag=True)
 @click.option(
+    "--entry",
+    "entries",
+    multiple=True,
+    help="Project-relative React or Vue mount. Repeat for multiple entries.",
+)
+@click.option(
     "--project-wide", is_flag=True, help="Coordinate pinned React, Vue or Preact changes."
 )
 @click.option(
@@ -44,11 +50,14 @@ def upgrade(
     rollback,
     model,
     project_wide,
+    entries,
 ):
     """Upgrade a trusted npm workspace in a separate output directory."""
     try:
         if sum((dry_run, resume, rollback is not None)) > 1:
             raise ValueError("Choose only one of dry-run, resume or rollback")
+        if entries and not project_wide:
+            raise ValueError("--entry requires --project-wide")
         if project_wide and framework not in ("react", "vue", "preact"):
             raise ValueError("Project-wide upgrades support React, Vue and Preact")
         if framework == "angular":
@@ -61,7 +70,7 @@ def upgrade(
             if project_wide:
                 from automigrate.adapters.project_upgrade import ProjectUpgrade
 
-                adapter = ProjectUpgrade(framework)
+                adapter = ProjectUpgrade(framework, entries=entries, target_major=target)
             elif framework == "preact":
                 raise ValueError("Preact requires --project-wide")
             else:

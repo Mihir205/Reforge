@@ -1,0 +1,268 @@
+{
+  "url": "https://codeload.github.com/john-smilga/react-projects/tar.gz/181d6adf89c8c61c72a0b8c5c1a8ad6af15e6d19",
+  "sha256": "5ebf3c677e3c488375c7c547befd4e3143b1562991c37a6362efaedbe1ed23bb",
+  "tooling": "controlled esbuild 0.25.10",
+  "browser_verified": false,
+  "apps": [
+    {
+      "app": "01-birthday-reminder",
+      "source_sha256": "f5b458766a5938323454998a5ebe70f4da0afe902fd7fe4fed8b5448f4003e9e",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 909928,
+          "lock_sha256": "9120e6bf5b0102b6a3cacd6c0b8d2d3cef64cc2622a8f233a1770eccd758e377",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1100518,
+          "lock_sha256": "f6e4a60836ee9e2cb415689e9a009b029fb820bfc0b77628d9a5c4bff2872879",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "03-reviews",
+      "source_sha256": "be423dbd23da2f9aab3eb3e121ca2deb873647cc0b9aa4ebe76b46bb4c05d652",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 916311,
+          "lock_sha256": "e294c0785c004721a05dc2c0b3a21963eb826754f3af66c4579f2ee48a1b52f2",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1106882,
+          "lock_sha256": "e19c11f20704b572372e102eb55cb524f0ef0aacc50a772996979148534ae3a9",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "04-accordion",
+      "source_sha256": "498efad4adce713e08f467f589ea4e49906f483b34f7578a5c6da1798618cf87",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 914097,
+          "lock_sha256": "6e10d4a538105ea7a9df3f791680e09428f62923e70bb5c2b206a046542d348d",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1104593,
+          "lock_sha256": "eebc86b3f62b2242a50b4876232dba190b8b889deb1eb9446c3dd59c4483594f",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "05-menu",
+      "source_sha256": "c8f08bbd1944f5007529ae7d59f283f5418297eb6df1f421c5877d0b16ffaa36",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 912824,
+          "lock_sha256": "f1a3f3a6fae1c39bbd87e1dac485484728ee9f344e4a66a3651a868b2e5ae445",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1103511,
+          "lock_sha256": "423548b97bd99915c822f3866291a48ea8adf3fad68cb39ae0ced726f8856791",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "07-slider",
+      "source_sha256": "84992e660376b75fbfed08084fd438931a35eec087a9d08113c6521afb834909",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 915429,
+          "lock_sha256": "39cc502bfc9fb2cc9cf0a5e180ada810b25d69c21ae41536afdd5d3dd1c83976",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1106053,
+          "lock_sha256": "fa0b0dc8fabeb4e1868b61d52223fd99bdaf2d4160b36b25592c889e5f2a715f",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "08-lorem-ipsum",
+      "source_sha256": "09763617393f56e66b0be05e672f9a1ecb730806172c1e9bc1589bbd89ff7adb",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 913692,
+          "lock_sha256": "113f2f999d5e1c276cb94d4f5512cf6dfb4fb04d31746ba06dd63116c1462137",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1104175,
+          "lock_sha256": "932334bc533639091bcdcfa3877f18ac6ebb879dba028748bd6240576bfc9ea8",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "10-grocery-bud",
+      "source_sha256": "3a1dcac6d5df81822ec26f3f5961991037ca08d006ec32bcfd8ae03277166145",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 916362,
+          "lock_sha256": "ab663c295045d43d4e40ab7c4a8ab84a07e6f1e1ff3316d2d0a82090d40a7eab",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1107152,
+          "lock_sha256": "e428e0d2830b98d7c2b1e557c051cf47d9454a51aa877717c14edd3375162496",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "11-navbar",
+      "source_sha256": "4892caf29a6ec4a2bc41da6b04ee454956280efc480de33f04607da000c2dbdb",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 917037,
+          "lock_sha256": "6ee19c699bed57c67ad5658741f8218851d983793cf069b527c14001d195f487",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1107565,
+          "lock_sha256": "86686fc2fe65510fe2ca1097ae1937364fcd7184f143118b7142a7761261d225",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "12-sidebar-modal",
+      "source_sha256": "07352075e0799250d465374f9b259877eb3e648324a4f754685504e0f8393ce2",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 924061,
+          "lock_sha256": "98058589b4faf0526fa1b402595397af981b9bba641a56cfdc5e8996c4648123",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1114803,
+          "lock_sha256": "fed62476bbd9d07c56fee08507c12b2dba666f5284d81fe435099dbb9a07d9e7",
+          "bundle_check": "passed"
+        }
+      ]
+    },
+    {
+      "app": "13-stripe-submenus",
+      "source_sha256": "65576eb30860bf84d9f6b8aba18937693d5880adf328aba9cdad37076cf8adee",
+      "changed": [
+        "package-lock.json",
+        "package.json",
+        "src/index.js",
+        "tsconfig.json"
+      ],
+      "html_and_css_checked": true,
+      "original_unchanged": true,
+      "builds": [
+        {
+          "version": "16.14.0",
+          "bundle_bytes": 922438,
+          "lock_sha256": "ffb1a871374f0d22388ff7ebcca29126be43512d68b3ee2262d63fe0ca71b01c",
+          "bundle_check": "passed"
+        },
+        {
+          "version": "18.3.1",
+          "bundle_bytes": 1113562,
+          "lock_sha256": "021e2308ac47b7839fcdf8f22a1cf60b783b506445b41b3d0ca276c143e3c14f",
+          "bundle_check": "passed"
+        }
+      ]
+    }
+  ]
+}

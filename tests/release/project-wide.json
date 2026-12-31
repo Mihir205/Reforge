@@ -5,15 +5,15 @@
   "stages": [
     {
       "major": 18,
-      "seconds": 5.36,
+      "seconds": 5.77,
       "migrations": 0,
       "build": "passed",
       "test": "passed"
     },
     {
       "major": 19,
-      "seconds": 7.53,
-      "migrations": 4,
+      "seconds": 6.84,
+      "migrations": 5,
       "build": "passed",
       "test": "passed"
     }
@@ -25,6 +25,7 @@
   "rollback_to": 18,
   "replay_browser_match": true,
   "affected": [
+    "src/admin.jsx",
     "src/api.js",
     "src/main.jsx",
     "src/service.js",
@@ -37,6 +38,10 @@
     ]
   ],
   "changes": [
+    {
+      "file": "src/admin.jsx",
+      "operation": "mount"
+    },
     {
       "file": "src/main.jsx",
       "operation": "mount"

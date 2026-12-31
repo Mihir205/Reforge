@@ -43,6 +43,22 @@ The replay produced **341 previews from 650 matching files**. The original 327 o
 
 Run `python -m tests.release.production_coverage` to replay the pinned sources. Pass `--cache DIRECTORY` to reuse downloaded archives. Run `python -m pytest tests/test_production_coverage.py` with `REFORGE_BROWSER_TESTS=1` for the Angular checkbox interaction check and `python -m tests.release.import_forms` for nine controlled browser examples. These checks do not establish application-level behaviour for the 14 new previews.
 
+### Production Phase 2 application builds
+
+The [application build report](tests/release/application-builds.json) covers **10 distinct React example apps from one [open-source collection](https://github.com/john-smilga/react-projects/tree/181d6adf89c8c61c72a0b8c5c1a8ad6af15e6d19)**. All ten built on React 16.14.0 and again after Reforge migrated them to 18.3.1. The changes covered the entry file, JSX configuration, package manifest and lockfile. Each run checked the original files for changes and compared the planned edits with the staged results.
+
+Run `python -m tests.release.application_builds` with the Angular compiler fixture installed, npm and network access. The runner verifies the archive checksum, copies the apps' source and public assets into temporary directories, and supplies a controlled npm manifest, TypeScript configuration and esbuild 0.25.10. It checks the compiled JavaScript, CSS and HTML links. It does not run the original Create React App scripts, upstream tests or downloaded bundles. Browser behaviour for these ten apps remains unverified.
+
+For a trusted single npm app with React and React DOM locked at 16.14.0, preview a two-entry upgrade with the following command.
+
+```sh
+automigrate upgrade ./app --framework react --target 18 --project-wide --entry src/main.jsx --entry src/admin.jsx --dry-run
+```
+
+Review the plan, then replace `--dry-run` with `--output ./stages` to run the app's build and test scripts in staged copies. Repeat every `--entry` on resume or rollback. Entries must be distinct project-relative files. Without explicit entries, the planner expects one conventional main or index file. The planner checks for common omitted mounts and missing local assets. List every mount explicitly when there are several.
+
+The separate [two-entry Chrome test](tests/release/project-wide.json) covers React 18.3.1 to 19.2.4 with a shared service and circular imports. It checks both rendered roots and exercises failure, resume, rollback and replay. Run `python tests/release/plugin_paths.py --case project-wide` to reproduce it. The two React upgrade paths each require legacy mounts. The output of the first path already uses `createRoot`, so the second path cannot be chained automatically.
+
 ## Increasing real-world migration coverage
 
 **16 weeks · 480 hours at 30 hours per week.** The [initial source scan](tests/release/upstream-results.json) examined 1,216 files across four projects. Learned rules changed two of the 131 files containing target syntax. Some files contain multiple migration opportunities and some may need no changes. Eligible coverage is still unmeasured.
@@ -122,7 +138,7 @@ automigrate upgrade ./app --framework react --target 19 --project-wide --dry-run
 automigrate upgrade ./app --framework react --target 19 --project-wide --output ./stages
 ```
 
-The preview lists proposed diffs, affected source files and dependency cycles. The planner follows local imports and named re-exports through shared modules. It requires at least one supported legacy module reference. React and Vue also require a supported legacy mount in a single main or index entry. Wildcard exports from the legacy module, unresolved relative imports, dynamic module paths and unsupported plugin setup require review.
+The preview lists proposed diffs, affected source files and dependency cycles. The planner follows local imports and named re-exports through shared modules. Vue and Preact require at least one supported legacy module reference. React and Vue require a supported legacy mount in each selected entry. Use repeated `--entry` options for [multiple entries](#production-phase-2-application-builds). Wildcard exports from the legacy module, unresolved relative imports, dynamic module paths and unsupported plugin setup require review.
 
 The second command runs npm and project scripts in separate copies. It updates imports, the mount where applicable, package versions and the lockfile. React can also switch a root JSON compiler configuration from classic JSX to `react-jsx`. Vue and Preact remove the old compatibility dependency. Use `--framework vue --target 3` or `--framework preact --target 10` for those paths.
 

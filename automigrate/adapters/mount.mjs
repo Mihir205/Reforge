@@ -4,7 +4,30 @@ import {readFileSync} from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const ts = require(require.resolve('typescript', {paths:[process.argv[2]]}));
-const {framework, file, source} = JSON.parse(readFileSync(0, 'utf8'));
+const {framework, file, source, remaining} = JSON.parse(readFileSync(0, 'utf8'));
+if (remaining) {
+  const incomplete = Object.entries(remaining).filter(([name,text]) => {
+    const tree = ts.createSourceFile(name,text,ts.ScriptTarget.Latest,true);
+    const receivers = new Set();
+    for (const stmt of tree.statements) {
+      if (!ts.isImportDeclaration(stmt) || stmt.moduleSpecifier.text !== 'react-dom') continue;
+      const clause=stmt.importClause;
+      if (clause?.name) receivers.add(clause.name.text);
+      if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings))
+        receivers.add(clause.namedBindings.name.text);
+    }
+    function legacy(node) {
+      if (ts.isPropertyAccessExpression(node)) {
+        if (framework==='vue' && node.name.text==='$mount') return true;
+        if (framework==='react' && node.name.text==='render' && ts.isIdentifier(node.expression)
+            && receivers.has(node.expression.text)) return true;
+      }
+      return ts.forEachChild(node,legacy);
+    }
+    return legacy(tree);
+  });
+  process.stdout.write(JSON.stringify(incomplete.map(([name])=>name)));
+} else {
 const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
 const react = framework === 'react';
 const pkg = react ? 'react-dom' : 'vue';
@@ -68,3 +91,4 @@ for (const [node, text] of edits.sort(([a],[b]) => b.getStart()-a.getStart())) {
 }
 if (ts.createSourceFile(file,output,ts.ScriptTarget.Latest).parseDiagnostics.length) fail();
 process.stdout.write(JSON.stringify(output));
+}

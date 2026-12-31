@@ -41,6 +41,8 @@ def checkpoint(root, output, target, transform, resume, rollback, adapter):
         settings["framework"] = adapter.name
     if getattr(adapter, "project_wide", False):
         settings["project_wide"] = True
+        if adapter.entries:
+            settings["entries"] = list(adapter.entries)
     config = output / "settings.json"
     history = output / "upgrade.json"
     if not resume and rollback is None:

@@ -62,7 +62,21 @@ def verify(work, name, deps, source, target, project_wide=False):
         (app / "src/App.js").write_text(
             "import { h } from 'vue'; export default {render(){return h('main','Reforge sample')}};"
         )
-    (app / "test.cjs").write_text(CHECK)
+    check = CHECK
+    if project_wide:
+        (app / "src/admin.jsx").write_text(
+            source.replace("Reforge sample", "Admin sample").replace("'app'", "'admin'"),
+            encoding="utf8",
+        )
+        check = check.replace('<div id="app"></div>', '<div id="app"></div><div id="admin"></div>')
+        check = check.replace(
+            "const text = await page.locator('main')",
+            """
+    await page.addScriptTag({path:'dist/admin.js'});
+    assert.equal(await page.locator('#admin main').innerText({timeout:5000}), 'Admin sample');
+    const text = await page.locator('#app main')""",
+        )
+    (app / "test.cjs").write_text(check)
     pkg = dict(
         name="sample-" + name,
         private=True,
@@ -73,6 +87,10 @@ def verify(work, name, deps, source, target, project_wide=False):
             "test": "node test.cjs",
         },
     )
+    if project_wide:
+        pkg["scripts"]["build"] = (
+            "esbuild app=src/main.jsx admin=src/admin.jsx --bundle --jsx=automatic --outdir=dist"
+        )
     (app / "package.json").write_text(json.dumps(pkg))
     subprocess.run(
         [
@@ -102,7 +120,7 @@ def verify(work, name, deps, source, target, project_wide=False):
         str(output),
     ]
     if project_wide:
-        args.append("--project-wide")
+        args.extend(["--project-wide", "--entry", "src/main.jsx", "--entry", "src/admin.jsx"])
     report = verify_stages(name, app, output, args, target - 1, target, target)
     if project_wide:
         base, final = json.loads((output / "upgrade.json").read_bytes())
@@ -114,6 +132,7 @@ def verify(work, name, deps, source, target, project_wide=False):
             "tsconfig.json",
             "src/api.js",
             "src/main.jsx",
+            "src/admin.jsx",
         ):
             original = (app / file).read_bytes()
             assert (Path(base["path"]) / file).read_bytes() == original

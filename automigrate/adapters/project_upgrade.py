@@ -2,6 +2,7 @@
 
 import difflib
 import json
+from pathlib import Path
 
 from automigrate.adapters.npm_upgrade import NpmUpgrade, read
 from automigrate.analysis.graph import build_graph, impact
@@ -13,8 +14,11 @@ from automigrate.upgrades import SKIP
 class ProjectUpgrade(NpmUpgrade):
     project_wide = True
 
-    def __init__(self, name):
+    def __init__(self, name, *, entries=(), target_major=None):
         self.name = name
+        self.entries = tuple(sorted(entries))
+        if self.entries and name == "preact":
+            raise ValueError("Mount entries apply only to React and Vue")
         self.move = move = MOVES[name]
         source = {name: move["source"], move["dependency"]: move["version"]}
         target = {name: move["target"]}
@@ -24,6 +28,28 @@ class ProjectUpgrade(NpmUpgrade):
             int(move["source"].split(".")[0]): source,
             int(move["target"].split(".")[0]): target,
         }
+        if name == "react" and target_major == 18:
+            self.packages = {16: {"react": "16.14.0", "react-dom": "16.14.0"}, 18: source}
+
+    def mounts(self, root, files):
+        if not self.entries:
+            return [self.entry(root)]
+        paths = []
+        for name in self.entries:
+            relative = Path(name)
+            path = root / relative
+            if (
+                relative.anchor
+                or ".." in relative.parts
+                or relative.as_posix() not in files
+                or relative.suffix not in {".js", ".jsx", ".ts", ".tsx"}
+                or not path.is_file()
+                or path.resolve() != root.resolve() / relative
+                or path in paths
+            ):
+                raise ValueError(f"Invalid or duplicate mount entry: {name}")
+            paths.append(path)
+        return paths
 
     def prepare(self, root, target):
         current = self.current_major(root, target)
@@ -31,7 +57,15 @@ class ProjectUpgrade(NpmUpgrade):
         for item in graph["unresolved"]:
             if item["reason"] == "dynamic module specifier":
                 raise ValueError(f"Review dynamic dependency: {item}")
-            if item["reference"].strip("'\"\x60").startswith(("./", "../")):
+            ref = item["reference"].strip("'\"\x60")
+            if ref.startswith(("./", "../")):
+                asset = (root / item["source"]).parent / ref
+                if (
+                    asset.suffix in {".css", ".svg", ".png", ".jpg", ".jpeg", ".webp"}
+                    and asset.resolve().is_relative_to(root.resolve())
+                    and asset.is_file()
+                ):
+                    continue
                 raise ValueError(f"Unresolved local dependency: {item}")
         host = self.move["host"]
         changes = {}
@@ -45,10 +79,12 @@ class ProjectUpgrade(NpmUpgrade):
                 affected.update(impact(graph, name)["affected"])
 
         if self.name != "preact":
-            path, _, mounted = self.edit(root)
-            change(path.relative_to(root).as_posix(), mounted, "mount")
+            for entry in self.mounts(root, graph["files"]):
+                path, _, mounted = self.edit(root, entry)
+                change(path.relative_to(root).as_posix(), mounted, "mount")
 
         candidates = {}
+        remaining = {}
         for path in inventory(root):
             relative = path.relative_to(root)
             if set(relative.parts) & (SKIP | self.excludes):
@@ -71,6 +107,11 @@ class ProjectUpgrade(NpmUpgrade):
             if path.suffix.lower() not in SUFFIXES:
                 continue
             text = changes.get(name) or path.read_bytes().decode("utf8")
+            if name not in changes and path.suffix.lower() not in (".html", ".vue"):
+                if (self.name == "react" and "react-dom" in text and "render" in text) or (
+                    self.name == "vue" and "$mount" in text
+                ):
+                    remaining[name] = text
             if host in text or "\\u" in text or "\\x" in text:
                 if name not in graph["files"] or path.suffix.lower() in (".vue", ".html"):
                     if host in text:
@@ -78,6 +119,10 @@ class ProjectUpgrade(NpmUpgrade):
                     continue
                 candidates[name] = text
 
+        if remaining:
+            missing = self._mount_request(remaining=remaining)
+            if missing:
+                raise ValueError("Review unlisted mounts or add --entry for: " + ", ".join(missing))
         matched = False
         for name, result in inspect_files(self.name, candidates).items():
             if not result and host not in candidates[name]:
@@ -86,7 +131,7 @@ class ProjectUpgrade(NpmUpgrade):
                 raise ValueError(f"Review {name}: {result.get('reason', 'unverified reference')}")
             change(name, result["output"], result["kind"])
             matched = True
-        if not matched:
+        if not matched and self.name != "react":
             raise ValueError(f"No supported references to {host}")
 
         pkg = read(root / "package.json")

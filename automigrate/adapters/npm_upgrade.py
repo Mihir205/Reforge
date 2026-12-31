@@ -57,27 +57,32 @@ class NpmUpgrade:
                 raise ValueError(f"Requires directly declared {name} locked at {version}")
         return source
 
-    def edit(self, root):
-        path = self.entry(root)
-        source = path.read_bytes().decode("utf8")
+    def _mount_request(self, **payload):
         result = subprocess.run(
             [
                 "node",
                 str(Path(__file__).with_name("mount.mjs")),
                 str(CompilerParser().root.resolve()),
             ],
-            input=json.dumps(dict(framework=self.name, file=path.name, source=source)),
+            input=json.dumps(dict(framework=self.name, **payload)),
             encoding="utf8",
             capture_output=True,
             timeout=60,
         )
         if result.returncode:
             if "Unsupported or ambiguous" in result.stderr:
-                raise ValueError(f"Unsupported or ambiguous mount in {path.name}. Review manually.")
+                raise ValueError(
+                    f"Unsupported or ambiguous mount in {payload['file']}. Review manually."
+                )
             raise ValueError(
                 "Cannot parse mount. Check compiler installation. " + result.stderr[:300]
             )
-        return path, source, json.loads(result.stdout)
+        return json.loads(result.stdout)
+
+    def edit(self, root, path=None):
+        path = path or self.entry(root)
+        source = path.read_bytes().decode("utf8")
+        return path, source, self._mount_request(file=path.name, source=source)
 
     def plan(self, root, target):
         current = self.current_major(root, target)
