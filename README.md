@@ -4,7 +4,36 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 [Release notes](RELEASE_NOTES.md) · [Support matrix](#cross-framework-validation) · [Angular release checks](#run-the-angular-release-checks)
 
+## Release completion roadmap
+
+**v1.0 remains blocked.** Four tasks remain before release. Validate 40 independent applications, isolate Angular upgrades in Docker, resolve compatibility issues found during testing and demonstrate at least 90% verified migration coverage. Keep the scope to Angular, React, Vue and Preact.
+
+**Estimated effort is 10 weeks (300 hours)** for one developer working 30 hours per week. Allow another 4–6 weeks if independent testing reveals major compatibility issues. Week 10 is the release decision point.
+
+| Phase | Timeline | Work and completion criteria |
+| --- | --- | --- |
+| 1. Select independent applications | Week 1 · 30 hours | Review the [40 candidates](tests/release/candidate-audit.json), starting with the 12 that passed initial screening. Replace unsuitable projects and reserve additional unseen examples. Select ten runnable applications per framework from distinct repositories. Pin revisions, reproduce baseline builds and freeze eligible cases and expected outcomes before migration. |
+| 2. Complete Angular Docker isolation | Week 2 · 30 hours | Run Angular 16–20 upgrades with compatible Node.js versions inside Docker. Isolate dependency installation, builds and tests. Restrict network access and commands, inject failures and verify recovery. Demonstrate isolated testing for the documented upgrade paths across all four frameworks. |
+| 3. Run independent migrations | Weeks 3–4 · 60 hours | Migrate all 40 applications. Compare builds, existing test suites and browser behaviour before and after each upgrade. Publish baseline results by framework, including successful, failed and unsupported cases. |
+| 4. Resolve compatibility issues | Weeks 5–6 · 60 hours | Reproduce failures and fix dependency conflicts, configuration changes, complex imports and shared modules. Improve AST transformations and AI-assisted rules. Add a regression test for each fix and verify it on a fresh example. |
+| 5. Verify migration coverage | Weeks 7–9 · 90 hours | Replace any project used to develop a fix with an unseen application. Repeat behaviour, rollback, recovery and repeat-run checks. Report coverage per framework and overall. Require at least 90% verified coverage overall and zero known critical regressions. |
+| 6. Decide on v1.0.0 | Week 10 · 30 hours | Run the full regression suite and [release checks](#phase-6-release-decision-and-blockers). Verify security, performance, clean installation, documentation, supported versions, GitHub Actions and distribution packages. Publish v1.0.0 only if every requirement passes. Otherwise publish the remaining blockers. |
+
+**How to score coverage.** Divide verified migrations by all eligible cases, including failed and unsupported cases in the denominator. Count a migration only after the application passes its checks. Source previews alone do not qualify.
+
+| Measure | Current evidence | Release target |
+| --- | --- | --- |
+| Independent applications validated | 0 | 40, ten per framework |
+| Distinct repositories in the release check | 32 development repositories | At least 72, including the 40 independent repositories |
+| Verified migration coverage | Unknown | At least 90% overall |
+| Frameworks with isolated upgrade tests | 3, with limited offline support | 4 within documented workflows |
+| Frameworks with controlled end-to-end tests | 4 | 4, with independent application evidence |
+| Known critical regressions | Independent review pending | 0 |
+| Package version | 0.4.0 | 1.0.0 after approval |
+
 ## Final production readiness roadmap
+
+*Historical 12-week plan. The [release completion roadmap](#release-completion-roadmap) above covers the remaining work.*
 
 **v1.0 remains blocked.** The [release check](tests/release/readiness.json) covers 32 development repositories. Of 689 matching files, 350 produced previews and 339 need review. Verified migration coverage is still unknown. The current package version is 0.4.0.
 
