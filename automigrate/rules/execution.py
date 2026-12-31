@@ -53,6 +53,13 @@ def plan(root, rule, impacts=None):
 
 
 def apply_rule(db, rule, project: Path, output: Path, *, template_plan=None):
+    from .schema import Candidate, SignalCandidate
+
+    if rule.migration not in {"control_flow", "signal_inputs", "move_import", "rename_call"}:
+        raise ValueError("Unsupported rule operation")
+    if rule.migration in {"control_flow", "signal_inputs"}:
+        model = Candidate if rule.migration == "control_flow" else SignalCandidate
+        rule = model.model_validate_json(rule.model_dump_json())
     if template_plan is not None and rule.migration != "control_flow":
         raise ValueError("A template plan requires an Angular conditional rule")
     if rule.migration in {"move_import", "rename_call"}:

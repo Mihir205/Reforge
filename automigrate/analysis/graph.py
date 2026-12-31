@@ -90,7 +90,7 @@ def _units(graph):
     return [sorted(condensed.nodes[key]["members"]) for key in order]
 
 
-def build_graph(root: Path, *, persist=True):
+def build_graph(root: Path, *, persist=True, stats=None):
     root = root.resolve()
     compiler = CompilerParser()
     index = build_index(root, persist=persist, parser=compiler)
@@ -123,9 +123,16 @@ def build_graph(root: Path, *, persist=True):
             old = nx.DiGraph()
             for _, result in prior.values():
                 old.add_edges_from((e["source"], e["target"]) for e in result["edges"])
-            for name in list(changed):
+            pending = list(changed)
+            while pending:
+                name = pending.pop()
                 if name in old:
-                    changed.update(nx.ancestors(old, name))
+                    for parent in old.predecessors(name):
+                        if parent not in changed and parent in hashes:
+                            changed.add(parent)
+                            pending.append(parent)
+        if stats is not None:
+            stats.update(files=len(files), reused=index.reused, resolved=len(changed))
         fresh = _resolve(root, scripts, config_paths, changed, compiler)
         db.executemany("DELETE FROM resolutions WHERE path=?", [(p,) for p in prior.keys() - set(scripts)])
         edges, unresolved = _template_edges(index)

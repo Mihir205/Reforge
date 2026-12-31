@@ -111,6 +111,30 @@ The [local model report](tests/release/named-discovery.json) separates three dev
 
 Run `python -m tests.release.named_discovery` with Chrome, the Angular compiler fixture, npm, network access and local Qwen installed. Run `python -m pytest tests/test_named_discovery.py` to check the saved evidence and refusal paths offline. React still defaults to the [declaration workflow](#phase-5-ai-assisted-discovery-for-skipped-imports) when the pattern is omitted. Angular uses its existing template rule generator.
 
+### Production Phase 5 isolation and scale
+
+Use the following commands from a trusted working directory to check a downloaded, self-contained Node project. Docker must support Linux containers.
+
+```sh
+docker pull node@sha256:752ea8a2f758c34002a0461bd9f1cee4f9a3c36d48494586f60ffce1fc708e0e
+automigrate verify-isolated ./download
+automigrate verify-isolated ./download --test-only
+```
+
+The default runs the package's build and test scripts. Supported commands are `node FILE.js`, `node --test` and `node --test FILE.js`, including .cjs and .mjs files. Reforge copies selected source files into a disposable offline container with no host mounts. It skips hidden files, dependencies and build directories. Keep secrets out of the source tree, as scripts can print file contents. There is no dependency installation or host fallback. Limits include 25,000 input files, 128 MiB of input, 512 MiB of container memory, one CPU and 120 seconds. Results include the exit code and the last 8 KiB of output.
+
+The MCP test tool uses isolation by default. Only set `REFORGE_TRUSTED_MCP_TESTS=1` on a server with trusted callers and projects to enable host test commands. Ordinary migration and upgrade commands that run project scripts still require trusted projects. Reforge also checks rule operations again before execution.
+
+The [Windows benchmark](tests/release/scale-check.json) used a generated TypeScript project with 100 independent chains of 100 files. All three scans produced the same 19,800 graph edges with zero unresolved references.
+
+| Scan | Time | Sampled peak memory | Files reused from cache | Files re-resolved |
+| --- | ---: | ---: | ---: | ---: |
+| First | 88.23 s | 317.7 MiB | 0 | 10,000 |
+| Unchanged | 6.17 s | 150.8 MiB | 10,000 | 0 |
+| One value edited | 10.31 s | 326.1 MiB | 9,999 | 100 |
+
+Run `python -m tests.release.scale_check` with the development dependencies and Angular compiler fixture installed to regenerate the report. Memory is the sum of worker and child process RSS sampled every 50 ms. It can count shared pages twice or miss short peaks. The one-file edit used slightly more peak memory than the first scan.
+
 ## Increasing real-world migration coverage
 
 **16 weeks · 480 hours at 30 hours per week.** The [initial source scan](tests/release/upstream-results.json) examined 1,216 files across four projects. Learned rules changed two of the 131 files containing target syntax. Some files contain multiple migration opportunities and some may need no changes. Eligible coverage is still unmeasured.

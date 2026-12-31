@@ -1,0 +1,139 @@
+import asyncio
+import io
+import json
+import os
+import tarfile
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from click.testing import CliRunner
+
+from automigrate import isolation
+from automigrate.analysis.index import build_index
+from automigrate.cli import main
+from automigrate.mcp_server.tools.run_test_suite import run_test_suite
+from automigrate.rules.execution import apply_rule
+
+
+def project(path, command="node check.js"):
+    (path / "package.json").write_text(
+        json.dumps(dict(scripts=dict(build="node build.js", test=command)))
+    )
+    (path / "build.js").write_text("require('fs').writeFileSync('result.txt','ok')")
+    (path / "check.js").write_text("""
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+assert.equal(fs.readFileSync('result.txt','utf8'),'ok');
+assert.equal(process.getuid(),1000);
+assert.deepEqual(Object.keys(require('node:os').networkInterfaces()),['lo']);
+assert.equal(fs.existsSync('.env'),false);
+assert.equal(process.env.REFORGE_PRIVATE,undefined);
+assert.throws(()=>fs.writeFileSync('/etc/reforge.txt','x'));
+console.log('isolated success');
+""")
+    (path / ".env").write_text("REFORGE_PRIVATE=secret")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "node ../check.js",
+        "npm install",
+        "node check.js && echo bad",
+        "node -e x",
+        "node absent.js",
+        "node --testx.js",
+        "node check.js\n",
+    ],
+)
+def test_reject_commands(tmp_path, command):
+    project(tmp_path, command)
+    with pytest.raises(ValueError, match="Unsupported test"):
+        isolation.prepare(tmp_path, io.BytesIO(), ("test",))
+
+
+def test_source_archive(tmp_path):
+    project(tmp_path)
+    buf = io.BytesIO()
+    commands, count = isolation.prepare(tmp_path, buf, ("build", "test"))
+    assert count == 3 and commands[1] == ["node", "check.js"]
+    with tarfile.open(fileobj=buf) as archive:
+        assert set(archive.getnames()) == {"package.json", "build.js", "check.js"}
+    (tmp_path / "linked.js").hardlink_to(tmp_path / "check.js")
+    with pytest.raises(ValueError, match="unlinked"):
+        isolation.prepare(tmp_path, io.BytesIO(), ("test",))
+
+
+def test_missing_runtime(tmp_path, monkeypatch):
+    project(tmp_path)
+    monkeypatch.setattr(isolation.shutil, "which", lambda _: None)
+    result = run_test_suite(str(tmp_path), isolated=True)
+    assert not result.passed and "Docker" in result.logs
+    assert not (tmp_path / "result.txt").exists()
+
+
+def test_reject_adapter_and_rule(tmp_path, monkeypatch):
+    from automigrate.adapters import registry
+
+    adapter = SimpleNamespace(get_test_command=lambda _: ["node", "other.js"])
+    monkeypatch.setattr(registry, "get_adapter", lambda _: adapter)
+    assert "Unsupported adapter" in run_test_suite(str(tmp_path)).logs
+    with pytest.raises(ValueError, match="Unsupported rule"):
+        apply_rule(None, SimpleNamespace(migration="execute"), tmp_path, tmp_path)
+
+
+def test_mcp_caller_cannot_disable_isolation(tmp_path, monkeypatch):
+    from automigrate.mcp_server import server
+
+    calls = []
+
+    def capture(**kwargs):
+        calls.append(kwargs["isolated"])
+        return SimpleNamespace(model_dump=lambda: {})
+
+    monkeypatch.setattr(server, "run_test_suite", capture)
+    monkeypatch.delenv("REFORGE_TRUSTED_MCP_TESTS", raising=False)
+    request = {"project_path": str(tmp_path), "isolated": False}
+    asyncio.run(server.call_tool("run_test_suite", request))
+    monkeypatch.setenv("REFORGE_TRUSTED_MCP_TESTS", "1")
+    asyncio.run(server.call_tool("run_test_suite", request))
+    assert calls == [True, False]
+
+
+def test_linked_cache(tmp_path):
+    cache = tmp_path / ".reforge"
+    cache.mkdir()
+    original = tmp_path / "original"
+    original.write_text("unchanged")
+    (cache / "index.sqlite3").hardlink_to(original)
+    with pytest.raises(ValueError, match="linked analysis"):
+        build_index(tmp_path, persist=True)
+    assert original.read_text() == "unchanged"
+
+
+def test_scale_evidence():
+    data = json.loads((Path(__file__).parent / "release/scale-check.json").read_bytes())
+    first, repeat, change = [data["runs"][k] for k in ("cold", "repeat", "one_change")]
+    assert first["files"] == repeat["reused"] == 10000
+    assert first["digest"] == repeat["digest"] and repeat["resolved"] == 0
+    assert change["reused"] == 9999 and change["resolved"] == 100
+    assert all(
+        r["seconds"] > 0 and r["peak_rss_mib"] > 0 and r["unresolved"] == 0
+        for r in data["runs"].values()
+    )
+
+
+@pytest.mark.skipif(os.getenv("REFORGE_DOCKER_TESTS") != "1", reason="Requires local Docker image")
+def test_container(tmp_path, monkeypatch):
+    project(tmp_path)
+    monkeypatch.setenv("REFORGE_PRIVATE", "host value")
+    result = CliRunner().invoke(main, ["verify-isolated", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert "isolated success" in result.output and not (tmp_path / "result.txt").exists()
+    (tmp_path / "check.js").write_text("console.log('a'.repeat(9000));process.exitCode=3")
+    result = isolation.run(tmp_path, ("test",))
+    assert not result["passed"] and result["exit_code"] == 3 and len(result["logs"]) == 8192
+    (tmp_path / "check.js").write_text("setInterval(()=>{},1000)")
+    with pytest.raises(ValueError, match="timed out"):
+        isolation.run(tmp_path, ("test",), timeout=3)

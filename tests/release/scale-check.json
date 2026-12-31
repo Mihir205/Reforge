@@ -1,0 +1,38 @@
+{
+  "platform": "Windows",
+  "python": "3.11.9",
+  "node": "v22.18.0",
+  "sample_interval_ms": 50,
+  "runs": {
+    "cold": {
+      "files": 10000,
+      "reused": 0,
+      "resolved": 10000,
+      "seconds": 88.234,
+      "edges": 19800,
+      "unresolved": 0,
+      "digest": "3a4b7f25ac19f8c740c8a14e61725453fea67ecbfb888feb0c2ebf754f996720",
+      "peak_rss_mib": 317.7
+    },
+    "repeat": {
+      "files": 10000,
+      "reused": 10000,
+      "resolved": 0,
+      "seconds": 6.17,
+      "edges": 19800,
+      "unresolved": 0,
+      "digest": "3a4b7f25ac19f8c740c8a14e61725453fea67ecbfb888feb0c2ebf754f996720",
+      "peak_rss_mib": 150.8
+    },
+    "one_change": {
+      "files": 10000,
+      "reused": 9999,
+      "resolved": 100,
+      "seconds": 10.308,
+      "edges": 19800,
+      "unresolved": 0,
+      "digest": "3a4b7f25ac19f8c740c8a14e61725453fea67ecbfb888feb0c2ebf754f996720",
+      "peak_rss_mib": 326.1
+    }
+  }
+}

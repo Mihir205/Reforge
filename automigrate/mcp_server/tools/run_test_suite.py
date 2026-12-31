@@ -12,11 +12,20 @@ from pathlib import Path
 
 from automigrate.agent.state import TestResult
 
+TEST_COMMANDS = (
+    ["npm", "test"],
+    ["npm", "test", "--", "--watchAll=false"],
+    ["npx", "ng", "test", "--watch=false"],
+    ["pytest", "--tb=short"],
+)
+
 
 def run_test_suite(
     project_path: str,
     file_filter: str | None = None,
     framework: str = "angular",
+    *,
+    isolated: bool = False,
 ) -> TestResult:
     """Invoke the project's test suite.
 
@@ -31,6 +40,14 @@ def run_test_suite(
     path = Path(project_path)
     if not path.exists():
         return TestResult(passed=False, total=0, failed=1, logs="Project path not found.")
+    if isolated:
+        from automigrate.isolation import run
+        try:
+            check = run(path, ("test",))
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            return TestResult(passed=False, total=0, failed=1, logs=str(exc))
+        return TestResult(passed=check["passed"], total=1, failed=int(not check["passed"]),
+                          logs=check["logs"])
 
     # ── Ask the adapter for the test command ──────────────────────────────────
     cmd = None
@@ -53,6 +70,8 @@ def run_test_suite(
             logs="[SKIPPED] Could not determine test command for this project.",
         )
 
+    if cmd not in TEST_COMMANDS:
+        return TestResult(passed=False, total=0, failed=1, logs="Unsupported adapter test command")
     # A template filename is not a test spec. Run the full project suite.
     import shutil
     cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]
@@ -65,7 +84,7 @@ def run_test_suite(
             passed=passed,
             total=1,
             failed=0 if passed else 1,
-            logs=result.stdout + "\n" + result.stderr,
+            logs=(result.stdout + "\n" + result.stderr)[-8192:],
         )
     except subprocess.TimeoutExpired:
         return TestResult(passed=False, total=0, failed=1, logs="Test suite timed out after 120s.")

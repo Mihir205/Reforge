@@ -159,16 +159,33 @@ def build_index(root: Path, *, persist=False, parser: Parser | None = None) -> P
     database = ":memory:"
     if persist:
         cache = root / ".reforge"
+        if cache.is_symlink() or cache.resolve() != cache:
+            raise ValueError("Refusing redirected analysis cache")
         cache.mkdir(exist_ok=True)
         database = cache / "index.sqlite3"
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            file = Path(str(database) + suffix)
+            if file.is_symlink() or (file.exists() and file.stat().st_nlink != 1):
+                raise ValueError("Refusing linked analysis database")
     with closing(sqlite3.connect(database)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, digest TEXT, facts TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS project(snapshot TEXT)")
-        prior = {name: (digest, facts) for name, digest, facts in db.execute("SELECT * FROM files")}
+        prior = dict(db.execute("SELECT path,digest FROM files"))
         facts = {}
         pending = {}
         hashes = {}
         fingerprint = parser.fingerprint()
+        reused = 0
+        pending_bytes = 0
+
+        def flush():
+            for name, parsed in zip(pending, parser.parse(pending), strict=True):
+                facts[name] = parsed
+                db.execute("INSERT OR REPLACE INTO files VALUES (?, ?, ?)",
+                           (name, hashes[name], parsed.model_dump_json()))
+            pending.clear()
+            hashes.clear()
+
         for path in paths:
             if path.suffix.lower() not in SUFFIXES or path.name.endswith((".min.js", ".generated.ts")):
                 continue
@@ -176,21 +193,21 @@ def build_index(root: Path, *, persist=False, parser: Parser | None = None) -> P
             try:
                 raw = path.read_bytes()
                 digest = hashlib.sha256(fingerprint + raw).hexdigest()
-                if name in prior and prior[name][0] == digest:
-                    facts[name] = SourceFacts.model_validate_json(prior[name][1])
+                if prior.get(name) == digest:
+                    row = db.execute("SELECT facts FROM files WHERE path=?", (name,)).fetchone()
+                    facts[name] = SourceFacts.model_validate_json(row[0])
+                    reused += 1
                 else:
                     pending[name] = raw.decode("utf-8-sig")
                     hashes[name] = digest
+                    pending_bytes += len(raw)
             except (UnicodeError, OSError) as exc:
                 diagnostics.append(f"{name}: {exc}")
-        reused = len(facts)
-        names = list(pending)
-        for start in range(0, len(names), 100):
-            batch = {name: pending[name] for name in names[start:start + 100]}
-            for name, parsed in zip(batch, parser.parse(batch), strict=True):
-                facts[name] = parsed
-                db.execute("INSERT OR REPLACE INTO files VALUES (?, ?, ?)",
-                           (name, hashes[name], parsed.model_dump_json()))
+            if len(pending) >= 512 or pending_bytes >= 4 * 1024 * 1024:
+                flush()
+                pending_bytes = 0
+        if pending:
+            flush()
         db.executemany("DELETE FROM files WHERE path=?", [(p,) for p in prior.keys() - facts.keys()])
 
         # Recompute ownership after cache lookup so deleted templates are detected.

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
@@ -225,6 +226,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             result = run_test_suite(
                 project_path=arguments["project_path"],
                 file_filter=arguments.get("file_filter"),
+                isolated=os.environ.get("REFORGE_TRUSTED_MCP_TESTS") != "1",
             )
             return [TextContent(type="text", text=json.dumps(result.model_dump(), indent=2))]
 
