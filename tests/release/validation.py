@@ -53,7 +53,7 @@ def expected(framework, name, source):
     )
 
 
-def scan(pin, cache=None):
+def scan(pin, cache=None, *, observe=None):
     start = perf_counter()
     framework = pin["framework"]
     angular = framework == "angular"
@@ -70,6 +70,8 @@ def scan(pin, cache=None):
         for name, row in inspect(framework, batch).items():
             original = batch[name]
             output = row.get("output", original)
+            if observe:
+                observe(name, original, output)
             if output == original:
                 counts["review"] += 1
                 reasons[row.get("reason") or "no verified edit"] += 1

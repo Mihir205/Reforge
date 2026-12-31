@@ -27,7 +27,13 @@ try {
       const host = page.locator('[data-check]');
       await host.waitFor({state:visible ? 'visible' : 'detached'});
       assert.equal(await host.count(), Number(visible));
-      if (visible) assert.equal(await host.innerText(), 'Apricot');
+      if (visible) {
+        if (await host.getAttribute('data-check') === 'checkbox') {
+          assert.equal(await host.isChecked(), true);
+          await host.uncheck();
+          assert.equal(await host.isChecked(), false);
+        } else assert.equal(await host.innerText(), 'Apricot');
+      }
       assert.equal(await page.locator('aside').innerText(), 'Unchanged');
       states.push(await page.locator('check-root').evaluate(root => [
         root.innerText,

@@ -1,0 +1,1370 @@
+{
+  "summary": {
+    "angular": {
+      "previous": 314,
+      "reviewed": 234,
+      "recovered": 6,
+      "remaining": 228,
+      "repeat_edits": 0
+    },
+    "react": {
+      "previous": 3,
+      "reviewed": 78,
+      "recovered": 8,
+      "remaining": 70,
+      "repeat_edits": 0
+    },
+    "vue": {
+      "previous": 9,
+      "reviewed": 4,
+      "recovered": 0,
+      "remaining": 4,
+      "repeat_edits": 0
+    },
+    "preact": {
+      "previous": 1,
+      "reviewed": 7,
+      "recovered": 0,
+      "remaining": 7,
+      "repeat_edits": 0
+    }
+  },
+  "groups": {
+    "unconfirmed text match": 105,
+    "template scope or binding": 43,
+    "archived": 91,
+    "plugin setup": 2,
+    "legacy element shape": 1,
+    "unverified member export": 2,
+    "declaration file": 1,
+    "parser review": 7,
+    "import conflict": 71
+  },
+  "projects": {
+    "ng-bootstrap/ng-bootstrap": {
+      "demo/src/app/components/datepicker/overview/datepicker-overview.component.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "demo/src/app/components/table/demos/complete/table-complete.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "demo/src/app/components/toast/overview/toast-overview.component.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "demo/src/app/pages/animations/animations.component.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "demo/src/app/shared/component-wrapper/component-wrapper.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/accordion/header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/carousel/basic/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/carousel/config/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/carousel/navigation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/nav/keep-content/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/pagination/customization/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/rating/form/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/table/complete/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/timepicker/validation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/toast/closeable/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/toast/custom-header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/toast/inline/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/10.x/stackblitzes/typeahead/http/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/accordion/header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/carousel/basic/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/carousel/config/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/carousel/navigation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/nav/keep-content/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/pagination/customization/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/rating/form/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/table/complete/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/timepicker/validation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/toast/closeable/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/toast/custom-header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/toast/inline/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/11.x/stackblitzes/typeahead/http/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/accordion/header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/carousel/basic/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/carousel/config/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/carousel/navigation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/nav/keep-content/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/pagination/customization/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/rating/form/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/table/complete/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/timepicker/validation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/toast/closeable/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/toast/custom-header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/toast/inline/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/12.x/stackblitzes/typeahead/http/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/accordion/header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/carousel/basic/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/carousel/config/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/carousel/navigation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/nav/keep-content/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/pagination/customization/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/rating/decimal/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/rating/form/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/table/complete/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/timepicker/validation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/toast/closeable/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/toast/custom-header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/toast/inline/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/13.x/stackblitzes/typeahead/http/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/accordion/header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/carousel/basic/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/carousel/config/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/carousel/navigation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/nav/keep-content/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/pagination/customization/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/rating/decimal/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/rating/form/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/table/complete/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/timepicker/validation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/toast/closeable/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/toast/custom-header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/toast/inline/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/14.x/stackblitzes/typeahead/http/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/accordion/header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/alert/selfclosing/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/carousel/basic/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/carousel/config/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/carousel/navigation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/nav/keep-content/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/rating/form/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/table/complete/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/timepicker/validation/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/toast/closeable/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/toast/custom-header/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/toast/inline/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/toast/prevent-autohide/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "demo/src/public/releases/9.x/stackblitzes/typeahead/http/stackblitz.html": {
+        "group": "archived",
+        "status": "review"
+      },
+      "src/carousel/carousel.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "src/datepicker/datepicker-navigation.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/dropdown/dropdown.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "src/nav/nav.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "src/popover/popover.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "src/timepicker/timepicker.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/tooltip/tooltip.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "src/typeahead/highlight.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/typeahead/typeahead.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "testing-library/react-hooks-testing-library": {},
+    "vuejs/apollo": {
+      "packages/test-e2e-composition/src/main.js": {
+        "group": "plugin setup",
+        "status": "review"
+      },
+      "packages/test-ssr-composition/src/main.js": {
+        "group": "plugin setup",
+        "status": "review"
+      }
+    },
+    "preactjs/preact-compat": {
+      "karma.conf.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "lib/ReactFragment.js": {
+        "group": "legacy element shape",
+        "status": "review"
+      },
+      "lib/create-react-class.js": {
+        "group": "unverified member export",
+        "status": "review"
+      },
+      "lib/react-dom-factories.js": {
+        "group": "unverified member export",
+        "status": "review"
+      },
+      "test/index.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "testing-library/react-testing-library": {
+      "src/__tests__/new-act.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "types/index.d.ts": {
+        "group": "declaration file",
+        "status": "review"
+      }
+    },
+    "angular/components": {
+      "src/cdk-experimental/selection/selection-column.ts": {
+        "group": "template scope or binding",
+        "status": "preview"
+      },
+      "src/cdk/a11y/focus-trap/focus-trap.spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/components-examples/cdk/listbox/cdk-listbox-forms-validation/cdk-listbox-forms-validation-example.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/components-examples/material/tabs/tab-group-async/tab-group-async-example.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/material/autocomplete/autocomplete.spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/material/chips/chip-row.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/material/input/input.spec.ts": {
+        "group": "template scope or binding",
+        "status": "preview"
+      },
+      "src/material/legacy-autocomplete/autocomplete.spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/material/legacy-input/input.spec.ts": {
+        "group": "template scope or binding",
+        "status": "preview"
+      },
+      "src/material/menu/menu.spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "src/material/schematics/ng-generate/mdc-migration/rules/components/chips/chips-template.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "angular/angular": {
+      "aio/content/examples/http/src/app/heroes/heroes.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "aio/content/examples/lifecycle-hooks/src/app/after-content-parent.component.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "aio/content/examples/lifecycle-hooks/src/app/after-content.component.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "aio/content/examples/lifecycle-hooks/src/app/after-view.component.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "aio/content/examples/ngcontainer/src/app/app.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "aio/content/examples/ngmodules/src/app/greeting/greeting.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "aio/content/examples/router/src/app/heroes/hero-detail/hero-detail.component.html": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "aio/content/examples/structural-directives/e2e/src/app.e2e-spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "aio/content/examples/what-is-angular/src/app/hello-world-ngif/hello-world-ngif.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/property-tab/component-metadata.component.html": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/property-tab/property-tab-header.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/property-tab/property-view/property-view-tree.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "devtools/projects/ng-devtools/src/lib/devtools.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "modules/benchmarks/src/class_bindings/app.component.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/common/src/directives/ng_for_of.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/common/src/directives/ng_if.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/common/test/directives/ng_for_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/common/test/directives/ng_if_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/src/ngtsc/indexer/test/template_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/src/ngtsc/typecheck/extended/test/checks/invalid_banana_in_box/invalid_banana_in_box_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/src/ngtsc/typecheck/src/type_check_block.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/src/ngtsc/typecheck/test/diagnostics_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/src/ngtsc/typecheck/test/type_check_block_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/src/ngtsc/typecheck/test/type_checker__completion_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/non_literal_template.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/non_literal_template_with_concatenation.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/non_literal_template_with_substitution.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/element_attributes/ng-template_interpolation_structural.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/element_attributes/ng-template_structural.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/icu_logic/bare_icu.ts": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/icu_logic/different_contexts.ts": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/icu_logic/icu_with_interpolations.ts": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/icu_logic/shared_placeholder.ts": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/ng-container_ng-template/structural_directives.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_template/ng_template_interpolated_prop_with_structural_directive.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/ngtsc/template_mapping_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler-cli/test/ngtsc/template_typecheck_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/src/expression_parser/ast.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/src/expression_parser/parser.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/src/render3/view/template.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/test/expression_parser/parser_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/test/integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/test/render3/r3_ast_absolute_span_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/test/render3/r3_ast_spans_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/test/render3/r3_template_transform_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/compiler/test/render3/view/i18n_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/schematics/test/standalone_migration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/src/di/forward_ref.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/src/hydration/annotate.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/src/render3/instructions/element_validation.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/src/render3/interfaces/view.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/src/zone/ng_zone.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/change_detection_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/change_detection_transplanted_view_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/common_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/component_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/content_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/destroy_ref_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/di_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/directive_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/discover_utils_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/embedded_views_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/exports_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/i18n_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/inherit_definition_feature_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/lifecycle_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/listener_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/ng_module_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/outputs_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/pipe_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/property_binding_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/providers_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/pure_function_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/renderer_factory_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/security_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/styling_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/view_container_ref_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/acceptance/view_insertion_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/animation/animation_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/animation/animation_query_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/animation/animation_router_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/animation/animations_with_web_animations_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/bundling/todo/index.ts": {
+        "group": "template scope or binding",
+        "status": "preview"
+      },
+      "packages/core/test/bundling/todo_i18n/index.ts": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/core/test/linker/change_detection_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/linker/integration_spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/core/test/linker/query_integration_spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/core/test/linker/view_injector_integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/render3/i18n/i18n_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/core/test/render3/integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/examples/common/ngIf/ts/module.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/forms/test/reactive_integration_spec.ts": {
+        "group": "template scope or binding",
+        "status": "preview"
+      },
+      "packages/forms/test/template_integration_spec.ts": {
+        "group": "template scope or binding",
+        "status": "preview"
+      },
+      "packages/language-service/test/code_fixes_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/language-service/test/definitions_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/language-service/test/legacy/definitions_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/language-service/test/legacy/template_target_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/language-service/test/quick_info_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/language-service/test/references_and_rename_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/platform-browser/animations/test/animation_renderer_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/platform-browser/animations/test/noop_animations_module_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/platform-server/test/hydration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/platform-server/test/integration_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/router/test/directives/router_outlet.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/router/test/integration.spec.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "packages/router/test/regression_integration.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/upgrade/src/dynamic/test/upgrade_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/upgrade/static/test/integration/downgrade_component_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/upgrade/static/test/integration/upgrade_component_spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "ngrx/platform": {
+      "modules/component-store/spec/integration.spec.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "modules/component/src/let/let.directive.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "modules/component/src/push/push.pipe.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "projects/example-app/src/app/core/containers/app.component.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "projects/ngrx.io/content/examples/component-store-slide-toggle/src/app/slide-toggle.html": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "projects/ngrx.io/content/examples/router-store-selectors/src/app/app.component.html": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "projects/ngrx.io/src/app/custom-elements/contact-form/contact-form.component.ts": {
+        "group": "template scope or binding",
+        "status": "review"
+      },
+      "projects/ngrx.io/src/app/shared/search-results/search-results.component.html": {
+        "group": "template scope or binding",
+        "status": "review"
+      }
+    },
+    "angular/angular-cli": {},
+    "facebook/react": {
+      "fixtures/dom/src/__tests__/nested-act-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-art/src/__tests__/ReactART-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-devtools-shared/src/__tests__/profilingCache-test.js": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/react-devtools-shared/src/__tests__/utils.js": {
+        "group": "parser review",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactBrowserEventEmitter-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactChildReconciler-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactComponent-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactComponentLifeCycle-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactCompositeComponent-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactCompositeComponentDOMMinimalism-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOM-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMComponent-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMHydrationDiff-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMIframe-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMInvalidARIAHook-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMOption-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMSelect-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationAttributes-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationBasic-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationCheckbox-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationClassContextType-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationElements-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationFragment-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationHooks-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationInput-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationLegacyContext-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationLegacyContextDisabled-test.internal.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationModes-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationNewContext-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationReconnecting-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationRefs-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationSelect-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationSpecialTypes-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationTextarea-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationUntrustedURL-test.internal.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerIntegrationUserInteraction-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMServerSuspense-test.internal.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMTextarea-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactDOMserverIntegrationProgress-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactEmptyComponent-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactFunctionComponent-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactIdentity-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactMount-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactMultiChildText-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactTestUtils-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactTestUtilsAct-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactTestUtilsActUnmockedScheduler-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/ReactUpdates-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/findDOMNode-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/multiple-copies-of-react-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/refs-destruction-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/refs-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/__tests__/renderSubtreeIntoContainer-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react-dom/src/test-utils/ReactTestUtils.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/react-native-renderer/src/__tests__/ResponderEventPlugin-test.internal.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactChildren-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactContextValidator-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactElement-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactElementClone-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactElementJSX-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactElementValidator-test.internal.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactJSXElement-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactJSXElementValidator-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/ReactTypeScriptClass-test.ts": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "packages/react/src/__tests__/createReactClassIntegration-test.js": {
+        "group": "import conflict",
+        "status": "review"
+      },
+      "scripts/jest/devtools/setupTests.build-devtools-regression.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "scripts/rollup/bundles.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "reduxjs/react-redux": {},
+    "testing-library/user-event": {},
+    "remix-run/react-router": {
+      "packages/react-router-dom-v5-compat/__tests__/compat-router-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom-v5-compat/__tests__/link-click-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom/__tests__/link-click-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom/__tests__/navigate-encode-params-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom/__tests__/search-params-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom/__tests__/trailing-slashes-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom/__tests__/use-blocker-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      },
+      "packages/react-router-dom/__tests__/useLinkClickHandler-test.tsx": {
+        "group": "import conflict",
+        "status": "preview"
+      }
+    },
+    "TanStack/query": {
+      "packages/react-query/src/__tests__/ssr-hydration.test.tsx": {
+        "group": "import conflict",
+        "status": "review"
+      }
+    },
+    "vuejs/core": {},
+    "vuejs/vue": {},
+    "vueuse/vueuse": {
+      "packages/core/useVModel/index.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "packages/shared/set/index.ts": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "vuejs/router": {},
+    "preactjs/preact": {
+      "debug/src/debug.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      },
+      "test/browser/keys.test.js": {
+        "group": "unconfirmed text match",
+        "status": "review"
+      }
+    },
+    "preactjs/signals": {},
+    "preactjs/preact-router": {}
+  }
+}

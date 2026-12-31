@@ -25,6 +25,24 @@ Define eligible migration cases and reserve unseen projects before extending the
 
 Use trusted applications or isolated environments for early build and browser tests. Before release, run `python -m tests.release.validation --require-release` and review the [validation report](tests/release/validation.json) alongside the application, security and performance results.
 
+### Production Phase 1 progress
+
+The [original review queue](tests/release/review-baseline.json) records all 323 files skipped by the earlier benchmark. The [Phase 1 replay](tests/release/production-coverage.json) groups them by reason and shows which now produce a preview. Of the original files, 91 are archived release pages and 105 are text matches where the parser found no verified edit. These remain visible in the counts pending eligibility review.
+
+| Framework | Original previews | Files reviewed | New previews | Still unresolved |
+| --- | ---: | ---: | ---: | ---: |
+| Angular | 314 | 234 | 6 | 228 |
+| React | 3 | 78 | 8 | 70 |
+| Vue | 9 | 4 | 0 | 4 |
+| Preact | 1 | 7 | 0 | 7 |
+| **Total** | **327** | **323** | **14** | **309** |
+
+The conditional preview now handles Angular void elements such as checkbox inputs. A verified named import can move alongside an existing namespace import. Preact also supports calls through literal property names such as `compat['createElement']`. Dynamic keys, unknown exports and conflicting bindings still require review.
+
+The replay produced **341 previews from 650 matching files**. The original 327 outputs were identical and a second pass proposed no further edits. The new previews came from Angular components, Angular and React Router. These projects now inform rule development. Reserve fresh projects for independent validation before claiming the 75–85% target. The [historical benchmark](#phase-6-real-world-release-validation) below preserves the earlier results.
+
+Run `python -m tests.release.production_coverage` to replay the pinned sources. Pass `--cache DIRECTORY` to reuse downloaded archives. Run `python -m pytest tests/test_production_coverage.py` with `REFORGE_BROWSER_TESTS=1` for the Angular checkbox interaction check and `python -m tests.release.import_forms` for nine controlled browser examples. These checks do not establish application-level behaviour for the 14 new previews.
+
 ## Increasing real-world migration coverage
 
 **16 weeks · 480 hours at 30 hours per week.** The [initial source scan](tests/release/upstream-results.json) examined 1,216 files across four projects. Learned rules changed two of the 131 files containing target syntax. Some files contain multiple migration opportunities and some may need no changes. Eligible coverage is still unmeasured.
@@ -93,7 +111,7 @@ The planner follows named imports, aliases, namespace members, Preact default an
 
 The [source report](tests/release/import-forms.json) records 13 previews across 19 matches in four pinned archives. Six files remain for review, including two Vue plugin setups, a React declaration file, two removed Preact APIs and one legacy element representation. The replay tests source text against expected edits without running those projects or assuming their installed dependency versions.
 
-Run `python -m tests.release.import_forms` to refresh the report. The runner checks package exports, type-checks a controlled Vue example and compares six isolated examples before and after migration in offline Chrome. The upstream applications were not built or run, so verified application coverage remains unmeasured.
+Run `python -m tests.release.import_forms` to refresh the report. The runner checks package exports, type-checks a controlled Vue example and compares nine isolated examples before and after migration in offline Chrome. The upstream applications were not built or run, so verified application coverage remains unmeasured.
 
 ### Phase 4 project-wide dependency migration
 

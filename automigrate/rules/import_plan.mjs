@@ -94,6 +94,10 @@ function scan(name,source) {
       return false;
     return refs.length>0 && refs.every(n=>{
       const p=n.parent;
+      if (host==='preact-compat' && ts.isElementAccessExpression(p) && p.expression===n &&
+          ts.isStringLiteral(p.argumentExpression) && !p.questionDotToken &&
+          ts.isCallExpression(p.parent) && p.parent.expression===p)
+        return accept(p.argumentExpression.text);
       return ts.isPropertyAccessExpression(p) && p.expression===n &&
         accept(p.name.text) && !writable(p);
     });
@@ -119,7 +123,7 @@ function scan(name,source) {
         nodes.some(n=>ts.isIdentifier(n) && n.text===id.text && n!==id &&
           n!==entry.propertyName && !refs.includes(n)))
       return review('expected only typeof references');
-  } else if (existing.length) {
+  } else if (existing.length && !alongsideNamespace()) {
     const old = existing[0].parent;
     const id = old.importClause?.name;
     const bindings = decl.importClause?.namedBindings;
@@ -141,6 +145,17 @@ function scan(name,source) {
     edits.push([old.getStart(),old.end,'']);
     edits.push([bindings.getStart()+1,bindings.getStart()+1,' nextTick,']);
     symbols.add('nextTick');
+  }
+  // Named bindings can coexist with a namespace import without rewriting its uses.
+  function alongsideNamespace() {
+    const old=existing[0].parent, ns=old.importClause, incoming=decl.importClause;
+    return ts.isImportDeclaration(old) && old.parent===ast && !old.attributes &&
+      ns && !ns.isTypeOnly && !ns.name && ns.namedBindings &&
+      ts.isNamespaceImport(ns.namedBindings) && ts.isImportDeclaration(decl) &&
+      decl.parent===ast && incoming && !incoming.name && !incoming.isTypeOnly &&
+      incoming.namedBindings && ts.isNamedImports(incoming.namedBindings) &&
+      incoming.namedBindings.elements.every(e=>!e.isTypeOnly &&
+        values.includes((e.propertyName ?? e.name).text));
   }
   if (ts.isImportDeclaration(decl)) {
     const clause=decl.importClause;

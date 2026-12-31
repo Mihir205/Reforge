@@ -160,6 +160,9 @@
   "controlled": {
     "chrome": "159.0.8154.113",
     "passed": [
+      "react_existing.js",
+      "vue_existing.js",
+      "preact_literal.js",
       "react_namespace.js",
       "react_destructure.js",
       "vue_tick.ts",

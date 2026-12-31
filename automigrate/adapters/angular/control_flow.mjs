@@ -69,7 +69,7 @@ function structural(node, attr, siblings) {
   if (conditional) {
     if (attr.name !== '*ngIf' || (conditional.host !== '*' && conditional.host !== node.name) ||
         conditional.alias !== Boolean(vars.length)) return;
-    if (values.has('ngIfElse') || !node.endSourceSpan ||
+    if (values.has('ngIfElse') || !hasBoundary(node) ||
         (vars.length && (!/^[A-Za-z_]\w*$/.test(vars[0].name) ||
           !attr.value.trim().endsWith('as ' + vars[0].name) ||
           /(?:\s#|\sref-|@let\s|<ng-template\b)/i.test(node.sourceSpan.toString())))) {

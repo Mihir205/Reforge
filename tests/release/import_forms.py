@@ -16,6 +16,14 @@ from .real_world import EXTRA, HERE, REPORT
 from .upstream_coverage import sources
 
 EXAMPLES = {
+    "react_existing.js": """import * as React from 'react';
+import {act as run} from 'react-dom/test-utils';
+run(()=>{window.result=React.isValidElement(React.createElement('p'))?42:0});""",
+    "vue_existing.js": """import * as Vue from 'vue';
+import {isRef} from '@vue/composition-api';
+window.result=Vue.version && !isRef(1)?42:0;""",
+    "preact_literal.js": """import * as compat from 'preact-compat';
+window.result=compat['isValidElement'](compat['createElement']('i',null))?42:0;""",
     "react_namespace.js": """import * as utils from 'react-dom/test-utils';
 utils.act(()=>{window.result=42});""",
     "react_destructure.js": """const {act: run}=require('react-dom/test-utils');
