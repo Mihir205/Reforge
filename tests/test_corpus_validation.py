@@ -6,6 +6,32 @@ from tests.release import validation as v
 from tests.release.upstream_coverage import sources
 
 
+def test_candidate_inventory():
+    candidates = json.loads((v.HERE / "release-candidates.json").read_bytes())
+    development = [p for p in v.production_pins() if not p["held_out"]]
+    pins = [dict(p, held_out=True) for p in candidates]
+    v.validate_independent(development, pins)
+    for name in v.FRAMEWORKS:
+        assert sum(p["framework"] == name for p in pins) >= v.MIN_PROJECTS
+    for change in (
+        {"repo": development[0]["repo"].upper()},
+        {"repo": "john-smilga/react-projects"},
+        {"sha256": development[0]["sha256"]},
+        {"tag": "../invalid"},
+        {"held_out": False},
+    ):
+        with pytest.raises(ValueError):
+            v.validate_independent(development, [pins[0] | change])
+    with pytest.raises(ValueError):
+        v.validate_independent(development, [pins[0], pins[0]])
+
+
+def test_single_holdout_cannot_satisfy_framework_quota():
+    rows = json.loads((v.HERE / "readiness.json").read_bytes())["projects"][:32]
+    rows[0]["held_out"] = True
+    assert "angular: only 1/10 independent projects" in v.production_report(rows)["blockers"]
+
+
 def test_production_readiness():
     report = json.loads((v.HERE / "readiness.json").read_bytes())
     rows = report["projects"]

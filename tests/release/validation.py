@@ -205,6 +205,35 @@ def summarize(rows):
     )
 
 
+FRAMEWORKS = ("angular", "react", "vue", "preact")
+MIN_PROJECTS = 10
+
+
+def validate_independent(development, pins):
+    """Reject reused projects and malformed archive coordinates before downloading."""
+    seen = {p["repo"].lower() for p in development}
+    seen.update({"john-smilga/react-projects", "vuejs/composition-api"})
+    digests = {p["sha256"] for p in development}
+    for pin in pins:
+        if (
+            set(pin) != {"framework", "repo", "tag", "sha256", "held_out"}
+            or pin["framework"] not in FRAMEWORKS
+            or pin["held_out"] is not True
+            or not all(isinstance(pin[k], str) for k in ("repo", "tag", "sha256"))
+            or not re.fullmatch(r"[\w.-]+/[\w.-]+", pin["repo"], re.ASCII)
+            or not re.fullmatch(r"[\w.@+-]+", pin["tag"], re.ASCII)
+            or ".." in pin["repo"] + pin["tag"]
+            or "." in [*pin["repo"].split("/"), pin["tag"]]
+            or not re.fullmatch("[a-f0-9]{64}", pin["sha256"])
+        ):
+            raise ValueError(f"Invalid independent project pin: {pin}")
+        name = pin["repo"].lower()
+        if name in seen or pin["sha256"] in digests:
+            raise ValueError(f"Reused repository or archive: {name}")
+        seen.add(name)
+        digests.add(pin["sha256"])
+
+
 def production_pins():
     # Phase 1 used the historical holdout for development. Preserve the original
     # split in validation.json only. Fresh release pins must be independent.
@@ -224,7 +253,9 @@ def production_pins():
                 )
             )
             seen.add(p["repo"].lower())
-    return pins + json.loads((HERE / "release-holdout.json").read_bytes())
+    independent = json.loads((HERE / "release-holdout.json").read_bytes())
+    validate_independent(pins, independent)
+    return pins + independent
 
 
 def production_report(rows):
@@ -237,9 +268,12 @@ def production_report(rows):
     if len(rows) < 30:
         result["blockers"].append("Fewer than 30 projects")
     for key, framework in result["frameworks"].items():
-        if not framework["held_out"]["projects"]:
+        count = framework["held_out"]["projects"]
+        if not count:
             result["blockers"].remove(f"{key}: no held-out changes")
             result["blockers"].append(f"{key}: no independent release projects")
+        elif count < MIN_PROJECTS:
+            result["blockers"].append(f"{key}: only {count}/{MIN_PROJECTS} independent projects")
     if any(r["exact_checks"] != r["exact_passed"] or r["repeat_edits"] for r in rows):
         result["blockers"].append("Failed output or repeat checks")
     result["status"] = "blocked" if result["blockers"] else "passed"

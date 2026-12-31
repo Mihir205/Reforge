@@ -25,6 +25,7 @@ include tests/release/review-baseline.json tests/release/production-coverage.jso
 include tests/release/application-builds.json
 include tests/release/scale-check.json
 include tests/release/readiness.json tests/release/release-holdout.json
+include tests/release/release-candidates.json
 include tests/release/application-behaviour.json
 include tests/release/discovery-pins.json tests/release/named-discovery.json
 recursive-include tests/release/examples *.json

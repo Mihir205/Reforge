@@ -21,6 +21,14 @@ Plan for **12 weeks (360 hours)** at 30 hours per week for one developer. Allow 
 
 Freeze eligibility and expected outcomes before scoring. Divide verified migrations by all eligible cases, including unsupported cases and failures in the denominator. Report previews separately. Use development examples for tuning and replace any independent project used to design a fix before scoring the release.
 
+### Phase 1 candidate review
+
+The [candidate inventory](tests/release/release-candidates.json) contains ten tagged archives per framework. Initial screening found a framework dependency in a package manifest and a license file. These are leads, including libraries and tools. They do not count as verified applications. Run `python -m pytest tests/test_corpus_validation.py` to check the inventory and release gate offline.
+
+1. Check the license, repository history, aliases and forks against prior development sources. Identify a runnable application or example, its locked framework version and the intended upgrade path. Record exclusions and replace unsuitable candidates before examining migration output.
+2. Freeze the revision, application path, affected source locations, expected results, unchanged controls and baseline build, test and browser checks. Count each independently specified migration once. Keep unsupported eligible cases in the denominator. Report missing baselines separately.
+3. Copy approved pins to [release-holdout.json](tests/release/release-holdout.json) with `held_out` set to true. Run `python -m tests.release.validation --production` for source previews. Record application outcomes separately and keep unverified previews out of the verified total. Report coverage as unknown when eligibility has yet to be established.
+
 ## Production readiness roadmap
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.

@@ -1,0 +1,242 @@
+[
+  {
+    "framework": "angular",
+    "repo": "angular-split/angular-split",
+    "tag": "v16.0.0",
+    "sha256": "7781b774aa230c4d5fd16b0526f33b899f5b0572ecce23ac04db52afe949f643"
+  },
+  {
+    "framework": "vue",
+    "repo": "bootstrap-vue/bootstrap-vue",
+    "tag": "v2.23.1",
+    "sha256": "abbaf23f124c22b89fe172e6f3e578fdbfcab27eb84eb5d4853e63b377f84b65"
+  },
+  {
+    "framework": "vue",
+    "repo": "buefy/buefy",
+    "tag": "v0.9.29",
+    "sha256": "10e2ee37bdbd59f053cae15d79a6acd25d3a175cdb54603ea2aaf42fa8535ae9"
+  },
+  {
+    "framework": "preact",
+    "repo": "developit/preact-i18n",
+    "tag": "1.4.0",
+    "sha256": "cd367e850a996b45216f8b6e4c47465299e54e0c52b140294e19d3e7136334b0"
+  },
+  {
+    "framework": "preact",
+    "repo": "developit/preact-markup",
+    "tag": "2.1.1",
+    "sha256": "c2ebafa15b2ce1e2c39181a9f040db2c752221566eb8126461a365f060e7834b"
+  },
+  {
+    "framework": "preact",
+    "repo": "developit/preact-portal",
+    "tag": "1.1.3",
+    "sha256": "4a19355f14f031a4e00770dff095e58dad1ea2df0b48f3fb77fe5afef730d8fe"
+  },
+  {
+    "framework": "preact",
+    "repo": "developit/preact-redux",
+    "tag": "2.1.0",
+    "sha256": "aca0169e675ab8f1bcacc08ee072f8ed2bb0cf388807f98b0be723e7f3b4e50b"
+  },
+  {
+    "framework": "vue",
+    "repo": "ElemeFE/element",
+    "tag": "v2.15.14",
+    "sha256": "704ae2e29d2dfb6c374a1f2a6506f97c35c2c45d5a873d12d71f95b2c7c7f086"
+  },
+  {
+    "framework": "react",
+    "repo": "facebook/lexical",
+    "tag": "v0.15.0",
+    "sha256": "a359bcf6a0d2e15867588392369c35575edc89a89a7df068538c14ec7924279a"
+  },
+  {
+    "framework": "angular",
+    "repo": "getsentry/sentry-javascript",
+    "tag": "7.99.0",
+    "sha256": "531d7258288a50977cfa74a8293097431e5decf42d39243f409e7902738fd10f"
+  },
+  {
+    "framework": "angular",
+    "repo": "ng-select/ng-select",
+    "tag": "v11.2.0",
+    "sha256": "20b2abe19c37beeaf39bfd1471c8d8a2c119e884daa602f5499910a4ca650af0"
+  },
+  {
+    "framework": "angular",
+    "repo": "NG-ZORRO/ng-zorro-antd",
+    "tag": "16.2.2",
+    "sha256": "dd9ccc5857805db9a186e1042bf7ed5b6be1e345fe96b14e49526e79974fcbef"
+  },
+  {
+    "framework": "angular",
+    "repo": "ngx-formly/ngx-formly",
+    "tag": "v6.1.8",
+    "sha256": "661c5be0ca7892bda1e69830501f337a13a3598e9d93118b432cb85192996557"
+  },
+  {
+    "framework": "angular",
+    "repo": "ngxs/store",
+    "tag": "v3.8.1",
+    "sha256": "9ea05384279e69dbaced9a22832007874668f8dc69aa534fcbfbb08fc920874a"
+  },
+  {
+    "framework": "vue",
+    "repo": "nuxt/nuxt",
+    "tag": "v2.15.8",
+    "sha256": "896656e5f4bd8cdcf249ba6b3a6bf847a0e8a103c1d5bb7abfe45bff644ed967"
+  },
+  {
+    "framework": "react",
+    "repo": "pmndrs/zustand",
+    "tag": "v4.5.2",
+    "sha256": "5cc13071bb074384d3231aab8dbdec3d6ae738de856a6911142ebdb363159649"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/enzyme-adapter-preact-pure",
+    "tag": "v4.1.0",
+    "sha256": "0462e551847339518db0d70244e580a73ffaafcdeaad9a84dc1e0bd8ed2d6e0d"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact-custom-element",
+    "tag": "4.3.0",
+    "sha256": "e077a74cf3ae6ca05fc78555d630975d3cfc57984d35c84a47a49decf1cc6079"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact-iso",
+    "tag": "2.6.0",
+    "sha256": "9222348085c1619fce565e1513547fa9ade338f9af74b65ccc8df618badf4640"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preset-vite",
+    "tag": "2.8.1",
+    "sha256": "c6061b496637f1b5ace666063ab7cbb78eec28d287742aa2d7bb34cee1b60169"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/wmr",
+    "tag": "wmr@3.8.0",
+    "sha256": "96a6f3c331718ed9fef25c0596f6bc3f842063a4a999bcefa691cdefe7002976"
+  },
+  {
+    "framework": "angular",
+    "repo": "primefaces/primeng",
+    "tag": "16.9.1",
+    "sha256": "0276f6971be2dc9803dd4aedb48ca7338a3c4f43d93df804b85b78bff5e5a3f7"
+  },
+  {
+    "framework": "react",
+    "repo": "react-bootstrap/react-bootstrap",
+    "tag": "v2.10.2",
+    "sha256": "5feb4bf37e9beb70da395be20d1a329be42cbae69f64583a97f4a5b88a066a98"
+  },
+  {
+    "framework": "react",
+    "repo": "react-dropzone/react-dropzone",
+    "tag": "v14.2.3",
+    "sha256": "c31e1697e55e7d9f2d270c9b34ee3634a930677a0483e64d7320f7d266762073"
+  },
+  {
+    "framework": "react",
+    "repo": "react-grid-layout/react-grid-layout",
+    "tag": "1.4.4",
+    "sha256": "8d34d82296dd4ff3cd7e977ca6b2b63ab014aff294c62ee4ddee52f4147edc53"
+  },
+  {
+    "framework": "react",
+    "repo": "react-hook-form/react-hook-form",
+    "tag": "v7.51.5",
+    "sha256": "0669dd4ee76422be4fb702093d841c2d1f6040f6640086d257b403a09ee68ae0"
+  },
+  {
+    "framework": "react",
+    "repo": "react-icons/react-icons",
+    "tag": "v5.2.1",
+    "sha256": "67fe841e7cae6e8c19c97454d669fcb3484c0d04b973754e05f4c24a7730ad06"
+  },
+  {
+    "framework": "react",
+    "repo": "reactjs/react-transition-group",
+    "tag": "v4.4.5",
+    "sha256": "b898b670981d2011315ff8656303bba364e085c6028b74354b74c0bb7a08cb11"
+  },
+  {
+    "framework": "react",
+    "repo": "recharts/recharts",
+    "tag": "v2.12.7",
+    "sha256": "6c05452343894f44f1e5f4ae46b4468dbed2f7ed6eab1a0b4567fcae478166ce"
+  },
+  {
+    "framework": "react",
+    "repo": "redux-form/redux-form",
+    "tag": "v8.3.10",
+    "sha256": "bbd7db3609c4bb903b984c711997dd770ff8f517da7694b235f526f33050d84a"
+  },
+  {
+    "framework": "angular",
+    "repo": "swimlane/ngx-charts",
+    "tag": "20.4.1",
+    "sha256": "e5645a9a4f20f00b79aca52e6ec66946f92edb43bfb1ab22de6e84961e5dbb13"
+  },
+  {
+    "framework": "angular",
+    "repo": "swimlane/ngx-datatable",
+    "tag": "20.1.0",
+    "sha256": "58017c775efeb0cf766a504a4cd5915b8414825caad18917b862fa5ff2812ea4"
+  },
+  {
+    "framework": "preact",
+    "repo": "testing-library/preact-testing-library",
+    "tag": "v3.2.4",
+    "sha256": "ef2ac614d6c84a8f355ae775e146b47af9173b2b9e72d6a4a4573617570b102f"
+  },
+  {
+    "framework": "angular",
+    "repo": "valor-software/ngx-bootstrap",
+    "tag": "v11.0.2",
+    "sha256": "fa682a5344d528931e216a679391b7747ab1d28757507db5e13acae21560c46a"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue-class-component",
+    "tag": "v7.2.6",
+    "sha256": "4a1873cfdce4da94a797e070e97218fd83295af536b07490118a03b28d8006b7"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue-devtools",
+    "tag": "v5.3.4",
+    "sha256": "7da874fc4a0d153f9b6bd6159f6ff29dc72ebadf08f0717779edc1e16017fa1b"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue-loader",
+    "tag": "v15.10.2",
+    "sha256": "5e4f11d291c2484ad10056ca029f49dcfa5c0d3429867cc7508bde22e687175f"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue-rx",
+    "tag": "v6.2.0",
+    "sha256": "1d0fdc0b45caa81d92badf1260aed14348ddd84c4088493f8fa68772872c9391"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuelidate/vuelidate",
+    "tag": "v0.7.7",
+    "sha256": "f786390a3af2a7dc720d3589df4e87f381ea90623971d72f27d5031c8589dc39"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuetifyjs/vuetify",
+    "tag": "v2.6.15",
+    "sha256": "0504485bacd3fafd9ac3e607d5774dd56e7a2e4199e84203a5acaab215de6407"
+  }
+]
