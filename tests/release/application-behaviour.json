@@ -1,0 +1,366 @@
+{
+  "archive": "5ebf3c677e3c488375c7c547befd4e3143b1562991c37a6362efaedbe1ed23bb",
+  "width": 480,
+  "production": true,
+  "placeholder_assets": true,
+  "apps": [
+    {
+      "app": "01-birthday-reminder",
+      "source_sha256": "f5b458766a5938323454998a5ebe70f4da0afe902fd7fe4fed8b5448f4003e9e",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "button"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "dcaba378caff8040129a8ae11593648138bee6ddabff09c8555bd5e1979dfae5",
+            "visual": "e77419fc431a09634f42217773228a86502df258cfd5011f3b34a376fb55c6f6"
+          },
+          {
+            "page": "8ca87276364be148656510be917b0505f2d72774841da9cadb0ba7e880aceeba",
+            "visual": "a0d6e22e4a057f023a0420677fde47cc0b707452e6b7ae6a78300f11e2cdb254"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "03-reviews",
+      "source_sha256": "be423dbd23da2f9aab3eb3e121ca2deb873647cc0b9aa4ebe76b46bb4c05d652",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".next-btn"
+        },
+        {
+          "action": "click",
+          "selector": ".prev-btn"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "a36fdc4b245176dd59773fd1f5b89abffc3ffc41118aa60d61c8a9fb36792dad",
+            "visual": "dae811433e1f8aa4ecd4021eda2bfceff8527a5acc6450beb8073213423b8a9c"
+          },
+          {
+            "page": "c489c333580a57f81d81284fe6a857ba9eb68b9928e8675c404ef8db94784f4f",
+            "visual": "ab7e49317e77da6a26b207e173d05e098c023be8787f88cd62dfe5626baa5bb3"
+          },
+          {
+            "page": "a36fdc4b245176dd59773fd1f5b89abffc3ffc41118aa60d61c8a9fb36792dad",
+            "visual": "c9f3c70ac24c313cefe7b6b9865c90f2784f4df72cadac9f2741522dced30170"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "04-accordion",
+      "source_sha256": "498efad4adce713e08f467f589ea4e49906f483b34f7578a5c6da1798618cf87",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".question button >> nth=0"
+        },
+        {
+          "action": "click",
+          "selector": ".question button >> nth=0"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "4b019262c061ec808a08db6ac9e442793ea42a38453fea9e0212383aacbf804c",
+            "visual": "031536a7a60337895c39a2ece9859a5b45e9a6bf9bac9d317344c8a4a934c286"
+          },
+          {
+            "page": "11ca5d7fe54b03a1bc7d084fbe9540e23a8fd4239a39a96cc8efaef3deb41b85",
+            "visual": "a3a0363ad78f826c8c2a298465cebe3e926f576faba8b25638c450ae235857c0"
+          },
+          {
+            "page": "4b019262c061ec808a08db6ac9e442793ea42a38453fea9e0212383aacbf804c",
+            "visual": "031536a7a60337895c39a2ece9859a5b45e9a6bf9bac9d317344c8a4a934c286"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "05-menu",
+      "source_sha256": "c8f08bbd1944f5007529ae7d59f283f5418297eb6df1f421c5877d0b16ffaa36",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".filter-btn >> nth=1"
+        },
+        {
+          "action": "click",
+          "selector": ".filter-btn >> nth=0"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "fc7a3d2405fb6f97c8a16ee63d258b7c091226ebf3980195f7799b7dcdd378ac",
+            "visual": "d3814bc1c035484adb1c5dee3165408444b0db202282040ee3e1b5b754b134fa"
+          },
+          {
+            "page": "a3ff5e7a648af39065fd9491850a8cb7f655a4fb4faac5a99a97f818ef869ff0",
+            "visual": "9d5546b97e66ddad9a36a331e518eb7406a34a0d780fdbe8d04b287c681b7546"
+          },
+          {
+            "page": "fc7a3d2405fb6f97c8a16ee63d258b7c091226ebf3980195f7799b7dcdd378ac",
+            "visual": "4cc9b9d848ef6e7c0a1242e922fc97f8828e2f210f2850f4b3974f08fd3f18e7"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "07-slider",
+      "source_sha256": "84992e660376b75fbfed08084fd438931a35eec087a9d08113c6521afb834909",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".next"
+        },
+        {
+          "action": "click",
+          "selector": ".prev"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "780d66fd816da449561830825a103a4d3260e8c4243729ad27a8956c44719d96",
+            "visual": "6ced6f0a6f3333ecacebfef9a69abf1ca4a215ee15ea1f07a205c2c5a6a87bf6"
+          },
+          {
+            "page": "780d66fd816da449561830825a103a4d3260e8c4243729ad27a8956c44719d96",
+            "visual": "ac4958ab557b6a5d9ff31e84a2e8142c082b3876222d608c056268eeaf0cdcc2"
+          },
+          {
+            "page": "780d66fd816da449561830825a103a4d3260e8c4243729ad27a8956c44719d96",
+            "visual": "5f86bc5706edfddd8d9221ea83b3b9dbb3d3777924132d99d923a4fdae96894b"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "08-lorem-ipsum",
+      "source_sha256": "09763617393f56e66b0be05e672f9a1ecb730806172c1e9bc1589bbd89ff7adb",
+      "steps": [
+        {
+          "action": "fill",
+          "selector": "input",
+          "value": "2"
+        },
+        {
+          "action": "click",
+          "selector": ".lorem-form button"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "994fdb8b025c1e1d7f6a206a05bc5aad3a10f57bab435e54c6ead1f4a385d33d",
+            "visual": "635d3692b3f3a4d622ec59809c350b72f70de3202c561cd68d0a7c5cef8bcff1"
+          },
+          {
+            "page": "7375be69ede9d856a0b471b5cd67b6fa1547ff7f4b95d374cb73e7b329b20b5d",
+            "visual": "8cb4a3beff056307174ecb358455cccfb4110c57da354e73079a3797a2b0bc83"
+          },
+          {
+            "page": "cc385064dc18f7251c3b1d3fc3564f61b740b21152292e311f6bd4f223025f2b",
+            "visual": "da56a49f04ccd72accb86a30e0c6badc315d1db4679d7f11adefeb1289f1febd"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "10-grocery-bud",
+      "source_sha256": "3a1dcac6d5df81822ec26f3f5961991037ca08d006ec32bcfd8ae03277166145",
+      "steps": [
+        {
+          "action": "fill",
+          "selector": ".grocery",
+          "value": "Apples"
+        },
+        {
+          "action": "click",
+          "selector": ".submit-btn"
+        },
+        {
+          "action": "click",
+          "selector": ".clear-btn"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "81b1578acaf9efd10c46f61f1dda5afb0bccfdffd18ac60b0c17ecd481ae1e65",
+            "visual": "786ca125fe2160dafee74613324a80cb73ece4821ec855c4d0d8b91a171eb137"
+          },
+          {
+            "page": "12948e0cff0698b4cb21824471d0d55df927afe80c99c3a11b16a6a61af57ac3",
+            "visual": "364649309a9cfcda913507240a3958f984474e6fca9be0cb566326d10d6724f1"
+          },
+          {
+            "page": "df916762ac43cb4708c34f77d0a330d7fcb87c759e549dcd33f2324fd9464b5d",
+            "visual": "88b9a5768f8466d94b32c486fac6751c4c763425f9408cd689bf21730fec5420"
+          },
+          {
+            "page": "73a32b99e907cb5f081a582871158a07d54234b85d7abc235f69c0fa0787baac",
+            "visual": "08854adad762f5f50240951dd2b4a95e54bdeb80c9edea823949b3677259703d"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "11-navbar",
+      "source_sha256": "4892caf29a6ec4a2bc41da6b04ee454956280efc480de33f04607da000c2dbdb",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".nav-toggle"
+        },
+        {
+          "action": "click",
+          "selector": ".nav-toggle"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "332c1e8968ac7560b5394ecfae4045a0bb36c98988b80eddb9f51e4e621b4cad",
+            "visual": "879982a92fe7a424e43ec39075438617c525fb4578b2b3db3cd9241cb140b636"
+          },
+          {
+            "page": "332c1e8968ac7560b5394ecfae4045a0bb36c98988b80eddb9f51e4e621b4cad",
+            "visual": "c4d162d7c76610a4c0c06b8e752a0d5e07ffc50ed9ad31c0bff8c0e3a57d5673"
+          },
+          {
+            "page": "332c1e8968ac7560b5394ecfae4045a0bb36c98988b80eddb9f51e4e621b4cad",
+            "visual": "29a030bf4411fcfcfaef0e4c2f0beebb7998aef9132b9df683e3cc98f49b592a"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "12-sidebar-modal",
+      "source_sha256": "07352075e0799250d465374f9b259877eb3e648324a4f754685504e0f8393ce2",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".sidebar-toggle"
+        },
+        {
+          "action": "click",
+          "selector": ".close-btn"
+        },
+        {
+          "action": "click",
+          "selector": ".btn"
+        },
+        {
+          "action": "click",
+          "selector": ".close-modal-btn"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "c74709963d5c210031030e2ed89a3bb07867ad4087aedf76d6f385e151902cf3",
+            "visual": "0f53bb291f705341014e8e45809028d78c89a6f54da40cbfcb3fd8dc33aadfa3"
+          },
+          {
+            "page": "c74709963d5c210031030e2ed89a3bb07867ad4087aedf76d6f385e151902cf3",
+            "visual": "d3627608d7450fcf8c64164f485c4bffcc512794bbd81368d711533c4219a582"
+          },
+          {
+            "page": "c74709963d5c210031030e2ed89a3bb07867ad4087aedf76d6f385e151902cf3",
+            "visual": "0f53bb291f705341014e8e45809028d78c89a6f54da40cbfcb3fd8dc33aadfa3"
+          },
+          {
+            "page": "76493389c0a4ecdfcb7e2063eb1e4fb06e78a88425d12fe62366a22c4c8f0dd1",
+            "visual": "ca4c7b69ee39ee61fa6e6f02dd0ca7a089994cd759bb6d68566c42d1f3907834"
+          },
+          {
+            "page": "c74709963d5c210031030e2ed89a3bb07867ad4087aedf76d6f385e151902cf3",
+            "visual": "0f53bb291f705341014e8e45809028d78c89a6f54da40cbfcb3fd8dc33aadfa3"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    },
+    {
+      "app": "13-stripe-submenus",
+      "source_sha256": "65576eb30860bf84d9f6b8aba18937693d5880adf328aba9cdad37076cf8adee",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".toggle-btn"
+        },
+        {
+          "action": "click",
+          "selector": ".close-btn"
+        }
+      ],
+      "matched": {
+        "chrome": "159.0.8154.113",
+        "states": [
+          {
+            "page": "acf296db452c441e6c469f9b153e7c3b7ec8304579d7599b20a166d479ab342e",
+            "visual": "057884e004bcdfa1cc8c54d7115b115432fde9f100824c92e0b7314993a5a026"
+          },
+          {
+            "page": "d31fd2ebea89792aba0271964768437e4f0caea7eae0c4c3782075dc7d2c081b",
+            "visual": "ce86dee0e81508fa8b3aa35ceea53caaa4bf1985919d6306bb45258d86b3e768"
+          },
+          {
+            "page": "acf296db452c441e6c469f9b153e7c3b7ec8304579d7599b20a166d479ab342e",
+            "visual": "057884e004bcdfa1cc8c54d7115b115432fde9f100824c92e0b7314993a5a026"
+          }
+        ]
+      },
+      "rollback_to": 16,
+      "resumed_to": 18,
+      "original_unchanged": true
+    }
+  ]
+}

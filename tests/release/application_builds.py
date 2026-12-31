@@ -86,8 +86,8 @@ def prepare(data, work):
                 handle.write(archive.extractfile(member).read())
 
 
-def build(root):
-    adapter = BuildUpgrade("react", target_major=18)
+def build(root, adapter=None, runner=run_stages, *, production=False):
+    adapter = adapter or BuildUpgrade("react", target_major=18)
     deps = adapter.packages[16].copy()
     if root.name[:2] not in ("01", "05", "08"):
         deps["react-icons"] = "3.11.0"
@@ -102,6 +102,10 @@ def build(root):
             test="node check.cjs",
         ),
     )
+    if production:
+        manifest["scripts"]["build"] = manifest["scripts"]["build"].replace(
+            "--bundle", "--bundle --minify"
+        )
     (root / "package.json").write_text(json.dumps(manifest))
     (root / "check.cjs").write_text(CHECK)
     (root / "html.cjs").write_text(HTML)
@@ -111,7 +115,7 @@ def build(root):
     )
     original = fingerprint(root, set())
     plan = adapter.plan(root, 18)
-    rows = run_stages(adapter, root, root.with_name(root.name + "-out"), 18)
+    rows = runner(adapter, root, root.with_name(root.name + "-out"), 18)
     before, after = [Path(r["path"]) for r in rows]
     if fingerprint(root, set()) != original or [r["major"] for r in rows] != [16, 18]:
         raise ValueError("Unexpected stage history or modified original")

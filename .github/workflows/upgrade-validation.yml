@@ -16,7 +16,7 @@ env:
 jobs:
   regression:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +60,10 @@ jobs:
           python -m tests.release.application_builds
           if ($LASTEXITCODE) { exit 1 }
           python -m pytest -q tests/test_project_upgrade.py
+          if ($LASTEXITCODE) { exit 1 }
+          python -m tests.release.application_behaviour
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pytest -q tests/test_browser_behaviour.py
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
         with:
@@ -76,6 +80,7 @@ jobs:
             tests/release/validation-pins.json
             tests/release/production-coverage.json
             tests/release/application-builds.json
+            tests/release/application-behaviour.json
           if-no-files-found: error
 
   browser:

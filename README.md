@@ -8,7 +8,7 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.
 
-**Release status remains blocked.** The [real-world benchmark](#phase-6-real-world-release-validation) scanned 16,995 files across 21 projects. Reforge proposed changes in 327 of 650 matching files and flagged 323 for review. Only Angular produced changes on previously unseen projects. The next milestone is to demonstrate that complete applications still work after migration.
+**Release status remains blocked.** The [real-world benchmark](#phase-6-real-world-release-validation) scanned 16,995 files across 21 projects. Only Angular produced changes on previously unseen projects in that benchmark. The [Phase 3 checks](#production-phase-3-browser-verification) cover ten React examples from one collection. Independent application evidence across all supported frameworks is still missing.
 
 | Phase | Timeline | Work | Completion check |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Run `python -m tests.release.production_coverage` to replay the pinned sources. 
 
 The [application build report](tests/release/application-builds.json) covers **10 distinct React example apps from one [open-source collection](https://github.com/john-smilga/react-projects/tree/181d6adf89c8c61c72a0b8c5c1a8ad6af15e6d19)**. All ten built on React 16.14.0 and again after Reforge migrated them to 18.3.1. The changes covered the entry file, JSX configuration, package manifest and lockfile. Each run checked the original files for changes and compared the planned edits with the staged results.
 
-Run `python -m tests.release.application_builds` with the Angular compiler fixture installed, npm and network access. The runner verifies the archive checksum, copies the apps' source and public assets into temporary directories, and supplies a controlled npm manifest, TypeScript configuration and esbuild 0.25.10. It checks the compiled JavaScript, CSS and HTML links. It does not run the original Create React App scripts, upstream tests or downloaded bundles. Browser behaviour for these ten apps remains unverified.
+Run `python -m tests.release.application_builds` with the Angular compiler fixture installed, npm and network access. The runner verifies the archive checksum, copies the apps' source and public assets into temporary directories, and supplies a controlled npm manifest, TypeScript configuration and esbuild 0.25.10. It checks the compiled JavaScript, CSS and HTML links. It does not run the original Create React App scripts, upstream tests or downloaded bundles. Phase 3 runs a separate browser comparison.
 
 For a trusted single npm app with React and React DOM locked at 16.14.0, preview a two-entry upgrade with the following command.
 
@@ -58,6 +58,35 @@ automigrate upgrade ./app --framework react --target 18 --project-wide --entry s
 Review the plan, then replace `--dry-run` with `--output ./stages` to run the app's build and test scripts in staged copies. Repeat every `--entry` on resume or rollback. Entries must be distinct project-relative files. Without explicit entries, the planner expects one conventional main or index file. The planner checks for common omitted mounts and missing local assets. List every mount explicitly when there are several.
 
 The separate [two-entry Chrome test](tests/release/project-wide.json) covers React 18.3.1 to 19.2.4 with a shared service and circular imports. It checks both rendered roots and exercises failure, resume, rollback and replay. Run `python tests/release/plugin_paths.py --case project-wide` to reproduce it. The two React upgrade paths each require legacy mounts. The output of the first path already uses `createRoot`, so the second path cannot be chained automatically.
+
+### Production Phase 3 browser verification
+
+Use `--browser-check` on a trusted app whose build produces a static `dist/index.html`. Install Chrome and run `npm ci --prefix fixtures/angular-baseline --ignore-scripts` for Playwright. The upgrade runs the build and test scripts first, then opens the built page in a fresh offline browser context. The scripts themselves still run with your account permissions.
+
+Save a plan such as `flow.json` with selectors that match your app. Use synthetic input values.
+
+```json
+{
+  "ready": ".grocery-form",
+  "width": 480,
+  "steps": [
+    {"action": "fill", "selector": ".grocery", "value": "Apples"},
+    {"action": "click", "selector": ".submit-btn"},
+    {"action": "wait", "selector": ".grocery-item"},
+    {"action": "click", "selector": ".clear-btn"}
+  ]
+}
+```
+
+```sh
+automigrate upgrade ./app --framework react --project-wide --target 18 --browser-check ./flow.json --output ./checked-stages
+```
+
+Use 1–25 steps with `click`, `fill`, `hover` or `wait` for a visible element. Each step captures the URL path, query and fragment, page title, visible text, form state, links and a viewport screenshot. Reforge stores hashes in `upgrade.json` and checks each target against the original baseline, including the initial render. It disables animation and uses software rendering. A runtime error, console error, failed action, changed Chrome version or hash mismatch prevents promotion. The last validated stage stays active. Inspect `failure.json` and the failed copy. Repeat the same command with `--resume` to retry. Changing the plan requires a fresh output directory.
+
+**Results.** All ten React 16.14.0 → 18.3.1 production builds matched across 22 actions and 32 states in the [browser report](tests/release/application-behaviour.json). The flows covered navigation menus, forms, filtering, sliders, an accordion and a modal. Each deliberate visual failure left the React 16 checkpoint active. All ten clean retries passed. Reproduce with `python -m tests.release.application_behaviour` or run the manual GitHub validation workflow.
+
+**Limits.** These are controlled production builds at 480 × 800. The runner uses `placeholder_assets` to replace remote images and stylesheets with placeholders. The CLI rejects remote resources by default. Exact screenshots can vary with rendering or timing. Development builds exposed an unknown DOM property warning in the accordion example, which remains unresolved. These checks cover the recorded flows only.
 
 ## Increasing real-world migration coverage
 

@@ -39,6 +39,10 @@ def checkpoint(root, output, target, transform, resume, rollback, adapter):
     )
     if not adapter.legacy_settings:
         settings["framework"] = adapter.name
+    if getattr(adapter, "browser_plan", None):
+        settings["browser_plan_sha256"] = sha256(
+            adapter.browser_plan.model_dump_json().encode()
+        ).hexdigest()
     if getattr(adapter, "project_wide", False):
         settings["project_wide"] = True
         if adapter.entries:
@@ -147,6 +151,13 @@ def run_stages(
             for script in ("build", "test"):
                 stage = script
                 adapter.validate(folder, script, env)
+            if getattr(adapter, "browser_plan", None):
+                from automigrate.adapters.behaviour import capture, compare
+
+                stage = "browser"
+                details["browser"] = capture(folder, adapter.browser_plan)
+                if report:
+                    compare(report[0]["browser"], details["browser"])
             report.append(
                 dict(
                     major=major,

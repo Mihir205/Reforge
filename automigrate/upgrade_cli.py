@@ -21,6 +21,11 @@ from automigrate.upgrades import run_stages
 @click.option("--node18", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--dry-run", is_flag=True)
 @click.option(
+    "--browser-check",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Compare a JSON interaction plan in Chrome against dist/index.html.",
+)
+@click.option(
     "--entry",
     "entries",
     multiple=True,
@@ -51,6 +56,7 @@ def upgrade(
     model,
     project_wide,
     entries,
+    browser_check,
 ):
     """Upgrade a trusted npm workspace in a separate output directory."""
     try:
@@ -75,8 +81,14 @@ def upgrade(
                 raise ValueError("Preact requires --project-wide")
             else:
                 adapter = upgrade_plugins()[framework]()
+        if browser_check:
+            from automigrate.adapters.behaviour import BrowserPlan
+
+            adapter.browser_plan = BrowserPlan.model_validate_json(browser_check.read_bytes())
         if dry_run:
             result = adapter.plan(project, target)
+            if browser_check:
+                result["browser_steps"] = len(adapter.browser_plan.steps)
         else:
             result = run_stages(
                 adapter,
