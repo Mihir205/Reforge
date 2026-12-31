@@ -1,0 +1,74 @@
+[
+  {
+    "repo": "AvelinoGomez/TodoSimpleApplication",
+    "commit": "136d899e5e50779b5b4293c5516001600b47ce56",
+    "archive_sha256": "e797985ab5507f80d6ee3327ac2cc0d54ccad27d63ed0083229b6fd77932d676",
+    "build": "passed",
+    "note": "No external *ngIf case identified. Keep as a build control."
+  },
+  {
+    "repo": "johnnygerard/fem-todo-app",
+    "commit": "4d50dbeb57c2616f2d1a974746c445718bb4a575",
+    "archive_sha256": "ab42b9c3074984828158b9b3b1a985d60985ee137e99b3de83144aa653eacbec",
+    "build": "blocked",
+    "note": "Angular attempted to inline a remote Google font during the offline build."
+  },
+  {
+    "repo": "manthanank/todo-app-angular-supabase",
+    "commit": "390bbd22afe2b22d5913b75e435582f7eb4659e7",
+    "archive_sha256": "8d9b2e9b4353e6e9e8b0074f867971b7d9a888746f2e8059b40befb6fc59c22d",
+    "build": "passed",
+    "note": "Check backend requirements before approval.",
+    "cases": {
+      "edit-mode": "Convert the isEditing conditional while preserving the input reference and Enter handler. Double-clicking a task must reveal its editor and Enter must submit the change."
+    }
+  },
+  {
+    "repo": "meca12/todoangular",
+    "commit": "e1d50225f33faa51e90304c0070fa1eb0d800d3a",
+    "archive_sha256": "96d90a067b614055cd13de50c1b38eeab7817182f3dcd8675a01144c01b7aca6",
+    "build": "blocked",
+    "note": "Home component stylesheet exceeded the original 4 kB Angular budget."
+  },
+  {
+    "repo": "NobodyLDev/reactCalculatorHosting",
+    "commit": "df2e2b38ba8bd8a3dc9f20cbd504586539f68492",
+    "archive_sha256": "3f5fbfedd2f30c819d4c15de8e3c234c0a375183a779754061fe31215188aa9e",
+    "build": "blocked",
+    "note": "npm ci rejected the TypeScript lock mismatch (5.5.4 versus 4.9.5)."
+  },
+  {
+    "repo": "Pavith19/Simple_Calculator",
+    "commit": "c3246165144d41a3bd694afb8e472472382dda73",
+    "archive_sha256": "0ac82a4599df4ff798f82d5ac2a54b5f3e48bd5d2987e79077abb75e78aeafc1",
+    "build": "passed",
+    "note": "Check runnable test baseline before approval.",
+    "cases": {
+      "root-mount": "Replace ReactDOM.render with createRoot on #root, retaining StrictMode. Verify 2 + 3 = 5 and clear the display."
+    }
+  },
+  {
+    "repo": "rdavydov/mindbox-todo",
+    "commit": "a2cb0e34f5ca41e3678c8df4d5030ad737ae8ec4",
+    "archive_sha256": "d2b16c26ea81ef67011ff20f94755b2ea4c56d4d1ca1c4f0f31b7ea4982f08b2",
+    "build": "passed",
+    "note": "Already uses createRoot. Keep as a negative mount control."
+  },
+  {
+    "repo": "Rishi-Sudhakar/todo-app",
+    "commit": "81a67212b7178d6d75a9b9a08d4bdb87adc769b8",
+    "archive_sha256": "d2d1fbb75e67ce19cd08657a131b7d5b8d0e04c94abb765f753730f81bf642dc",
+    "build": "blocked",
+    "note": "npm ci failed. React and React DOM declare ^17.0.2 but the lock pins 18.3.1."
+  },
+  {
+    "repo": "ritaban06/react-calculator",
+    "commit": "03bc14ab6dd82be0baecdff7d761b9cf64367650",
+    "archive_sha256": "9df433465d963f910f23a0cbf9020f194cf2f786832ea74066a50630bc71f95b",
+    "build": "passed",
+    "note": "Check runnable test baseline before approval.",
+    "cases": {
+      "root-mount": "Replace ReactDOM.render with createRoot on #root. Preserve the service worker call. Verify 2 + 3 = 5 and reset with C."
+    }
+  }
+]

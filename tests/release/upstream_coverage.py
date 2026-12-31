@@ -41,7 +41,8 @@ PROJECTS = {
 
 def sources(framework, project=None, *, suffixes=None, cache=None):
     repo, tag, digest = project or PROJECTS[framework]
-    url = f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}"
+    ref = tag if re.fullmatch("[a-f0-9]{40}", tag) else f"refs/tags/{tag}"
+    url = f"https://codeload.github.com/{repo}/tar.gz/{ref}"
     cached = cache / (repo.replace("/", "_") + ".tgz") if cache else None
     if cached and cached.is_file():
         with cached.open("rb") as handle:

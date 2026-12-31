@@ -29,6 +29,7 @@ include docker/upgrade.Dockerfile docker/upgrade.Dockerfile.dockerignore
 include tests/release/readiness.json tests/release/release-holdout.json
 include tests/release/release-candidates.json
 include tests/release/candidate-audit.json
+include tests/release/selection.json tests/release/replacement-pins.json tests/release/baseline-trials.json
 recursive-include tests/release/eligibility *.json
 recursive-include tests/release/held-out *.json
 include tests/release/coverage-baseline.json tests/release/coverage-replay.json

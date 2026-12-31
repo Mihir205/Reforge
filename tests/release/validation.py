@@ -57,7 +57,7 @@ def scan(pin, cache=None, *, observe=None, on_review=None):
     start = perf_counter()
     framework = pin["framework"]
     angular = framework == "angular"
-    project = pin["repo"], pin["tag"], pin["sha256"]
+    project = pin["repo"], pin.get("commit") or pin["tag"], pin["sha256"]
     counts = dict.fromkeys(FIELDS, 0)
     reasons = Counter()
     changed = []
@@ -218,15 +218,17 @@ def validate_independent(development, pins):
     seen.update({"john-smilga/react-projects", "vuejs/composition-api"})
     digests = {p["sha256"] for p in development}
     for pin in pins:
+        revision = "commit" if "commit" in pin else "tag"
+        pattern = "[a-f0-9]{40}" if revision == "commit" else r"[\w.@+-]+"
         if (
-            set(pin) != {"framework", "repo", "tag", "sha256", "held_out"}
+            set(pin) != {"framework", "repo", revision, "sha256", "held_out"}
             or pin["framework"] not in FRAMEWORKS
             or pin["held_out"] is not True
-            or not all(isinstance(pin[k], str) for k in ("repo", "tag", "sha256"))
+            or not all(isinstance(pin[k], str) for k in ("repo", revision, "sha256"))
             or not re.fullmatch(r"[\w.-]+/[\w.-]+", pin["repo"], re.ASCII)
-            or not re.fullmatch(r"[\w.@+-]+", pin["tag"], re.ASCII)
-            or ".." in pin["repo"] + pin["tag"]
-            or "." in [*pin["repo"].split("/"), pin["tag"]]
+            or not re.fullmatch(pattern, pin[revision], re.ASCII)
+            or ".." in pin["repo"] + pin[revision]
+            or "." in [*pin["repo"].split("/"), pin[revision]]
             or not re.fullmatch("[a-f0-9]{64}", pin["sha256"])
         ):
             raise ValueError(f"Invalid independent project pin: {pin}")

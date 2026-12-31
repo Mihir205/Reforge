@@ -1,0 +1,894 @@
+{
+  "counts": {
+    "missing prerequisites": 28,
+    "incompatible": 12,
+    "review": 36
+  },
+  "projects": [
+    {
+      "framework": "angular",
+      "repo": "angular-split/angular-split",
+      "tag": "v16.0.0",
+      "sha256": "7781b774aa230c4d5fd16b0526f33b899f5b0572ecce23ac04db52afe949f643",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "bootstrap-vue/bootstrap-vue",
+      "tag": "v2.23.1",
+      "sha256": "abbaf23f124c22b89fe172e6f3e578fdbfcab27eb84eb5d4853e63b377f84b65",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "buefy/buefy",
+      "tag": "v0.9.29",
+      "sha256": "10e2ee37bdbd59f053cae15d79a6acd25d3a175cdb54603ea2aaf42fa8535ae9",
+      "roots": {
+        ".": {
+          "locked": "2.6.11",
+          "reasons": [
+            "unsupported dependency tuple"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "preact",
+      "repo": "developit/preact-i18n",
+      "tag": "1.4.0",
+      "sha256": "cd367e850a996b45216f8b6e4c47465299e54e0c52b140294e19d3e7136334b0",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "preact",
+      "repo": "developit/preact-markup",
+      "tag": "2.1.1",
+      "sha256": "c2ebafa15b2ce1e2c39181a9f040db2c752221566eb8126461a365f060e7834b",
+      "roots": {
+        ".": {
+          "locked": null,
+          "reasons": [
+            "missing modern framework lock",
+            "unsupported dependency tuple"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "preact",
+      "repo": "developit/preact-portal",
+      "tag": "1.1.3",
+      "sha256": "4a19355f14f031a4e00770dff095e58dad1ea2df0b48f3fb77fe5afef730d8fe",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "preact",
+      "repo": "developit/preact-redux",
+      "tag": "2.1.0",
+      "sha256": "aca0169e675ab8f1bcacc08ee072f8ed2bb0cf388807f98b0be723e7f3b4e50b",
+      "roots": {
+        ".": {
+          "locked": null,
+          "reasons": [
+            "missing modern framework lock",
+            "unsupported dependency tuple"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "vue",
+      "repo": "ElemeFE/element",
+      "tag": "v2.15.14",
+      "sha256": "704ae2e29d2dfb6c374a1f2a6506f97c35c2c45d5a873d12d71f95b2c7c7f086",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "facebook/lexical",
+      "tag": "v0.15.0",
+      "sha256": "a359bcf6a0d2e15867588392369c35575edc89a89a7df068538c14ec7924279a",
+      "roots": {
+        "scripts/__tests__/integration/fixtures/lexical-esm-astro-react": {
+          "locked": "18.2.0",
+          "reasons": [
+            "unsupported dependency tuple",
+            "missing standard mount entry"
+          ]
+        },
+        "scripts/__tests__/integration/fixtures/lexical-esm-nextjs": {
+          "locked": "18.2.0",
+          "reasons": [
+            "unsupported dependency tuple",
+            "missing standard mount entry"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "angular",
+      "repo": "getsentry/sentry-javascript",
+      "tag": "7.99.0",
+      "sha256": "531d7258288a50977cfa74a8293097431e5decf42d39243f409e7902738fd10f",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "angular",
+      "repo": "ng-select/ng-select",
+      "tag": "v11.2.0",
+      "sha256": "20b2abe19c37beeaf39bfd1471c8d8a2c119e884daa602f5499910a4ca650af0",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "angular",
+      "repo": "NG-ZORRO/ng-zorro-antd",
+      "tag": "16.2.2",
+      "sha256": "dd9ccc5857805db9a186e1042bf7ed5b6be1e345fe96b14e49526e79974fcbef",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "angular",
+      "repo": "ngx-formly/ngx-formly",
+      "tag": "v6.1.8",
+      "sha256": "661c5be0ca7892bda1e69830501f337a13a3598e9d93118b432cb85192996557",
+      "roots": {
+        ".": {
+          "locked": "13.3.12",
+          "reasons": [
+            "unsupported Angular source"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "angular",
+      "repo": "ngxs/store",
+      "tag": "v3.8.1",
+      "sha256": "9ea05384279e69dbaced9a22832007874668f8dc69aa534fcbfbb08fc920874a",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "nuxt/nuxt",
+      "tag": "v2.15.8",
+      "sha256": "896656e5f4bd8cdcf249ba6b3a6bf847a0e8a103c1d5bb7abfe45bff644ed967",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "pmndrs/zustand",
+      "tag": "v4.5.2",
+      "sha256": "5cc13071bb074384d3231aab8dbdec3d6ae738de856a6911142ebdb363159649",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/enzyme-adapter-preact-pure",
+      "tag": "v4.1.0",
+      "sha256": "0462e551847339518db0d70244e580a73ffaafcdeaad9a84dc1e0bd8ed2d6e0d",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/preact-custom-element",
+      "tag": "4.3.0",
+      "sha256": "e077a74cf3ae6ca05fc78555d630975d3cfc57984d35c84a47a49decf1cc6079",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/preact-iso",
+      "tag": "2.6.0",
+      "sha256": "9222348085c1619fce565e1513547fa9ade338f9af74b65ccc8df618badf4640",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/preset-vite",
+      "tag": "2.8.1",
+      "sha256": "c6061b496637f1b5ace666063ab7cbb78eec28d287742aa2d7bb34cee1b60169",
+      "roots": {
+        ".": {
+          "locked": "10.19.2",
+          "reasons": [
+            "unsupported dependency tuple"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/wmr",
+      "tag": "wmr@3.8.0",
+      "sha256": "96a6f3c331718ed9fef25c0596f6bc3f842063a4a999bcefa691cdefe7002976",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "angular",
+      "repo": "primefaces/primeng",
+      "tag": "16.9.1",
+      "sha256": "0276f6971be2dc9803dd4aedb48ca7338a3c4f43d93df804b85b78bff5e5a3f7",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "react-bootstrap/react-bootstrap",
+      "tag": "v2.10.2",
+      "sha256": "5feb4bf37e9beb70da395be20d1a329be42cbae69f64583a97f4a5b88a066a98",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "react-dropzone/react-dropzone",
+      "tag": "v14.2.3",
+      "sha256": "c31e1697e55e7d9f2d270c9b34ee3634a930677a0483e64d7320f7d266762073",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "react-grid-layout/react-grid-layout",
+      "tag": "1.4.4",
+      "sha256": "8d34d82296dd4ff3cd7e977ca6b2b63ab014aff294c62ee4ddee52f4147edc53",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "react-hook-form/react-hook-form",
+      "tag": "v7.51.5",
+      "sha256": "0669dd4ee76422be4fb702093d841c2d1f6040f6640086d257b403a09ee68ae0",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "react-icons/react-icons",
+      "tag": "v5.2.1",
+      "sha256": "67fe841e7cae6e8c19c97454d669fcb3484c0d04b973754e05f4c24a7730ad06",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "reactjs/react-transition-group",
+      "tag": "v4.4.5",
+      "sha256": "b898b670981d2011315ff8656303bba364e085c6028b74354b74c0bb7a08cb11",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "react",
+      "repo": "recharts/recharts",
+      "tag": "v2.12.7",
+      "sha256": "6c05452343894f44f1e5f4ae46b4468dbed2f7ed6eab1a0b4567fcae478166ce",
+      "roots": {
+        ".": {
+          "locked": "16.14.0",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "redux-form/redux-form",
+      "tag": "v8.3.10",
+      "sha256": "bbd7db3609c4bb903b984c711997dd770ff8f517da7694b235f526f33050d84a",
+      "roots": {
+        ".": {
+          "locked": null,
+          "reasons": [
+            "missing modern framework lock",
+            "unsupported dependency tuple"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "angular",
+      "repo": "swimlane/ngx-charts",
+      "tag": "20.4.1",
+      "sha256": "e5645a9a4f20f00b79aca52e6ec66946f92edb43bfb1ab22de6e84961e5dbb13",
+      "roots": {
+        ".": {
+          "locked": "13.1.0",
+          "reasons": [
+            "unsupported Angular source"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "angular",
+      "repo": "swimlane/ngx-datatable",
+      "tag": "20.1.0",
+      "sha256": "58017c775efeb0cf766a504a4cd5915b8414825caad18917b862fa5ff2812ea4",
+      "roots": {
+        ".": {
+          "locked": null,
+          "reasons": [
+            "missing modern framework lock"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "preact",
+      "repo": "testing-library/preact-testing-library",
+      "tag": "v3.2.4",
+      "sha256": "ef2ac614d6c84a8f355ae775e146b47af9173b2b9e72d6a4a4573617570b102f",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "angular",
+      "repo": "valor-software/ngx-bootstrap",
+      "tag": "v11.0.2",
+      "sha256": "fa682a5344d528931e216a679391b7747ab1d28757507db5e13acae21560c46a",
+      "roots": {
+        ".": {
+          "locked": "16.1.4",
+          "reasons": [
+            "no Angular application"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vue-class-component",
+      "tag": "v7.2.6",
+      "sha256": "4a1873cfdce4da94a797e070e97218fd83295af536b07490118a03b28d8006b7",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vue-devtools",
+      "tag": "v5.3.4",
+      "sha256": "7da874fc4a0d153f9b6bd6159f6ff29dc72ebadf08f0717779edc1e16017fa1b",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vue-loader",
+      "tag": "v15.10.2",
+      "sha256": "5e4f11d291c2484ad10056ca029f49dcfa5c0d3429867cc7508bde22e687175f",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vue-rx",
+      "tag": "v6.2.0",
+      "sha256": "1d0fdc0b45caa81d92badf1260aed14348ddd84c4088493f8fa68772872c9391",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "vue",
+      "repo": "vuelidate/vuelidate",
+      "tag": "v0.7.7",
+      "sha256": "f786390a3af2a7dc720d3589df4e87f381ea90623971d72f27d5031c8589dc39",
+      "roots": {
+        ".": {
+          "locked": null,
+          "reasons": [
+            "missing modern framework lock",
+            "unsupported dependency tuple"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "vue",
+      "repo": "vuetifyjs/vuetify",
+      "tag": "v2.6.15",
+      "sha256": "0504485bacd3fafd9ac3e607d5774dd56e7a2e4199e84203a5acaab215de6407",
+      "roots": {},
+      "status": "missing prerequisites"
+    },
+    {
+      "framework": "angular",
+      "repo": "AvelinoGomez/TodoSimpleApplication",
+      "commit": "136d899e5e50779b5b4293c5516001600b47ce56",
+      "sha256": "e797985ab5507f80d6ee3327ac2cc0d54ccad27d63ed0083229b6fd77932d676",
+      "roots": {
+        ".": {
+          "locked": "18.1.2",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "Brijesh-Mistry1/todo-app-with-angular17",
+      "commit": "ee458de6f8256b428f30e30bfffb07945ac631bd",
+      "sha256": "ad681bf745f868309472f01c3e51867bd39adbc60309919c0a5a0eaedbdaa79e",
+      "roots": {
+        ".": {
+          "locked": "17.1.0",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "DevSazal/todo-app-angular19",
+      "commit": "57e12d63b63266bad4fcd6c746dc93073822ca9d",
+      "sha256": "08f1e02af7ffc021bd5ca660f9f6cd0c703f5b30d825dd1445b6cae5c3ec6e1f",
+      "roots": {
+        ".": {
+          "locked": "19.0.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "EstebanMa12/todoapp",
+      "commit": "100f3022c370dfcd173ea46cd2be5bb7003813fc",
+      "sha256": "74a34705c2569dc78a907ade2be987fe2951dc6ee4c9dddb1f1d0e9871dbad0b",
+      "roots": {
+        ".": {
+          "locked": "17.0.9",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "gabriel-leal/todo-list-angular",
+      "commit": "1baeed10722814b0a042c7d8542609b66b2ae207",
+      "sha256": "05868fc383407976fbb537c0c2003fb969c267c431e07e0d8de89591d0370f56",
+      "roots": {
+        ".": {
+          "locked": "17.0.5",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "gabrielsousaf/Todo-Angular",
+      "commit": "6a618a7e1d4ecd68a77baf520168977cf9829fb6",
+      "sha256": "5639848b6d5cbf0d9a5979a05df6130225f178a1e1fad9fc962bb834dc4ad402",
+      "roots": {
+        ".": {
+          "locked": "17.0.5",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "johnnygerard/fem-todo-app",
+      "commit": "4d50dbeb57c2616f2d1a974746c445718bb4a575",
+      "sha256": "ab42b9c3074984828158b9b3b1a985d60985ee137e99b3de83144aa653eacbec",
+      "roots": {
+        ".": {
+          "locked": "17.2.3",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "MananVashisht/TODO-APP",
+      "commit": "24499b1152f549744989949b2b91b91d4dfd9523",
+      "sha256": "0d40615f04afc2c1bf07bacf35dbd3f888effc9f20f08eb3f8ba5d47a36d4ea4",
+      "roots": {
+        ".": {
+          "locked": "17.0.7",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "manthanank/todo-app-angular-supabase",
+      "commit": "390bbd22afe2b22d5913b75e435582f7eb4659e7",
+      "sha256": "8d9b2e9b4353e6e9e8b0074f867971b7d9a888746f2e8059b40befb6fc59c22d",
+      "roots": {
+        ".": {
+          "locked": "18.0.2",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "mathvsk/todo-list-with-angular",
+      "commit": "5a6fd2914c493c3153a2337c1c6d64de305785ce",
+      "sha256": "f08be86cdfb0e2c1b0182b9c6148b316543a926f58491ba7eb18728d9cad8f57",
+      "roots": {
+        ".": {
+          "locked": "18.2.10",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "meca12/todoangular",
+      "commit": "e1d50225f33faa51e90304c0070fa1eb0d800d3a",
+      "sha256": "96d90a067b614055cd13de50c1b38eeab7817182f3dcd8675a01144c01b7aca6",
+      "roots": {
+        ".": {
+          "locked": "17.3.9",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "mquan2002/Angular-TodoApp",
+      "commit": "d984d090d6303d02c9601d14c937ce0fd74e1951",
+      "sha256": "1c0ef6b56fac0177274728d934dfab5aa6c2c576ab18ff27553e36d5c6a53ebc",
+      "roots": {
+        ".": {
+          "locked": "17.0.7",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "OLuwis/angular-todo-app",
+      "commit": "3a6961bf5a543c98c10ca2461e87963193bc508b",
+      "sha256": "e11593f401a2c8834279f2c3526612bdc23902491341f57fa87d014bcbd8ec27",
+      "roots": {
+        ".": {
+          "locked": "18.1.2",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "rafysanchez/angular17-todo-app",
+      "commit": "34af79ab15f165022cde2b357efc3ecc1f3c30eb",
+      "sha256": "95335b5e0d196791d7865fbf147d5de051806919c5b0966f50e0ff973907d3f8",
+      "roots": {
+        ".": {
+          "locked": "17.0.7",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "rosidotidev/angular_xata_todo_list",
+      "commit": "bc9852c0f4b9b6213a6c61dccf9c8d73cd53f9f2",
+      "sha256": "bae985f48cd4673a880bff517158a42d3b3a7320e28ce400b8220f86431e475d",
+      "roots": {
+        ".": {
+          "locked": "18.2.12",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "rubenfgr/todo-app-front-angular-ssr",
+      "commit": "6da8b8a84b161298bd819bc176652246797f7caa",
+      "sha256": "3a8e0b554f4bb184df8f8781ba43b10a3280c7ee153f45619032bb550ef00312",
+      "roots": {
+        ".": {
+          "locked": "18.1.3",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "SanjayKhatiChhetri/angularTodoApp",
+      "commit": "b9c37346db897fb38af7bb592bcc0cb8a4ed1d24",
+      "sha256": "871f217c17c9f07917c143cb330cfdc60aadc3f8d60f739efabec41f7d9a7f0c",
+      "roots": {
+        ".": {
+          "locked": "18.1.3",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "angular",
+      "repo": "sdy329/angular-todo-list",
+      "commit": "c05e702bfed9093cc79f9f494ae9f88d46d4cc21",
+      "sha256": "48ce978009bb365c2aec2fbab5cd96842fafff6386c64caf5e9f4e0d9784d776",
+      "roots": {
+        ".": {
+          "locked": "18.2.8",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "Adamya-Kumar/Todo-List-Using-ReactJS",
+      "commit": "2735e628f5f20a991962a8f8599a5cedd4474ef4",
+      "sha256": "f30240c2691f69779617779f259dd04bf5614602c579101918b20c0e3aa4a26c",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "alineCoutoDSouza/calculator",
+      "commit": "15eaf5e3c587dd3a18734204b7a3d2b8bf890cf1",
+      "sha256": "e541955762573ffed59b43099de19d32b782e31a793fbd5ceae2d1d316f277f9",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "cauantt/CalculatorReact",
+      "commit": "00f00983dead2f7bbfc394d283a86f9c5621bee7",
+      "sha256": "44b6751f6c7e1cf9b2f56487929ff465c438ebc9f0d4553f288a803795d05855",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "ChinmayKaitade/Todo-React-App",
+      "commit": "11502f9aef752a2d9bbc20b6945cb6f01936c733",
+      "sha256": "5cc8967325852d222cbb42e8ed46af851caaa40953be0e95dda1ec6d1227a7d3",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "codeCrack-01/React_Calculator",
+      "commit": "859519f281ded0e8005133766c6b766b4e906e39",
+      "sha256": "e5bb7df70a709753d410bd66edf64f8f710f7da11b10c58c8def41a2f7d84411",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "Dhanraj-Pai-Raiturkar/todo_app_fe",
+      "commit": "eb8af4f971d737451f20cbe18b3a2edde4bd6e0d",
+      "sha256": "35d42cd94244b4dea96dde8454006daa6bebaa949c9b1d3dc5a7e8e987243ba3",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "eliogrc/Todo-list-react",
+      "commit": "99a3572e9811d1bb12f249fdfa1a282923f91c4a",
+      "sha256": "0e9d4469caf72e48f23b7576d117f96b6164d2be6ffe68cbe905e33918a67207",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "loregbrw/ReactCalculator",
+      "commit": "c9e2cc1b172a633704361ac94139456c23cc2eed",
+      "sha256": "fcb4ce5a3a17c9752fc9d679cc6a67f1e74a963296309d0823f8b560eec3a06e",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "nguyenkhanhquy/todo-app",
+      "commit": "8aff4895be7cd9663d87ea02f2000d5408749e18",
+      "sha256": "b07052a10fd698764e71b4fa14b0a43fc61824726b8f58bcb10b1a7d115507ab",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "NobodyLDev/reactCalculatorHosting",
+      "commit": "df2e2b38ba8bd8a3dc9f20cbd504586539f68492",
+      "sha256": "3f5fbfedd2f30c819d4c15de8e3c234c0a375183a779754061fe31215188aa9e",
+      "roots": {
+        ".": {
+          "locked": "16.14.0",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "Pavith19/Simple_Calculator",
+      "commit": "c3246165144d41a3bd694afb8e472472382dda73",
+      "sha256": "0ac82a4599df4ff798f82d5ac2a54b5f3e48bd5d2987e79077abb75e78aeafc1",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "priotosh265/Scientific-Calculator-in-React",
+      "commit": "75282524fd300fa47d835a7b6ecd3914e09ef812",
+      "sha256": "62b622e894a783ef65d8746929426e7c984a341a707b6f9cb314cc87321604bf",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "rdavydov/mindbox-todo",
+      "commit": "a2cb0e34f5ca41e3678c8df4d5030ad737ae8ec4",
+      "sha256": "d2b16c26ea81ef67011ff20f94755b2ea4c56d4d1ca1c4f0f31b7ea4982f08b2",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "ringale95/TODO",
+      "commit": "605d6fa9c04d638d686330bf3ce01377d99e527a",
+      "sha256": "1e99e794f7fc621c1bde25650597859ad9ccaabf06e837715bd67baa20a8e9bb",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "Rishi-Sudhakar/todo-app",
+      "commit": "81a67212b7178d6d75a9b9a08d4bdb87adc769b8",
+      "sha256": "d2d1fbb75e67ce19cd08657a131b7d5b8d0e04c94abb765f753730f81bf642dc",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": [
+            "manifest and lock disagree for react",
+            "manifest and lock disagree for react-dom"
+          ]
+        }
+      },
+      "status": "incompatible"
+    },
+    {
+      "framework": "react",
+      "repo": "ritaban06/react-calculator",
+      "commit": "03bc14ab6dd82be0baecdff7d761b9cf64367650",
+      "sha256": "9df433465d963f910f23a0cbf9020f194cf2f786832ea74066a50630bc71f95b",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "sasmithx/React-TODO-List",
+      "commit": "c263692d1c2efac0d7c2bf64d93bfbdf509f8d1f",
+      "sha256": "f7ae2cb90b6b34a1587318fc7dcaf9bbaac364cb71b7a4afb8b9f1c2e4b95f09",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    },
+    {
+      "framework": "react",
+      "repo": "Whitfrost21/react-calculator",
+      "commit": "356ff0b8189059008779b8b2c181dcea32676638",
+      "sha256": "37309fa3af82e13a628857d1c17edd20ae9248dbfd5f215d65a33f125e97a58e",
+      "roots": {
+        ".": {
+          "locked": "18.3.1",
+          "reasons": []
+        }
+      },
+      "status": "review"
+    }
+  ]
+}

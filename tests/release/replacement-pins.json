@@ -1,0 +1,218 @@
+[
+  {
+    "framework": "angular",
+    "repo": "AvelinoGomez/TodoSimpleApplication",
+    "commit": "136d899e5e50779b5b4293c5516001600b47ce56",
+    "sha256": "e797985ab5507f80d6ee3327ac2cc0d54ccad27d63ed0083229b6fd77932d676"
+  },
+  {
+    "framework": "angular",
+    "repo": "Brijesh-Mistry1/todo-app-with-angular17",
+    "commit": "ee458de6f8256b428f30e30bfffb07945ac631bd",
+    "sha256": "ad681bf745f868309472f01c3e51867bd39adbc60309919c0a5a0eaedbdaa79e"
+  },
+  {
+    "framework": "angular",
+    "repo": "DevSazal/todo-app-angular19",
+    "commit": "57e12d63b63266bad4fcd6c746dc93073822ca9d",
+    "sha256": "08f1e02af7ffc021bd5ca660f9f6cd0c703f5b30d825dd1445b6cae5c3ec6e1f"
+  },
+  {
+    "framework": "angular",
+    "repo": "EstebanMa12/todoapp",
+    "commit": "100f3022c370dfcd173ea46cd2be5bb7003813fc",
+    "sha256": "74a34705c2569dc78a907ade2be987fe2951dc6ee4c9dddb1f1d0e9871dbad0b"
+  },
+  {
+    "framework": "angular",
+    "repo": "gabriel-leal/todo-list-angular",
+    "commit": "1baeed10722814b0a042c7d8542609b66b2ae207",
+    "sha256": "05868fc383407976fbb537c0c2003fb969c267c431e07e0d8de89591d0370f56"
+  },
+  {
+    "framework": "angular",
+    "repo": "gabrielsousaf/Todo-Angular",
+    "commit": "6a618a7e1d4ecd68a77baf520168977cf9829fb6",
+    "sha256": "5639848b6d5cbf0d9a5979a05df6130225f178a1e1fad9fc962bb834dc4ad402"
+  },
+  {
+    "framework": "angular",
+    "repo": "johnnygerard/fem-todo-app",
+    "commit": "4d50dbeb57c2616f2d1a974746c445718bb4a575",
+    "sha256": "ab42b9c3074984828158b9b3b1a985d60985ee137e99b3de83144aa653eacbec"
+  },
+  {
+    "framework": "angular",
+    "repo": "MananVashisht/TODO-APP",
+    "commit": "24499b1152f549744989949b2b91b91d4dfd9523",
+    "sha256": "0d40615f04afc2c1bf07bacf35dbd3f888effc9f20f08eb3f8ba5d47a36d4ea4"
+  },
+  {
+    "framework": "angular",
+    "repo": "manthanank/todo-app-angular-supabase",
+    "commit": "390bbd22afe2b22d5913b75e435582f7eb4659e7",
+    "sha256": "8d9b2e9b4353e6e9e8b0074f867971b7d9a888746f2e8059b40befb6fc59c22d"
+  },
+  {
+    "framework": "angular",
+    "repo": "mathvsk/todo-list-with-angular",
+    "commit": "5a6fd2914c493c3153a2337c1c6d64de305785ce",
+    "sha256": "f08be86cdfb0e2c1b0182b9c6148b316543a926f58491ba7eb18728d9cad8f57"
+  },
+  {
+    "framework": "angular",
+    "repo": "meca12/todoangular",
+    "commit": "e1d50225f33faa51e90304c0070fa1eb0d800d3a",
+    "sha256": "96d90a067b614055cd13de50c1b38eeab7817182f3dcd8675a01144c01b7aca6"
+  },
+  {
+    "framework": "angular",
+    "repo": "mquan2002/Angular-TodoApp",
+    "commit": "d984d090d6303d02c9601d14c937ce0fd74e1951",
+    "sha256": "1c0ef6b56fac0177274728d934dfab5aa6c2c576ab18ff27553e36d5c6a53ebc"
+  },
+  {
+    "framework": "angular",
+    "repo": "OLuwis/angular-todo-app",
+    "commit": "3a6961bf5a543c98c10ca2461e87963193bc508b",
+    "sha256": "e11593f401a2c8834279f2c3526612bdc23902491341f57fa87d014bcbd8ec27"
+  },
+  {
+    "framework": "angular",
+    "repo": "rafysanchez/angular17-todo-app",
+    "commit": "34af79ab15f165022cde2b357efc3ecc1f3c30eb",
+    "sha256": "95335b5e0d196791d7865fbf147d5de051806919c5b0966f50e0ff973907d3f8"
+  },
+  {
+    "framework": "angular",
+    "repo": "rosidotidev/angular_xata_todo_list",
+    "commit": "bc9852c0f4b9b6213a6c61dccf9c8d73cd53f9f2",
+    "sha256": "bae985f48cd4673a880bff517158a42d3b3a7320e28ce400b8220f86431e475d"
+  },
+  {
+    "framework": "angular",
+    "repo": "rubenfgr/todo-app-front-angular-ssr",
+    "commit": "6da8b8a84b161298bd819bc176652246797f7caa",
+    "sha256": "3a8e0b554f4bb184df8f8781ba43b10a3280c7ee153f45619032bb550ef00312"
+  },
+  {
+    "framework": "angular",
+    "repo": "SanjayKhatiChhetri/angularTodoApp",
+    "commit": "b9c37346db897fb38af7bb592bcc0cb8a4ed1d24",
+    "sha256": "871f217c17c9f07917c143cb330cfdc60aadc3f8d60f739efabec41f7d9a7f0c"
+  },
+  {
+    "framework": "angular",
+    "repo": "sdy329/angular-todo-list",
+    "commit": "c05e702bfed9093cc79f9f494ae9f88d46d4cc21",
+    "sha256": "48ce978009bb365c2aec2fbab5cd96842fafff6386c64caf5e9f4e0d9784d776"
+  },
+  {
+    "framework": "react",
+    "repo": "Adamya-Kumar/Todo-List-Using-ReactJS",
+    "commit": "2735e628f5f20a991962a8f8599a5cedd4474ef4",
+    "sha256": "f30240c2691f69779617779f259dd04bf5614602c579101918b20c0e3aa4a26c"
+  },
+  {
+    "framework": "react",
+    "repo": "alineCoutoDSouza/calculator",
+    "commit": "15eaf5e3c587dd3a18734204b7a3d2b8bf890cf1",
+    "sha256": "e541955762573ffed59b43099de19d32b782e31a793fbd5ceae2d1d316f277f9"
+  },
+  {
+    "framework": "react",
+    "repo": "cauantt/CalculatorReact",
+    "commit": "00f00983dead2f7bbfc394d283a86f9c5621bee7",
+    "sha256": "44b6751f6c7e1cf9b2f56487929ff465c438ebc9f0d4553f288a803795d05855"
+  },
+  {
+    "framework": "react",
+    "repo": "ChinmayKaitade/Todo-React-App",
+    "commit": "11502f9aef752a2d9bbc20b6945cb6f01936c733",
+    "sha256": "5cc8967325852d222cbb42e8ed46af851caaa40953be0e95dda1ec6d1227a7d3"
+  },
+  {
+    "framework": "react",
+    "repo": "codeCrack-01/React_Calculator",
+    "commit": "859519f281ded0e8005133766c6b766b4e906e39",
+    "sha256": "e5bb7df70a709753d410bd66edf64f8f710f7da11b10c58c8def41a2f7d84411"
+  },
+  {
+    "framework": "react",
+    "repo": "Dhanraj-Pai-Raiturkar/todo_app_fe",
+    "commit": "eb8af4f971d737451f20cbe18b3a2edde4bd6e0d",
+    "sha256": "35d42cd94244b4dea96dde8454006daa6bebaa949c9b1d3dc5a7e8e987243ba3"
+  },
+  {
+    "framework": "react",
+    "repo": "eliogrc/Todo-list-react",
+    "commit": "99a3572e9811d1bb12f249fdfa1a282923f91c4a",
+    "sha256": "0e9d4469caf72e48f23b7576d117f96b6164d2be6ffe68cbe905e33918a67207"
+  },
+  {
+    "framework": "react",
+    "repo": "loregbrw/ReactCalculator",
+    "commit": "c9e2cc1b172a633704361ac94139456c23cc2eed",
+    "sha256": "fcb4ce5a3a17c9752fc9d679cc6a67f1e74a963296309d0823f8b560eec3a06e"
+  },
+  {
+    "framework": "react",
+    "repo": "nguyenkhanhquy/todo-app",
+    "commit": "8aff4895be7cd9663d87ea02f2000d5408749e18",
+    "sha256": "b07052a10fd698764e71b4fa14b0a43fc61824726b8f58bcb10b1a7d115507ab"
+  },
+  {
+    "framework": "react",
+    "repo": "NobodyLDev/reactCalculatorHosting",
+    "commit": "df2e2b38ba8bd8a3dc9f20cbd504586539f68492",
+    "sha256": "3f5fbfedd2f30c819d4c15de8e3c234c0a375183a779754061fe31215188aa9e"
+  },
+  {
+    "framework": "react",
+    "repo": "Pavith19/Simple_Calculator",
+    "commit": "c3246165144d41a3bd694afb8e472472382dda73",
+    "sha256": "0ac82a4599df4ff798f82d5ac2a54b5f3e48bd5d2987e79077abb75e78aeafc1"
+  },
+  {
+    "framework": "react",
+    "repo": "priotosh265/Scientific-Calculator-in-React",
+    "commit": "75282524fd300fa47d835a7b6ecd3914e09ef812",
+    "sha256": "62b622e894a783ef65d8746929426e7c984a341a707b6f9cb314cc87321604bf"
+  },
+  {
+    "framework": "react",
+    "repo": "rdavydov/mindbox-todo",
+    "commit": "a2cb0e34f5ca41e3678c8df4d5030ad737ae8ec4",
+    "sha256": "d2b16c26ea81ef67011ff20f94755b2ea4c56d4d1ca1c4f0f31b7ea4982f08b2"
+  },
+  {
+    "framework": "react",
+    "repo": "ringale95/TODO",
+    "commit": "605d6fa9c04d638d686330bf3ce01377d99e527a",
+    "sha256": "1e99e794f7fc621c1bde25650597859ad9ccaabf06e837715bd67baa20a8e9bb"
+  },
+  {
+    "framework": "react",
+    "repo": "Rishi-Sudhakar/todo-app",
+    "commit": "81a67212b7178d6d75a9b9a08d4bdb87adc769b8",
+    "sha256": "d2d1fbb75e67ce19cd08657a131b7d5b8d0e04c94abb765f753730f81bf642dc"
+  },
+  {
+    "framework": "react",
+    "repo": "ritaban06/react-calculator",
+    "commit": "03bc14ab6dd82be0baecdff7d761b9cf64367650",
+    "sha256": "9df433465d963f910f23a0cbf9020f194cf2f786832ea74066a50630bc71f95b"
+  },
+  {
+    "framework": "react",
+    "repo": "sasmithx/React-TODO-List",
+    "commit": "c263692d1c2efac0d7c2bf64d93bfbdf509f8d1f",
+    "sha256": "f7ae2cb90b6b34a1587318fc7dcaf9bbaac364cb71b7a4afb8b9f1c2e4b95f09"
+  },
+  {
+    "framework": "react",
+    "repo": "Whitfrost21/react-calculator",
+    "commit": "356ff0b8189059008779b8b2c181dcea32676638",
+    "sha256": "37309fa3af82e13a628857d1c17edd20ae9248dbfd5f215d65a33f125e97a58e"
+  }
+]

@@ -31,6 +31,23 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 | Known critical regressions | Independent review pending | 0 |
 | Package version | 0.4.0 | 1.0.0 after approval |
 
+### Release completion Phase 1 progress
+
+The [selection report](tests/release/selection.json) covers the original 40 candidates and [36 replacements](tests/release/replacement-pins.json) pinned by commit and archive checksum. Of the original 12 with basic npm prerequisites, only Recharts cleared the additional metadata checks. Library and application suitability still need review. Across both lists, 28 lack prerequisites, 12 have incompatible metadata and 36 need further review. The latter group contains 18 Angular and 18 React projects. Vue and Preact still need suitable replacements.
+
+The [nine baseline trials](tests/release/baseline-trials.json) produced five successful builds. The other four encountered a remote font request, a CSS budget violation or inconsistent dependency locks. Three successful builds have provisional case IDs and expected outcomes recorded before migration. Two are build controls without the targeted source patterns. No project has been promoted into the independent release pool. Original tests, browser baselines, project independence and eligibility still need verification. The current source scanner checks React test imports and cannot score root mount changes yet.
+
+From a trusted checkout with development dependencies and Linux Docker containers, reproduce the metadata screen and individual trials with these commands.
+
+```sh
+python -m tests.release.selection
+python -m tests.release.baseline_trial Pavith19/Simple_Calculator
+python -m tests.release.baseline_trial manthanank/todo-app-angular-supabase
+python -m pytest tests/test_selection.py tests/test_corpus_validation.py -q
+```
+
+The trial runner accepts pinned Angular and React samples with standard build scripts. It sends package metadata to a networked Docker build for npm installation with lifecycle scripts disabled. It then supplies the remaining source files to an offline disposable container and checks for built HTML. This verifies the original build only. No migration runs, and generated output stays inside Docker.
+
 ## Final production readiness roadmap
 
 *Historical 12-week plan. The [release completion roadmap](#release-completion-roadmap) above covers the remaining work.*
