@@ -137,7 +137,7 @@ function scan(name,source) {
         nodes.some(n=>ts.isIdentifier(n) && n.text===id.text && n!==id &&
           n!==entry.propertyName && !refs.includes(n)))
       return review('expected only typeof references');
-  } else if (existing.length && !alongsideNamespace()) {
+  } else if (existing.length && !alongsideNamespace() && !alongsideReact()) {
     const old = existing[0].parent;
     const id = old.importClause?.name;
     const bindings = decl.importClause?.namedBindings;
@@ -159,6 +159,22 @@ function scan(name,source) {
     edits.push([old.getStart(),old.end,'']);
     edits.push([bindings.getStart()+1,bindings.getStart()+1,' nextTick,']);
     symbols.add('nextTick');
+  }
+  // Keep both declarations intact. Only the verified act module path changes.
+  function alongsideReact() {
+    if (destination!=='react' || !ts.isImportDeclaration(decl) || decl.parent!==ast)
+      return false;
+    const old=existing[0].parent, prior=old.importClause, incoming=decl.importClause;
+    if (!ts.isImportDeclaration(old) || old.parent!==ast || old.attributes || old.modifiers ||
+        !prior || prior.isTypeOnly || !incoming || incoming.isTypeOnly || incoming.name ||
+        !incoming.namedBindings || !ts.isNamedImports(incoming.namedBindings) ||
+        incoming.namedBindings.elements.length!==1) return false;
+    const entry=incoming.namedBindings.elements[0], imported=entry.propertyName ?? entry.name;
+    if (entry.isTypeOnly || !ts.isIdentifier(imported) || imported.text!=='act') return false;
+    const list=prior.namedBindings;
+    if (!list) return !!prior.name;
+    return ts.isNamedImports(list) && list.elements.length>0 &&
+      list.elements.every(e=>!e.isTypeOnly && (e.propertyName ?? e.name).text!=='act');
   }
   // Named bindings can coexist with a namespace import without rewriting its uses.
   function alongsideNamespace() {

@@ -6,6 +6,31 @@ from automigrate.cli import main
 from automigrate.rules.import_plan import inspect_files
 
 
+def test_act_alongside_existing_react_import():
+    source = "import { act as run } from 'react-dom/test-utils';\r\nrun(fn);"
+    good = {
+        "default.ts": "import React from 'react';\r\n" + source,
+        "mixed.ts": "import React, { StrictMode } from 'react';\n" + source,
+        "named.ts": source + "\nimport { useEffect as effect } from 'react';",
+    }
+    bad = {
+        "type.ts": "import type React from 'react';" + source,
+        "side.ts": "import 'react';" + source,
+        "duplicate.ts": "import { act as other } from 'react';" + source,
+        "conflict.ts": "import { useEffect as run } from 'react';" + source,
+        "common.ts": "const React = require('react');" + source,
+        "unknown.ts": good["default.ts"].replace("act as", "render as"),
+        "multiple.ts": good["default.ts"].replace("act as", "render, act as"),
+        "typeOnly.ts": good["default.ts"].replace("{ act", "{ type act"),
+    }
+    results = inspect_files("react", good | bad)
+    for name, code in good.items():
+        assert results[name]["output"] == code.replace("react-dom/test-utils", "react")
+    assert all("reason" in results[name] for name in bad)
+    repeat = inspect_files("react", {name: results[name]["output"] for name in good})
+    assert all(not row for row in repeat.values())
+
+
 def test_verified_shapes():
     cases = [
         "import P from 'preact-compat'; P.createElement('p');",

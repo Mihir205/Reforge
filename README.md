@@ -29,6 +29,14 @@ The [candidate inventory](tests/release/release-candidates.json) contains ten ta
 2. Freeze the revision, application path, affected source locations, expected results, unchanged controls and baseline build, test and browser checks. Count each independently specified migration once. Keep unsupported eligible cases in the denominator. Report missing baselines separately.
 3. Copy approved pins to [release-holdout.json](tests/release/release-holdout.json) with `held_out` set to true. Run `python -m tests.release.validation --production` for source previews. Record application outcomes separately and keep unverified previews out of the verified total. Report coverage as unknown when eligibility has yet to be established.
 
+### Phase 2 development coverage
+
+The [development replay](tests/release/coverage-replay.json) classifies all 344 files from the [frozen review baseline](tests/release/coverage-baseline.json). Reforge can now preview moving a single named `act` import from `react-dom/test-utils` to `react` alongside an existing default or named React import. It preserves aliases and leaves both import declarations in place. Conflicting local names, existing imports of `act` from React and ambiguous loaders stay in review.
+
+Five more files produced previews across Material UI, React Component Util and Mantine. All 345 original previews stayed byte-for-byte identical. The replay produced 350 previews, passed 47 exact-output checks and made zero repeat edits. The remaining 339 files include 91 archived pages and 109 unconfirmed text matches. These results do not measure verified application migration coverage.
+
+Run `python -m tests.release.coverage_replay` with the compiler fixture installed to reproduce the comparison. Use `--cache DIRECTORY` for previously downloaded archives. The command reads the 32 development repositories only. Keep the independent candidate pool separate.
+
 ## Production readiness roadmap
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.

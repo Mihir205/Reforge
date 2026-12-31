@@ -161,6 +161,10 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.production_coverage
           if ($LASTEXITCODE) { exit 1 }
+          python -m tests.release.coverage_replay
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pytest -q tests/test_production_coverage.py::test_development_replay
+          if ($LASTEXITCODE) { exit 1 }
           python -m tests.release.application_builds
           if ($LASTEXITCODE) { exit 1 }
           python -m pytest -q tests/test_project_upgrade.py
@@ -183,6 +187,7 @@ jobs:
             tests/release/validation.json
             tests/release/validation-pins.json
             tests/release/production-coverage.json
+            tests/release/coverage-replay.json
             tests/release/application-builds.json
             tests/release/application-behaviour.json
           if-no-files-found: error

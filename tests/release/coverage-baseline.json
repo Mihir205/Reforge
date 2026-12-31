@@ -1,0 +1,775 @@
+[
+  {
+    "pin": {
+      "framework": "angular",
+      "repo": "ng-bootstrap/ng-bootstrap",
+      "tag": "15.1.2",
+      "sha256": "aaf9834f02f7bf0115589d8ffd43bb29b16c277d9d7e7e7c6ccd90613e6dc257",
+      "held_out": false
+    },
+    "scanned": 1558,
+    "matched": 137,
+    "changed_files": [
+      "demo/src/app/components/accordion/demos/header/accordion-header.html",
+      "demo/src/app/components/alert/demos/selfclosing/alert-selfclosing.html",
+      "demo/src/app/components/carousel/demos/basic/carousel-basic.html",
+      "demo/src/app/components/carousel/demos/config/carousel-config.html",
+      "demo/src/app/components/carousel/demos/navigation/carousel-navigation.html",
+      "demo/src/app/components/nav/demos/keep-content/nav-keep-content.html",
+      "demo/src/app/components/pagination/demos/customization/pagination-customization.html",
+      "demo/src/app/components/rating/demos/decimal/rating-decimal.html",
+      "demo/src/app/components/rating/demos/form/rating-form.html",
+      "demo/src/app/components/timepicker/demos/validation/timepicker-validation.html",
+      "demo/src/app/components/toast/demos/closeable/toast-closeable.html",
+      "demo/src/app/components/toast/demos/custom-header/toast-custom-header.html",
+      "demo/src/app/components/toast/demos/inline/toast-inline.html",
+      "demo/src/app/components/toast/demos/prevent-autohide/toast-prevent-autohide.html",
+      "demo/src/app/components/typeahead/demos/http/typeahead-http.html",
+      "demo/src/app/shared/api-docs/api-docs-badge.component.ts",
+      "demo/src/app/shared/api-docs/api-docs-class.component.html",
+      "demo/src/app/shared/api-docs/api-docs-config.component.html",
+      "demo/src/app/shared/api-docs/api-docs.component.html",
+      "demo/src/app/shared/examples-page/demo.component.html",
+      "demo/src/app/shared/page-wrapper/page-wrapper.component.html",
+      "e2e-app/src/app/dropdown/click/dropdown-click.component.ts",
+      "e2e-app/src/app/dropdown/position/dropdown-position.component.html",
+      "src/accordion/accordion.ts",
+      "src/alert/alert.ts",
+      "src/carousel/carousel.ts",
+      "src/datepicker/datepicker.ts",
+      "src/nav/nav-outlet.ts",
+      "src/pagination/pagination.spec.ts",
+      "src/pagination/pagination.ts",
+      "src/popover/popover.ts",
+      "src/progressbar/progressbar.ts"
+    ],
+    "outputs_sha256": "16bd076f0815159a1c85619bb49b9c6de0601da94f68e516427a1efd5ba9da89"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "testing-library/react-hooks-testing-library",
+      "tag": "v8.0.1",
+      "sha256": "81d4b71d13432b178c31102c5b811ebf86c77daf83fddd93ab31f805e942a4af",
+      "held_out": false
+    },
+    "scanned": 52,
+    "matched": 2,
+    "changed_files": [
+      "src/dom/pure.ts",
+      "src/server/pure.ts"
+    ],
+    "outputs_sha256": "57f940cd8052b13095eb460bb135bfe7cbb8fa28b17b00ec7e12aa1d7c3380c9"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/apollo",
+      "tag": "v4.0.0-alpha.4",
+      "sha256": "f79504f5cdf2e7c6c1880f5575debe1106603fb96372d4da1a08b91c5b05d1dc",
+      "held_out": false
+    },
+    "scanned": 151,
+    "matched": 11,
+    "changed_files": [
+      "packages/vue-apollo-composable/src/useApolloClient.ts",
+      "packages/vue-apollo-composable/src/useLoading.ts",
+      "packages/vue-apollo-composable/src/useMutation.ts",
+      "packages/vue-apollo-composable/src/useQuery.ts",
+      "packages/vue-apollo-composable/src/useResult.ts",
+      "packages/vue-apollo-composable/src/useSubscription.ts",
+      "packages/vue-apollo-composable/src/util/loadingTracking.ts",
+      "packages/vue-apollo-composable/src/util/paramToReactive.ts",
+      "packages/vue-apollo-composable/src/util/paramToRef.ts"
+    ],
+    "outputs_sha256": "090ce295011e40b6e1d04c5ab4c310c890859a0af07bbc21054994c1e51aac16"
+  },
+  {
+    "pin": {
+      "framework": "preact",
+      "repo": "preactjs/preact-compat",
+      "tag": "3.19.0",
+      "sha256": "252e8a6c6f3db8299d1ee74419af536966c316db7438ee9f4c1e16787a3b848a",
+      "held_out": false
+    },
+    "scanned": 26,
+    "matched": 6,
+    "changed_files": [
+      "lib/ReactMount.js"
+    ],
+    "outputs_sha256": "29b06ac47fd00f38feac07e5789fd240f73298f4f89d912b84964ebd688edd06"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "testing-library/react-testing-library",
+      "tag": "v13.4.0",
+      "sha256": "7c734e5d0e35101939d724d101c8651dec8f749842785bd2f826bcd760895ee9",
+      "held_out": false
+    },
+    "scanned": 27,
+    "matched": 3,
+    "changed_files": [
+      "src/act-compat.js"
+    ],
+    "outputs_sha256": "9f9843d2e4ff55db3c20d1f8d268b7184dd275cb67ef99ac0b749a2189d67d1d"
+  },
+  {
+    "pin": {
+      "framework": "angular",
+      "repo": "angular/components",
+      "tag": "16.2.14",
+      "sha256": "9c7e94b58f6604c8bf5ba003034c75c1c4269cd70b7c3449402af8c270d9713a",
+      "held_out": false
+    },
+    "scanned": 3087,
+    "matched": 139,
+    "changed_files": [
+      "src/cdk-experimental/selection/selection-column.ts",
+      "src/cdk/menu/pointer-focus-tracker.spec.ts",
+      "src/cdk/scrolling/virtual-scroll-viewport.spec.ts",
+      "src/cdk/testing/tests/test-main-component.html",
+      "src/cdk/tree/tree.spec.ts",
+      "src/components-examples/cdk/dialog/cdk-dialog-data/cdk-dialog-data-example-dialog.html",
+      "src/components-examples/cdk/dialog/cdk-dialog-overview/cdk-dialog-overview-example.html",
+      "src/components-examples/cdk/listbox/cdk-listbox-compare-with/cdk-listbox-compare-with-example.html",
+      "src/components-examples/cdk/scrolling/cdk-virtual-scroll-window-scrolling/cdk-virtual-scroll-window-scrolling-example.html",
+      "src/components-examples/cdk/text-field/text-field-autofill-directive/text-field-autofill-directive-example.html",
+      "src/components-examples/cdk/text-field/text-field-autofill-monitor/text-field-autofill-monitor-example.html",
+      "src/components-examples/material-experimental/popover-edit/popover-edit-mat-table/popover-edit-mat-table-example.html",
+      "src/components-examples/material/datepicker/date-range-picker-forms/date-range-picker-forms-example.html",
+      "src/components-examples/material/dialog/dialog-data/dialog-data-example-dialog.html",
+      "src/components-examples/material/dialog/dialog-overview/dialog-overview-example.html",
+      "src/components-examples/material/form-field/form-field-error/form-field-error-example.html",
+      "src/components-examples/material/input/input-clearable/input-clearable-example.html",
+      "src/components-examples/material/input/input-error-state-matcher/input-error-state-matcher-example.html",
+      "src/components-examples/material/input/input-errors/input-errors-example.html",
+      "src/components-examples/material/progress-bar/progress-bar-configurable/progress-bar-configurable-example.html",
+      "src/components-examples/material/progress-spinner/progress-spinner-configurable/progress-spinner-configurable-example.html",
+      "src/components-examples/material/select/select-custom-trigger/select-custom-trigger-example.html",
+      "src/components-examples/material/select/select-error-state-matcher/select-error-state-matcher-example.html",
+      "src/components-examples/material/select/select-hint-error/select-hint-error-example.html",
+      "src/components-examples/material/sidenav/sidenav-autosize/sidenav-autosize-example.html",
+      "src/components-examples/material/sidenav/sidenav-configurable-focus-trap/sidenav-configurable-focus-trap-example.html",
+      "src/components-examples/material/sidenav/sidenav-disable-close/sidenav-disable-close-example.html",
+      "src/components-examples/material/sidenav/sidenav-fixed/sidenav-fixed-example.html",
+      "src/components-examples/material/sidenav/sidenav-mode/sidenav-mode-example.html",
+      "src/components-examples/material/sidenav/sidenav-open-close/sidenav-open-close-example.html",
+      "src/components-examples/material/sidenav/sidenav-overview/sidenav-overview-example.html",
+      "src/components-examples/material/sidenav/sidenav-position/sidenav-position-example.html",
+      "src/components-examples/material/sidenav/sidenav-responsive/sidenav-responsive-example.html",
+      "src/components-examples/material/table/table-expandable-rows/table-expandable-rows-example.html",
+      "src/components-examples/material/table/table-http/table-http-example.html",
+      "src/components-examples/material/table/table-row-binding/table-row-binding-example.html",
+      "src/components-examples/material/tree/tree-dynamic/tree-dynamic-example.html",
+      "src/dev-app/autocomplete/autocomplete-demo.html",
+      "src/dev-app/badge/badge-demo.html",
+      "src/dev-app/checkbox/checkbox-demo.html",
+      "src/dev-app/chips/chips-demo.html",
+      "src/dev-app/datepicker/datepicker-demo.html",
+      "src/dev-app/example/example.ts",
+      "src/dev-app/expansion/expansion-demo.html",
+      "src/dev-app/google-map/google-map-demo.html",
+      "src/dev-app/input/input-demo.html",
+      "src/dev-app/legacy-autocomplete/legacy-autocomplete-demo.html",
+      "src/dev-app/legacy-checkbox/legacy-checkbox-demo.html",
+      "src/dev-app/legacy-chips/legacy-chips-demo.html",
+      "src/dev-app/legacy-datepicker/datepicker-demo.html",
+      "src/dev-app/legacy-input/legacy-input-demo.html",
+      "src/dev-app/legacy-list/legacy-list-demo.html",
+      "src/dev-app/legacy-menu/legacy-menu-demo.html",
+      "src/dev-app/legacy-select/legacy-select-demo.html",
+      "src/dev-app/legacy-snack-bar/legacy-snack-bar-demo.html",
+      "src/dev-app/legacy-table/examples/legacy-table-expandable-rows/legacy-table-expandable-rows-example.html",
+      "src/dev-app/legacy-table/examples/legacy-table-http/legacy-table-http-example.html",
+      "src/dev-app/legacy-table/examples/legacy-table-row-binding/legacy-table-row-binding-example.html",
+      "src/dev-app/list/list-demo.html",
+      "src/dev-app/menu/menu-demo.html",
+      "src/dev-app/performance/performance-demo.html",
+      "src/dev-app/select/select-demo.html",
+      "src/dev-app/sidenav/sidenav-demo.html",
+      "src/dev-app/snack-bar/snack-bar-demo.html",
+      "src/e2e-app/components/e2e-app/e2e-app.html",
+      "src/google-maps/map-marker-clusterer/map-marker-clusterer.spec.ts",
+      "src/material-experimental/selection/selection-column.ts",
+      "src/material/button-toggle/button-toggle.spec.ts",
+      "src/material/chips/chip-option.html",
+      "src/material/chips/chip-option.spec.ts",
+      "src/material/chips/chip-row.spec.ts",
+      "src/material/chips/chip.html",
+      "src/material/chips/chip.spec.ts",
+      "src/material/core/option/option.html",
+      "src/material/core/ripple/ripple.spec.ts",
+      "src/material/datepicker/calendar-body.html",
+      "src/material/datepicker/datepicker-actions.spec.ts",
+      "src/material/datepicker/datepicker-toggle.html",
+      "src/material/dialog/dialog.spec.ts",
+      "src/material/expansion/expansion-panel-header.html",
+      "src/material/expansion/expansion.spec.ts",
+      "src/material/form-field/form-field.html",
+      "src/material/form-field/testing/shared.spec.ts",
+      "src/material/grid-list/testing/shared.spec.ts",
+      "src/material/icon/icon.spec.ts",
+      "src/material/input/input.spec.ts",
+      "src/material/legacy-chips/chip.spec.ts",
+      "src/material/legacy-core/option/option.html",
+      "src/material/legacy-dialog/dialog.spec.ts",
+      "src/material/legacy-form-field/form-field.html",
+      "src/material/legacy-input/input.spec.ts",
+      "src/material/legacy-list/list-option.html",
+      "src/material/legacy-list/list.spec.ts",
+      "src/material/legacy-list/selection-list.spec.ts",
+      "src/material/legacy-menu/menu-item.html",
+      "src/material/legacy-menu/menu.spec.ts",
+      "src/material/legacy-paginator/paginator.html",
+      "src/material/legacy-progress-spinner/progress-spinner.spec.ts",
+      "src/material/legacy-radio/radio.spec.ts",
+      "src/material/legacy-select/select.spec.ts",
+      "src/material/legacy-snack-bar/simple-snack-bar.html",
+      "src/material/legacy-snack-bar/snack-bar.spec.ts",
+      "src/material/legacy-tabs/tab-group.spec.ts",
+      "src/material/legacy-tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+      "src/material/legacy-tooltip/tooltip.spec.ts",
+      "src/material/list/list-option.html",
+      "src/material/list/list.spec.ts",
+      "src/material/list/selection-list.spec.ts",
+      "src/material/menu/menu-item.html",
+      "src/material/paginator/paginator.html",
+      "src/material/progress-spinner/progress-spinner.spec.ts",
+      "src/material/radio/radio.spec.ts",
+      "src/material/select/select.spec.ts",
+      "src/material/sidenav/drawer-container.html",
+      "src/material/sidenav/drawer.spec.ts",
+      "src/material/sidenav/sidenav-container.html",
+      "src/material/slide-toggle/slide-toggle.html",
+      "src/material/slider/slider-thumb.html",
+      "src/material/slider/slider.html",
+      "src/material/snack-bar/simple-snack-bar.html",
+      "src/material/snack-bar/snack-bar.spec.ts",
+      "src/material/sort/sort-header.html",
+      "src/material/stepper/step-header.html",
+      "src/material/stepper/stepper.html",
+      "src/material/stepper/stepper.spec.ts",
+      "src/material/tabs/tab-group.spec.ts",
+      "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+      "src/material/toolbar/toolbar.spec.ts",
+      "src/material/tooltip/tooltip.spec.ts",
+      "src/material/tree/tree.spec.ts",
+      "src/youtube-player/youtube-player.spec.ts"
+    ],
+    "outputs_sha256": "1ee800d36ba6bd328885d824e7bf1dba5c5d85cbb6b1eba94d89801d8f00dfdb"
+  },
+  {
+    "pin": {
+      "framework": "angular",
+      "repo": "angular/angular",
+      "tag": "16.2.12",
+      "sha256": "354d1aea0468aeed7eb4d50e6f6c8207ad9c9ddc754e72f27b63e4109ff8e3ba",
+      "held_out": false
+    },
+    "scanned": 5298,
+    "matched": 242,
+    "changed_files": [
+      "aio/content/examples/ajs-quick-reference/src/app/app.component.html",
+      "aio/content/examples/ajs-quick-reference/src/app/movie-list.component.html",
+      "aio/content/examples/animations/src/app/insert-remove.component.html",
+      "aio/content/examples/animations/src/app/querying.component.ts",
+      "aio/content/examples/architecture/src/app/hero-list.component.1.html",
+      "aio/content/examples/architecture/src/app/hero-list.component.html",
+      "aio/content/examples/architecture/src/app/sales-tax.component.ts",
+      "aio/content/examples/built-in-directives/src/app/app.component.html",
+      "aio/content/examples/content-projection/src/app/example-zippy.template.html",
+      "aio/content/examples/dependency-injection-in-action/src/app/hero-contact.component.ts",
+      "aio/content/examples/dependency-injection/src/app/app.component.ts",
+      "aio/content/examples/displaying-data/src/app/app.component.ts",
+      "aio/content/examples/docs-style-guide/src/app/app.component.html",
+      "aio/content/examples/dynamic-form/src/app/dynamic-form-question.component.html",
+      "aio/content/examples/dynamic-form/src/app/dynamic-form.component.html",
+      "aio/content/examples/form-validation/src/app/reactive/hero-form-reactive.component.html",
+      "aio/content/examples/form-validation/src/app/template/hero-form-template.component.html",
+      "aio/content/examples/getting-started/src/app/product-alerts/product-alerts.component.1.html",
+      "aio/content/examples/getting-started/src/app/product-alerts/product-alerts.component.html",
+      "aio/content/examples/getting-started/src/app/product-details/product-details.component.html",
+      "aio/content/examples/getting-started/src/app/product-list/product-list.component.3.html",
+      "aio/content/examples/getting-started/src/app/product-list/product-list.component.4.html",
+      "aio/content/examples/getting-started/src/app/product-list/product-list.component.5.html",
+      "aio/content/examples/getting-started/src/app/product-list/product-list.component.6.html",
+      "aio/content/examples/getting-started/src/app/product-list/product-list.component.html",
+      "aio/content/examples/hierarchical-dependency-injection/src/app/app.component.ts",
+      "aio/content/examples/http/src/app/app.component.html",
+      "aio/content/examples/http/src/app/config/config.component.html",
+      "aio/content/examples/http/src/app/downloader/downloader.component.html",
+      "aio/content/examples/http/src/app/messages/messages.component.html",
+      "aio/content/examples/http/src/app/uploader/uploader.component.html",
+      "aio/content/examples/lifecycle-hooks/src/app/after-view-parent.component.ts",
+      "aio/content/examples/lifecycle-hooks/src/app/peek-a-boo-parent.component.ts",
+      "aio/content/examples/ngmodules/src/app/contact/contact.component.html",
+      "aio/content/examples/ngmodules/src/app/customers/customers-detail.component.ts",
+      "aio/content/examples/reactive-forms/src/app/app.component.html",
+      "aio/content/examples/router/src/app/auth/login/login.component.html",
+      "aio/content/examples/router/src/app/compose-message/compose-message.component.html",
+      "aio/content/examples/router/src/app/crisis-center/crisis-detail/crisis-detail.component.html",
+      "aio/content/examples/structural-directives/src/app/app.component.html",
+      "aio/content/examples/styleguide/src/05-04/app/heroes/heroes.component.avoid.ts",
+      "aio/content/examples/styleguide/src/05-04/app/heroes/heroes.component.html",
+      "aio/content/examples/template-expression-operators/src/app/app.component.html",
+      "aio/content/examples/template-reference-variables/src/app/app.component.html",
+      "aio/content/examples/template-syntax/src/app/app.component.html",
+      "aio/content/examples/testing/src/app/demo/demo.ts",
+      "aio/content/examples/testing/src/app/hero/hero-detail.component.html",
+      "aio/content/examples/testing/src/app/twain/twain.component.ts",
+      "aio/content/examples/toh-pt2/src/app/heroes/heroes.component.html",
+      "aio/content/examples/toh-pt3/src/app/hero-detail/hero-detail.component.html",
+      "aio/content/examples/toh-pt4/src/app/hero-detail/hero-detail.component.html",
+      "aio/content/examples/toh-pt4/src/app/messages/messages.component.html",
+      "aio/content/examples/toh-pt5/src/app/hero-detail/hero-detail.component.html",
+      "aio/content/examples/toh-pt5/src/app/messages/messages.component.html",
+      "aio/content/examples/toh-pt6/src/app/hero-detail/hero-detail.component.html",
+      "aio/content/examples/toh-pt6/src/app/messages/messages.component.html",
+      "aio/content/examples/universal/src/app/hero-detail/hero-detail.component.html",
+      "aio/content/examples/universal/src/app/messages/messages.component.html",
+      "aio/content/examples/upgrade-phonecat-2-hybrid/app/phone-detail/phone-detail.template.html",
+      "aio/content/examples/upgrade-phonecat-3-final/app/phone-detail/phone-detail.template.html",
+      "aio/src/app/app.component.html",
+      "aio/src/app/custom-elements/announcement-bar/announcement-bar.component.ts",
+      "aio/src/app/custom-elements/api/api-list.component.html",
+      "aio/src/app/custom-elements/code/code-example.component.ts",
+      "aio/src/app/custom-elements/code/code.component.ts",
+      "aio/src/app/custom-elements/contributor/contributor-list.component.ts",
+      "aio/src/app/custom-elements/contributor/contributor.component.ts",
+      "aio/src/app/custom-elements/live-example/live-example.component.html",
+      "aio/src/app/custom-elements/search/file-not-found-search.component.ts",
+      "aio/src/app/custom-elements/toc/toc.component.html",
+      "aio/src/app/layout/cookies-popup/cookies-popup.component.ts",
+      "aio/src/app/layout/mode-banner/mode-banner.component.ts",
+      "aio/src/app/layout/nav-item/nav-item.component.html",
+      "aio/src/app/layout/notification/notification.component.spec.ts",
+      "aio/src/app/search/search-box/search-box.component.ts",
+      "aio/src/app/shared/search-results/search-results.component.html",
+      "aio/src/app/shared/select/select.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/devtools-tabs.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/directive-explorer.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/directive-forest/directive-forest.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/directive-forest/filter/filter.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/property-tab/property-view/property-tab-body.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/directive-explorer/property-tab/property-view/property-view-body.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/profiler/profiler.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/profiler/timeline/recording-visualizer/timeline-visualizer.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/profiler/timeline/timeline-controls.component.html",
+      "devtools/projects/ng-devtools/src/lib/devtools-tabs/profiler/timeline/timeline.component.html",
+      "devtools/projects/ng-devtools/src/lib/vendor/angular-split/lib/component/split.component.ts",
+      "modules/benchmarks/src/expanding_rows/benchmarkable_expanding_row.ts",
+      "modules/benchmarks/src/expanding_rows/expanding_row_details_caption.ts",
+      "modules/benchmarks/src/expanding_rows/expanding_row_details_content.ts",
+      "modules/benchmarks/src/expanding_rows/expanding_row_summary.ts",
+      "modules/benchmarks/src/tree/ng2/tree.ts",
+      "modules/benchmarks/src/tree/ng2_static/tree.ts",
+      "modules/benchmarks/src/tree/ng2_switch/tree.ts",
+      "modules/playground/src/async/index.ts",
+      "modules/playground/src/model_driven_forms/index.ts",
+      "modules/playground/src/order_management/index.ts",
+      "modules/playground/src/person_management/index.ts",
+      "modules/playground/src/template_driven_forms/index.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/content_projection/nested_template.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/content_projection/ng_content_with_structural_dir.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/content_projection/ng_project_as_attribute.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_compiler_compliance/components_and_directives/lifecycle_hooks/local_reference_and_context_variables.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_directives/matching/ng_container_directive.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/element_attributes/static_attributes_structural.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/nested_nodes/directives.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/nested_nodes/nested_templates.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/nested_nodes/nested_templates_context.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/nested_nodes/self_closing.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_i18n/ng-container_ng-template/nested_ng-container_const.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_listener/shared_snapshot_listeners.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_template/implicit_receiver.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_template/ng_for_parent_context_variables.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_template/template_binding_pipe.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_template/unique_template_function_names.ts",
+      "packages/compiler-cli/test/compliance/test_cases/r3_view_compiler_template/unique_template_function_names_ng_content.ts",
+      "packages/compiler-cli/test/compliance/test_cases/source_mapping/inline_templates/ng_if_simple.ts",
+      "packages/core/test/acceptance/query_spec.ts",
+      "packages/core/test/bundling/todo/index.ts",
+      "packages/core/test/component_fixture_spec.ts",
+      "packages/core/test/debug/debug_node_spec.ts",
+      "packages/core/test/linker/regression_integration_spec.ts",
+      "packages/examples/core/di/ts/contentChild/content_child_example.ts",
+      "packages/examples/core/di/ts/contentChildren/content_children_example.ts",
+      "packages/examples/core/di/ts/viewChild/view_child_example.ts",
+      "packages/examples/core/di/ts/viewChildren/view_children_example.ts",
+      "packages/examples/forms/ts/nestedFormGroup/nested_form_group_example.ts",
+      "packages/examples/forms/ts/ngModelGroup/ng_model_group_example.ts",
+      "packages/examples/forms/ts/simpleFormGroup/simple_form_group_example.ts",
+      "packages/forms/test/reactive_integration_spec.ts",
+      "packages/forms/test/template_integration_spec.ts",
+      "packages/forms/test/value_accessor_integration_spec.ts",
+      "packages/platform-browser/test/dom/dom_renderer_spec.ts",
+      "packages/platform-browser/test/testing_public_spec.ts"
+    ],
+    "outputs_sha256": "d2ebdb88448d1c9a8a27e22496626d7a08b5198a254df1ed88161ef274fe6031"
+  },
+  {
+    "pin": {
+      "framework": "angular",
+      "repo": "ngrx/platform",
+      "tag": "16.3.0",
+      "sha256": "0b5140f6c77fa0d926613b13be3e3389e499ad31b9672e39151f80f45da2855a",
+      "held_out": false
+    },
+    "scanned": 1262,
+    "matched": 30,
+    "changed_files": [
+      "projects/example-app/src/app/auth/components/login-form.component.ts",
+      "projects/example-app/src/app/books/components/book-detail.component.ts",
+      "projects/example-app/src/app/books/components/book-preview.component.ts",
+      "projects/example-app/src/app/books/components/book-search.component.ts",
+      "projects/example-app/src/app/core/components/nav-item.component.ts",
+      "projects/ngrx.io/content/examples/component-store-paginator-service/src/app/paginator.html",
+      "projects/ngrx.io/content/examples/component-store-paginator/src/app/paginator.html",
+      "projects/ngrx.io/src/app/app.component.html",
+      "projects/ngrx.io/src/app/custom-elements/announcement-bar/announcement-bar.component.ts",
+      "projects/ngrx.io/src/app/custom-elements/api/api-list.component.html",
+      "projects/ngrx.io/src/app/custom-elements/code/code-example.component.ts",
+      "projects/ngrx.io/src/app/custom-elements/code/code.component.ts",
+      "projects/ngrx.io/src/app/custom-elements/contributor/contributor-list.component.ts",
+      "projects/ngrx.io/src/app/custom-elements/contributor/contributor.component.ts",
+      "projects/ngrx.io/src/app/custom-elements/live-example/live-example.component.html",
+      "projects/ngrx.io/src/app/custom-elements/resource/resource-list.component.html",
+      "projects/ngrx.io/src/app/custom-elements/toc/toc.component.html",
+      "projects/ngrx.io/src/app/layout/doc-viewer/dt.component.ts",
+      "projects/ngrx.io/src/app/layout/mode-banner/mode-banner.component.ts",
+      "projects/ngrx.io/src/app/layout/nav-item/nav-item.component.html",
+      "projects/ngrx.io/src/app/layout/notification/notification.component.spec.ts",
+      "projects/ngrx.io/src/app/shared/select/select.component.html"
+    ],
+    "outputs_sha256": "e232f020c1578c06259904c99a4f8ae12810ccdcf7e91bb0bb9d7eb7e57c97e8"
+  },
+  {
+    "pin": {
+      "framework": "angular",
+      "repo": "angular/angular-cli",
+      "tag": "16.2.16",
+      "sha256": "07e2cca8739d1f1af8c84daedd8069a50496444279deefc0ed3fce6172be2f11",
+      "held_out": false
+    },
+    "scanned": 1024,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "facebook/react",
+      "tag": "v18.3.1",
+      "sha256": "6f03e6929b400504862652bc1bdfb6d3d638ddb55bacfb942253c5d7d09a644f",
+      "held_out": false
+    },
+    "scanned": 1891,
+    "matched": 67,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "reduxjs/react-redux",
+      "tag": "v8.1.3",
+      "sha256": "3c496c5e9edaffe7c0dceb396ffd5e281ee1eb0c96231ddb3db0a35e20ab670d",
+      "held_out": false
+    },
+    "scanned": 67,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "testing-library/user-event",
+      "tag": "v14.5.2",
+      "sha256": "42ca427df22d9d7c1ed9f588b6fabf783840dfe76dc0159f4fdd327cd09ed513",
+      "held_out": false
+    },
+    "scanned": 182,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "remix-run/react-router",
+      "tag": "react-router@6.22.3",
+      "sha256": "1912536e9bf33563f6f670305ac4517d7eb421130254d96e4661e459a0029afc",
+      "held_out": false
+    },
+    "scanned": 284,
+    "matched": 8,
+    "changed_files": [
+      "packages/react-router-dom-v5-compat/__tests__/compat-router-test.tsx",
+      "packages/react-router-dom-v5-compat/__tests__/link-click-test.tsx",
+      "packages/react-router-dom/__tests__/link-click-test.tsx",
+      "packages/react-router-dom/__tests__/navigate-encode-params-test.tsx",
+      "packages/react-router-dom/__tests__/search-params-test.tsx",
+      "packages/react-router-dom/__tests__/trailing-slashes-test.tsx",
+      "packages/react-router-dom/__tests__/use-blocker-test.tsx",
+      "packages/react-router-dom/__tests__/useLinkClickHandler-test.tsx"
+    ],
+    "outputs_sha256": "fabebe401a4923122e319e28ea386b98767554dc3f0b5a98b6a794b87459dad3"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "TanStack/query",
+      "tag": "v4.36.1",
+      "sha256": "3255e54748d7841bd489318ebbc8f6ffafde2f87b437d89349d2052d9f4d8aff",
+      "held_out": false
+    },
+    "scanned": 416,
+    "matched": 1,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/core",
+      "tag": "v3.5.22",
+      "sha256": "1577991edee694033981a601df5dbf1f53e4dc97d760d4edae91852ece0526dc",
+      "held_out": false
+    },
+    "scanned": 523,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/vue",
+      "tag": "v2.6.14",
+      "sha256": "e2bfe4c1ed8c6a486691f0736e96e1f1cc16dd32f36ea82d2c9767cc05122dc1",
+      "held_out": false
+    },
+    "scanned": 447,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vueuse/vueuse",
+      "tag": "v5.3.0",
+      "sha256": "7da409b7d569e0c3469f6f1ed27e7c791caf6c45292b233af0104fa61869f14d",
+      "held_out": false
+    },
+    "scanned": 264,
+    "matched": 2,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/router",
+      "tag": "v4.3.0",
+      "sha256": "e73a9833932535c69da10f4715f277df978dbab950326b9bd579ea2ea3c03bf5",
+      "held_out": false
+    },
+    "scanned": 133,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "preact",
+      "repo": "preactjs/preact",
+      "tag": "10.26.4",
+      "sha256": "6af65a288c3a44dd7a70df07c751019ca517d7e9093fc0f305e44da8315ec2a4",
+      "held_out": false
+    },
+    "scanned": 244,
+    "matched": 2,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "preact",
+      "repo": "preactjs/signals",
+      "tag": "@preact/signals@1.3.0",
+      "sha256": "9e860b1eaeb69126f41ed650386a13618d3a9b11cb9b2679d997f93c32e690e5",
+      "held_out": false
+    },
+    "scanned": 44,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "preact",
+      "repo": "preactjs/preact-router",
+      "tag": "4.1.2",
+      "sha256": "403fb990dbeeaae93ae6acb182068c9772f0a46d57f6aded4f0bbc326dc432f5",
+      "held_out": false
+    },
+    "scanned": 15,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "mui/material-ui",
+      "tag": "v4.12.4",
+      "sha256": "cf13bf6d82e388b0370a0742915610781c3fd7735dcee24683d77d948ad72dcd",
+      "held_out": false
+    },
+    "scanned": 8655,
+    "matched": 3,
+    "changed_files": [
+      "packages/material-ui/src/withWidth/withWidth.test.js"
+    ],
+    "outputs_sha256": "7391e1bd8d105d99e88a85bc0621671a62128bdc5e96ad5194b8a761b44c01bd"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/pinia",
+      "tag": "v0.5.1",
+      "sha256": "1773aa4f7600886e2328f121c542717c9136a58fbbbb0246b1ce2a17d6346647",
+      "held_out": false
+    },
+    "scanned": 48,
+    "matched": 18,
+    "changed_files": [
+      "test-dts/state.test-d.ts",
+      "test-dts/store.test-d.ts"
+    ],
+    "outputs_sha256": "aaa12b9c383b797a90cfc75c386c792770ca913469154baa3e9ff26509aa4695"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "nuxt-community/composition-api",
+      "tag": "0.12.4",
+      "sha256": "ab008482325d6372713c418fce74bcc9a6715280ad4ab13105ab348bc78036a1",
+      "held_out": false
+    },
+    "scanned": 45,
+    "matched": 11,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "JedWatson/react-select",
+      "tag": "react-select@5.7.3",
+      "sha256": "8d16148c069e43859d713f7505da52c6466a1a59aadef69a9bbb19fb8a2fe8b5",
+      "held_out": false
+    },
+    "scanned": 247,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "react-component/util",
+      "tag": "v5.24.0",
+      "sha256": "ec790d0172d8760b7666d7704fe6504fd8f6b3f7610b04d4ab4af15581eb0a93",
+      "held_out": false
+    },
+    "scanned": 76,
+    "matched": 2,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "reactjs/react-modal",
+      "tag": "v3.16.1",
+      "sha256": "c0634cc53ee62907ee3202af6c37d91ed8af4a5dd0db60969256f5f41598c9ef",
+      "held_out": false
+    },
+    "scanned": 34,
+    "matched": 1,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "preact",
+      "repo": "preactjs/preact-render-to-string",
+      "tag": "3.8.2",
+      "sha256": "9cad6032095de4e9809c60ef4efa507eb7cfb0e9e3e715e02c8d6d11f3936968",
+      "held_out": false
+    },
+    "scanned": 12,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/vue-test-utils",
+      "tag": "v1.3.6",
+      "sha256": "7d260ffa553fe01572481efc822288e7a3bf0c3388a818fb73933df7cfb2fb86",
+      "held_out": false
+    },
+    "scanned": 151,
+    "matched": 2,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/vue-router",
+      "tag": "v3.6.5",
+      "sha256": "e2bafdc6c2ce9924baccfa419c2e54dc1e61fa0bd88fe39ce2b6e6bd463aa3f1",
+      "held_out": false
+    },
+    "scanned": 128,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "vue",
+      "repo": "vuejs/vuex",
+      "tag": "v3.6.2",
+      "sha256": "9db0960aa12a4739eae9cacc6083d24e678f878bbfc3b3c4b013b48b4037023d",
+      "held_out": false
+    },
+    "scanned": 77,
+    "matched": 0,
+    "changed_files": [],
+    "outputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "pin": {
+      "framework": "react",
+      "repo": "mantinedev/mantine",
+      "tag": "5.10.5",
+      "sha256": "55aa30343934725ead43aa46f32d28449a554c3cb46005844c2aa9144edd44db",
+      "held_out": false
+    },
+    "scanned": 2564,
+    "matched": 2,
+    "changed_files": [
+      "src/mantine-hooks/src/use-timeout/use-timeout.test.ts"
+    ],
+    "outputs_sha256": "1705b0bdce055e8c927790cfb6f65c19a0757e60e3476faff955d897fe026385"
+  }
+]

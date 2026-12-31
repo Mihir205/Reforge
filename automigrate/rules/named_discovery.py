@@ -122,6 +122,10 @@ def discover_named(framework, project, *, model=None, candidate=None):
         for n, r in review.items()
         if r in ("unverified named export", "existing destination import")
     ]
+    # Explicit discovery can still evaluate the original default React examples
+    # after the standard planner learns to handle them.
+    if framework == "react":
+        names.extend(n for n, row in base["changes"].items() if row["kind"] == "named")
 
     def batches(paths, symbols):
         for i in range(0, len(paths), 40):
@@ -190,7 +194,7 @@ def discover_named(framework, project, *, model=None, candidate=None):
                 source.splitlines(True), output.splitlines(True), fromfile=name, tofile=name
             )
         )
-        del review[name]
+        review.pop(name, None)
         fingerprints.add(sha256(source.encode()).digest())
     if report["previews"]:
         report["candidate"] = data

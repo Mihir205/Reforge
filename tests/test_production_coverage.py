@@ -19,6 +19,27 @@ def test_checkbox_in_browser():
     assert _render(MAIN, before, after)["browser_states"] == 3
 
 
+def test_development_replay():
+    baseline = json.loads((HERE / "coverage-baseline.json").read_bytes())
+    result = json.loads((HERE / "coverage-replay.json").read_bytes())
+    assert len(baseline) == len(result["projects"]) == 32
+    groups = Counter()
+    previous = 0
+    for old in baseline:
+        assert old["pin"]["held_out"] is False
+        queue = result["projects"][old["pin"]["repo"]]
+        assert not set(queue).intersection(old["changed_files"])
+        assert len(queue) + len(old["changed_files"]) == old["matched"]
+        previous += len(old["changed_files"])
+        groups.update(queue.values())
+    assert groups == result["groups"] and groups.total() == 344
+    totals = result["totals"]
+    assert totals["previous"] == previous == 345
+    assert totals["previews"] == previous + groups["new preview"] >= 350
+    assert totals["remaining"] == groups.total() - groups["new preview"]
+    assert totals["repeat_edits"] == 0 and totals["exact_checks"] >= 47
+
+
 def test_review_accounting():
     old = json.loads((HERE / "review-baseline.json").read_bytes())
     report = json.loads((HERE / "production-coverage.json").read_bytes())

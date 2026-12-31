@@ -53,7 +53,7 @@ def expected(framework, name, source):
     )
 
 
-def scan(pin, cache=None, *, observe=None):
+def scan(pin, cache=None, *, observe=None, on_review=None):
     start = perf_counter()
     framework = pin["framework"]
     angular = framework == "angular"
@@ -74,7 +74,10 @@ def scan(pin, cache=None, *, observe=None):
                 observe(name, original, output)
             if output == original:
                 counts["review"] += 1
-                reasons[row.get("reason") or "no verified edit"] += 1
+                reason = row.get("reason") or "no verified edit"
+                reasons[reason] += 1
+                if on_review:
+                    on_review(name, reason)
             else:
                 edits[name] = output
                 digest.update(json.dumps([name, output]).encode())
