@@ -21,7 +21,8 @@ def _resolve(root, files, configs, changed, compiler):
     data = {"root": str(root), "files": files, "configs": configs, "changed": sorted(changed)}
     result = subprocess.run(
         ["node", str(RESOLVER), str(compiler.root.resolve())],
-        input=json.dumps(data), capture_output=True, encoding="utf-8", timeout=180,
+        input=json.dumps(data), capture_output=True, encoding="utf-8",
+        timeout=180 if len(files) < 50000 else 600,
     )
     if result.returncode:
         raise ValueError("TypeScript resolution failed: " + result.stderr[:500])
@@ -86,7 +87,7 @@ def _template_edges(index):
 def _units(graph):
     condensed = nx.condensation(graph)
     order = nx.lexicographical_topological_sort(
-        condensed.reverse(), key=lambda key: min(condensed.nodes[key]["members"]))
+        condensed.reverse(copy=False), key=lambda key: min(condensed.nodes[key]["members"]))
     return [sorted(condensed.nodes[key]["members"]) for key in order]
 
 

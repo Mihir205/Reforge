@@ -54,13 +54,14 @@ def sample(root):
     return dict(json.loads(out), peak_rss_mib=round(peak / 2**20, 1))
 
 
-def main():
+def main(count=COUNT):
     with TemporaryDirectory() as temp:
         root = Path(temp)
         (root / "package.json").write_text('{"name":"reforge-scale","private":true}')
-        for i in range(COUNT):
+        for i in range(count):
             path = root / f"m{i // 100:03d}" / f"file{i}.ts"
-            path.parent.mkdir(exist_ok=True)
+            if i % 100 == 0:
+                path.parent.mkdir()
             source = (
                 "export const value = 1;\n"
                 if not i % 100
@@ -77,10 +78,13 @@ def main():
             runs[label] = sample(root)
             print(label, runs[label], flush=True)
         if (
-            any(r["files"] != COUNT or r["unresolved"] or not r["edges"] for r in runs.values())
-            or runs["cold"]["digest"] != runs["repeat"]["digest"]
-            or [r["reused"] for r in runs.values()] != [0, COUNT, COUNT - 1]
-            or [r["resolved"] for r in runs.values()] != [COUNT, 0, 100]
+            any(
+                r["files"] != count or r["unresolved"] or r["edges"] != count * 198 // 100
+                for r in runs.values()
+            )
+            or len({r["digest"] for r in runs.values()}) != 1
+            or [r["reused"] for r in runs.values()] != [0, count, count - 1]
+            or [r["resolved"] for r in runs.values()] != [count, 0, 100]
         ):
             raise ValueError("Unexpected graph or cache behaviour")
     report = dict(
@@ -90,13 +94,17 @@ def main():
         sample_interval_ms=50,
         runs=runs,
     )
-    Path(__file__).with_name("scale-check.json").write_text(
+    filename = "scale-check.json" if count == COUNT else f"scale-check-{count}.json"
+    Path(__file__).with_name(filename).write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf8"
     )
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
+    if sys.argv[1:] == ["--large"]:
+        for size in (50_000, 100_000):
+            main(size)
+    elif len(sys.argv) > 1:
         measure(Path(sys.argv[1]))
     else:
         main()

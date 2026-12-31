@@ -1,0 +1,38 @@
+{
+  "platform": "Linux",
+  "python": "3.11.18",
+  "node": "v22.18.0",
+  "sample_interval_ms": 50,
+  "runs": {
+    "cold": {
+      "files": 100000,
+      "reused": 0,
+      "resolved": 100000,
+      "seconds": 28.251,
+      "edges": 198000,
+      "unresolved": 0,
+      "digest": "565a3624d4eeb38dbe538e61a88b61644cbd1ca0879ebca058fb32900c50949a",
+      "peak_rss_mib": 1524.9
+    },
+    "repeat": {
+      "files": 100000,
+      "reused": 100000,
+      "resolved": 0,
+      "seconds": 11.521,
+      "edges": 198000,
+      "unresolved": 0,
+      "digest": "565a3624d4eeb38dbe538e61a88b61644cbd1ca0879ebca058fb32900c50949a",
+      "peak_rss_mib": 932.0
+    },
+    "one_change": {
+      "files": 100000,
+      "reused": 99999,
+      "resolved": 100,
+      "seconds": 17.5,
+      "edges": 198000,
+      "unresolved": 0,
+      "digest": "565a3624d4eeb38dbe538e61a88b61644cbd1ca0879ebca058fb32900c50949a",
+      "peak_rss_mib": 1622.3
+    }
+  }
+}

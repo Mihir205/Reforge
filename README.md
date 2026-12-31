@@ -78,6 +78,28 @@ With a nonempty `api` list, Chrome intercepts same-origin fetch and XMLHttpReque
 
 The [React form report](tests/release/examples/react-api-report.json) covers rendering, form state, a POST request, confirmation and hash navigation. An injected wrong payload blocked React 19 after the build and app tests passed. React 18 stayed active. A clean retry, rollback and replay matched all four browser snapshots. Run `python tests/release/plugin_paths.py --case react-api` with npm, Chrome and the compiler fixture to reproduce. This controlled check uses a simulated API. Independent application tests and live backend behaviour remain unverified.
 
+### Phase 5 isolation, recovery and scale
+
+Build the [upgrade image](docker/upgrade.Dockerfile) from a trusted Reforge checkout with Docker Desktop set to Linux containers. Building needs network access. Rebuild after changing Reforge or its approved dependency list. Run the CLI outside the downloaded project.
+
+```sh
+docker build -f docker/upgrade.Dockerfile -t reforge-upgrade:local .
+automigrate upgrade-isolated ./download --framework preact --target 10
+```
+
+This command rehearses a project-wide upgrade, including baseline and target installs, builds and tests, in one disposable container. Supported targets are React 18 or 19, Vue 3 and Preact 10 using the pinned project-wide paths. It requires a package lock, the [supported Node scripts and file types](#production-phase-5-isolation-and-scale) and a complete offline npm cache. Lifecycle hooks are disabled. The container has no network or host mounts and runs as a non-root user with one CPU, 2 GiB of memory and a ten-minute timeout. Missing dependencies stop the run. The host receives the exit status and the last 8 KiB of logs. The migrated copy is discarded. Treat script output as untrusted and keep secrets out of the input.
+
+Angular CLI migrations, browser plans, model suggestions and arbitrary npm scripts remain outside this isolated path. The ordinary `upgrade` command still requires trusted projects. After an interruption, inspect `progress.json` in the output directory for the last attempted stage. Use `--resume` with the original settings to retry from the last validated checkpoint in a fresh copy. Missing, linked or corrupt history requires investigation or a new output directory.
+
+Run `python -m tests.release.scale_check --large` with development dependencies and the compiler fixture installed. These Linux container measurements used two CPUs, a 5 GiB memory limit and a memory-backed temporary directory. Each generated TypeScript project consists of independent 100-file chains. Times exclude project creation. Peak memory estimates sum worker and child RSS sampled every 50 ms.
+
+| Files | First scan | Unchanged | One value edited |
+| --- | --- | --- | --- |
+| [50,000](tests/release/scale-check-50000.json) | 14.19 s / 926 MiB | 5.61 s / 480 MiB | 8.83 s / 937 MiB |
+| [100,000](tests/release/scale-check-100000.json) | 28.25 s / 1,525 MiB | 11.52 s / 932 MiB | 17.50 s / 1,622 MiB |
+
+Both projects had zero unresolved references and identical graph hashes across the three runs. Editing one value re-resolved only 100 files, although peak memory still exceeded the initial scan. These are analysis measurements. The isolated upgrade input limit remains 25,000 files.
+
 ## Production readiness roadmap
 
 **Estimated effort is 16 weeks (480 hours) for one developer working 30 hours per week.** Major compatibility issues or an expanded framework scope could extend the work to five or six months. The plan prioritises Angular, React, Vue and Preact before adding more frameworks.

@@ -30,6 +30,8 @@ EXTENSIONS = {
 }
 SKIP = {"node_modules", "coverage", "dist", "build", "reports", "out"}
 LIMIT = 128 * 1024 * 1024
+UPGRADE_IMAGE = "reforge-upgrade:local"
+TARGETS = {"react": (18, 19), "vue": (3,), "preact": (10,)}
 COMMAND = re.compile(
     r"node (?:--test )?"
     r"((?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.[cm]?js)"
@@ -92,7 +94,13 @@ def raise_walk_error(error):
     raise error
 
 
-def run(root, checks=("build", "test"), *, timeout=120):
+def run(root, checks=("build", "test"), *, timeout=120, upgrade=None):
+    if upgrade is not None:
+        framework, target = upgrade
+        if target not in TARGETS.get(framework, ()) or checks != ("build", "test"):
+            raise ValueError("Unsupported isolated upgrade")
+        if not (root / "package-lock.json").is_file():
+            raise ValueError("Isolated upgrades require package-lock.json")
     with TemporaryFile() as stream:
         commands, count = prepare(root, stream, checks)
         docker = shutil.which("docker")
@@ -110,6 +118,19 @@ def run(root, checks=("build", "test"), *, timeout=120):
             start = len(args) + 1
             args.extend(command[1:])
             calls.append("node " + " ".join(f'"${{{i}}}"' for i in range(start, len(args) + 1)))
+        image = IMAGE
+        if upgrade is not None:
+            image = UPGRADE_IMAGE
+            script = (
+                "mkdir /work/input && tar --no-same-owner -xf - -C /work/input && "
+                "cp -R /opt/cache /tmp/npm && "
+                "exec env npm_config_ignore_scripts=true npm_config_offline=true "
+                'automigrate upgrade /work/input --framework "$1" --target "$2" '
+                "--project-wide --output /work/stages"
+            )
+            args = [framework, str(target)]
+            calls = []
+            checks = ("upgrade", "build", "test")
         cmd = [
             docker,
             "run",
@@ -124,14 +145,18 @@ def run(root, checks=("build", "test"), *, timeout=120):
             "--cap-drop=ALL",
             "--security-opt=no-new-privileges",
             "--pids-limit=64",
-            "--memory=512m",
+            "--memory=2g" if upgrade else "--memory=512m",
             "--cpus=1",
             "--log-driver=none",
             "--workdir=/work",
-            "--tmpfs=/work:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000",
-            "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777",
+            "--tmpfs=/work:rw,noexec,nosuid,nodev,size="
+            + ("1024m" if upgrade else "256m")
+            + ",uid=1000,gid=1000",
+            "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size="
+            + ("512m" if upgrade else "32m")
+            + ",mode=1777",
             "--entrypoint=/bin/sh",
-            IMAGE,
+            image,
             "-ec",
             script + " && ".join(calls),
             "reforge",
@@ -163,8 +188,26 @@ def run(root, checks=("build", "test"), *, timeout=120):
             exit_code=status,
             checks=list(checks),
             files=count,
-            image=IMAGE,
+            image=image,
             logs=tail.decode("utf8", "replace"),
+        )
+
+
+@click.command("upgrade-isolated")
+@click.argument("project", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--framework", type=click.Choice(sorted(TARGETS)), required=True)
+@click.option("--target", type=click.INT, required=True)
+def upgrade_isolated(project, framework, target):
+    """Rehearse an offline project-wide npm upgrade without exporting files."""
+    try:
+        result = run(project, timeout=600, upgrade=(framework, target))
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(json.dumps(result, indent=2))
+    if not result["passed"]:
+        raise click.ClickException(
+            f"Isolated upgrade failed (exit {result['exit_code']}). "
+            "Check the local upgrade image and offline dependencies."
         )
 
 

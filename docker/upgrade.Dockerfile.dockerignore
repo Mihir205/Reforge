@@ -1,0 +1,12 @@
+**
+!README.md
+!pyproject.toml
+!automigrate/
+!automigrate/**
+!fixtures/
+!fixtures/angular-baseline/
+!fixtures/angular-baseline/package.json
+!fixtures/angular-baseline/package-lock.json
+**/__pycache__/
+**/.env*
+**/node_modules/

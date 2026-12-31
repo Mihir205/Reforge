@@ -54,3 +54,35 @@ def test_non_angular_recovery(tmp_path):
     assert rows[2]["migrations"] == ["example-change"]
     assert (root / "version").read_text() == "1"
     assert run_stages(adapter, root, out, 3, rollback=1) == baseline
+
+
+def test_interrupted_build_resumes_from_last_commit(tmp_path):
+    root, out = tmp_path / "source", tmp_path / "out"
+    root.mkdir()
+    (root / "version").write_text("1")
+    adapter = ExampleUpgrade()
+
+    def interrupt(folder, script, env):
+        if env["version"] == "2" and script == "build":
+            raise KeyboardInterrupt()
+
+    adapter.validate = interrupt
+    with pytest.raises(KeyboardInterrupt):
+        run_stages(adapter, root, out, 2)
+    assert json.loads((out / "progress.json").read_bytes()) == {
+        "framework": "example",
+        "major": 2,
+        "stage": "build",
+    }
+    baseline = json.loads((out / "upgrade.json").read_bytes())
+    assert len(baseline) == 1
+    adapter.validate = lambda *args: None
+    rows = run_stages(adapter, root, out, 2, resume=True)
+    assert rows[:1] == baseline and Path(rows[-1]["path"]) != out / "example-2"
+    assert not (out / "progress.json").exists()
+    (out / "upgrade.json").write_text(json.dumps(rows[::-1]))
+    with pytest.raises(ValueError, match="Invalid upgrade history"):
+        run_stages(adapter, root, out, 2, resume=True)
+    (out / "upgrade.json").write_text("[")
+    with pytest.raises(ValueError, match="corrupt checkpoint"):
+        run_stages(adapter, root, out, 2, resume=True)

@@ -24,6 +24,8 @@ include tests/release/validation-pins.json tests/release/validation.json
 include tests/release/review-baseline.json tests/release/production-coverage.json
 include tests/release/application-builds.json
 include tests/release/scale-check.json
+include tests/release/scale-check-50000.json tests/release/scale-check-100000.json
+include docker/upgrade.Dockerfile docker/upgrade.Dockerfile.dockerignore
 include tests/release/readiness.json tests/release/release-holdout.json
 include tests/release/release-candidates.json
 include tests/release/coverage-baseline.json tests/release/coverage-replay.json

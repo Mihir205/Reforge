@@ -125,16 +125,121 @@ def test_linked_cache(tmp_path):
     assert original.read_text() == "unchanged"
 
 
-def test_scale_evidence():
-    data = json.loads((Path(__file__).parent / "release/scale-check.json").read_bytes())
+@pytest.mark.parametrize("count", [10_000, 50_000, 100_000])
+def test_scale_evidence(count):
+    suffix = "" if count == 10_000 else f"-{count}"
+    data = json.loads((Path(__file__).parent / f"release/scale-check{suffix}.json").read_bytes())
     first, repeat, change = [data["runs"][k] for k in ("cold", "repeat", "one_change")]
-    assert first["files"] == repeat["reused"] == 10000
+    assert first["files"] == repeat["reused"] == count
     assert first["digest"] == repeat["digest"] and repeat["resolved"] == 0
-    assert change["reused"] == 9999 and change["resolved"] == 100
+    assert change["reused"] == count - 1 and change["resolved"] == 100
+    assert change["digest"] == first["digest"]
     assert all(
         r["seconds"] > 0 and r["peak_rss_mib"] > 0 and r["unresolved"] == 0
         for r in data["runs"].values()
     )
+
+
+def test_upgrade_rejects_unapproved_scripts_and_targets(tmp_path, monkeypatch):
+    project(tmp_path, "npm install")
+    monkeypatch.setattr(isolation.shutil, "which", lambda _: pytest.fail("ran docker"))
+    with pytest.raises(ValueError, match="Unsupported isolated"):
+        isolation.run(tmp_path, upgrade=("react", 21))
+    with pytest.raises(ValueError, match="lock"):
+        isolation.run(tmp_path, upgrade=("preact", 10))
+    (tmp_path / "package-lock.json").write_text("{}")
+    with pytest.raises(ValueError, match="Unsupported test"):
+        isolation.run(tmp_path, upgrade=("preact", 10))
+
+
+def lock_sample(tmp_path):
+    import shutil
+    import subprocess
+
+    subprocess.run(
+        [
+            shutil.which("npm"),
+            "install",
+            "--package-lock-only",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+        ],
+        cwd=tmp_path,
+        check=True,
+        timeout=120,
+    )
+
+
+@pytest.mark.skipif(os.getenv("REFORGE_UPGRADE_TESTS") != "1", reason="Local upgrade image")
+@pytest.mark.parametrize("framework,target", [("react", 19), ("vue", 3)])
+def test_isolated_mounts(tmp_path, framework, target):
+    project(tmp_path)
+    package = tmp_path / "package.json"
+    pkg = json.loads(package.read_bytes())
+    src = tmp_path / "src"
+    src.mkdir()
+    if framework == "react":
+        pkg["dependencies"] = {"react": "18.3.1", "react-dom": "18.3.1"}
+        code = "import DOM from 'react-dom'; DOM.render(view, root);"
+        mount = "createRoot"
+    else:
+        pkg["dependencies"] = {"vue": "2.6.14", "@vue/composition-api": "1.7.2"}
+        code = (
+            "import Vue from 'vue'; import App from './App.js'; "
+            "new Vue({render: h => h(App)}).$mount('#app');"
+        )
+        (src / "App.js").write_text(
+            "import {isRef} from '@vue/composition-api'; export default {check:isRef};"
+        )
+        mount = "createApp"
+    (src / "main.js").write_text(code)
+    package.write_text(json.dumps(pkg))
+    (tmp_path / "check.js").write_text(
+        "const fs=require('node:fs'); const assert=require('node:assert/strict');"
+        f"const upgraded=parseInt(require('./package.json').dependencies.{framework})==={target};"
+        f"assert.equal(fs.readFileSync('src/main.js','utf8').includes('{mount}'), upgraded);"
+        "assert.equal(fs.readFileSync('result.txt','utf8'),'ok');"
+    )
+    lock_sample(tmp_path)
+    result = isolation.run(tmp_path, upgrade=(framework, target))
+    assert result["passed"], result["logs"]
+    assert (src / "main.js").read_text() == code
+    assert not (tmp_path / "result.txt").exists()
+
+
+@pytest.mark.skipif(os.getenv("REFORGE_UPGRADE_TESTS") != "1", reason="Local upgrade image")
+def test_isolated_preact_upgrade(tmp_path, monkeypatch):
+    project(tmp_path)
+    package = tmp_path / "package.json"
+    pkg = json.loads(package.read_bytes())
+    pkg["dependencies"] = {"preact": "8.5.3", "preact-compat": "3.19.0"}
+    pkg["scripts"]["pretest"] = "exit 17"
+    package.write_text(json.dumps(pkg))
+    (tmp_path / "api.js").write_text("export {Component} from 'preact-compat';")
+    (tmp_path / "check.js").write_text("""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const pkg = require('./package.json');
+const legacy = pkg.dependencies.preact === '8.5.3';
+assert.equal(fs.readFileSync('result.txt','utf8'),'ok');
+const specifier = ['preact', 'compat'].join(legacy ? '-' : '/');
+assert.equal(fs.readFileSync('api.js','utf8'), "export {Component} from '"+specifier+"';");
+assert.equal(require('preact/package.json').version, pkg.dependencies.preact);
+assert.equal(process.getuid(), 1000);
+assert.deepEqual(Object.keys(require('node:os').networkInterfaces()), ['lo']);
+assert.equal(process.env.REFORGE_PRIVATE, undefined);
+""")
+    lock_sample(tmp_path)
+    original = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    monkeypatch.setenv("REFORGE_PRIVATE", "private")
+    args = ["upgrade-isolated", str(tmp_path), "--framework", "preact", "--target", "10"]
+    result = CliRunner().invoke(main, args)
+    assert result.exit_code == 0, result.output
+    report = json.loads(result.output)
+    assert report["passed"] and report["image"] == isolation.UPGRADE_IMAGE
+    assert [r["major"] for r in json.loads(report["logs"])] == [8, 10]
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == original
 
 
 @pytest.mark.skipif(os.getenv("REFORGE_DOCKER_TESTS") != "1", reason="Requires local Docker image")

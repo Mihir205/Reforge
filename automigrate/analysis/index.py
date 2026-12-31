@@ -203,7 +203,7 @@ def build_index(root: Path, *, persist=False, parser: Parser | None = None) -> P
                     pending_bytes += len(raw)
             except (UnicodeError, OSError) as exc:
                 diagnostics.append(f"{name}: {exc}")
-            if len(pending) >= 512 or pending_bytes >= 4 * 1024 * 1024:
+            if len(pending) >= 4096 or pending_bytes >= 4 * 1024 * 1024:
                 flush()
                 pending_bytes = 0
         if pending:

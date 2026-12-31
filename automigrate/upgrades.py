@@ -54,9 +54,30 @@ def checkpoint(root, output, target, transform, resume, rollback, adapter):
         save(config, settings)
         save(history, [])
         return [], root
-    if json.loads(config.read_bytes()) != settings:
+    if config.is_symlink() or history.is_symlink():
+        raise ValueError("Refusing linked checkpoint metadata")
+    try:
+        saved = json.loads(config.read_bytes())
+        rows = json.loads(history.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ValueError(
+            "Missing or corrupt checkpoint metadata. Use a new output directory."
+        ) from exc
+    if saved != settings:
         raise ValueError("Source or upgrade settings changed. Use a new output directory.")
-    rows = json.loads(history.read_bytes())
+    if not isinstance(rows, list):
+        raise ValueError("Invalid upgrade history")
+    last = 0
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or type(row.get("major")) is not int
+            or not last < row["major"] <= target
+            or not isinstance(row.get("path"), str)
+            or not isinstance(row.get("digest"), str)
+        ):
+            raise ValueError("Invalid upgrade history")
+        last = row["major"]
     if rollback is not None:
         rows = [row for row in rows if row["major"] <= rollback]
         if not rows or rows[-1]["major"] != rollback:
@@ -68,6 +89,7 @@ def checkpoint(root, output, target, transform, resume, rollback, adapter):
             raise ValueError("Changed checkpoint. Roll back to a verified earlier version.")
     if rollback is not None:
         save(history, rows)
+    (output / "progress.json").unlink(missing_ok=True)
     return rows, previous
 
 
@@ -134,27 +156,34 @@ def run_stages(
         if getattr(adapter, "project_wide", False) and major not in adapter.packages:
             continue
         stage = "runtime"
+
+        def record_stage(label):
+            nonlocal stage
+            stage = label
+            save(output / "progress.json", dict(framework=adapter.name, major=major, stage=stage))
+
         try:
+            record_stage("runtime")
             start = time.monotonic()
             env = adapter.environment(major)
             folder = output / f"{adapter.name}-{major}"
-            stage = "copy"
+            record_stage("copy")
             if folder.exists():
                 folder = output / f"{adapter.name}-{major}-{uuid4().hex[:8]}"
             copy_project(previous, folder, adapter.excludes)
-            stage = "install"
+            record_stage("install")
             extra = adapter.install(folder, major, major == current, env)
-            stage = "migrate"
+            record_stage("migrate")
             details = adapter.migrate(
                 previous, folder, major, major == current, env, extra, transform
             )
             for script in ("build", "test"):
-                stage = script
+                record_stage(script)
                 adapter.validate(folder, script, env)
             if getattr(adapter, "browser_plan", None):
                 from automigrate.adapters.behaviour import capture, compare
 
-                stage = "browser"
+                record_stage("browser")
                 details["browser"] = capture(folder, adapter.browser_plan)
                 if report:
                     compare(report[0]["browser"], details["browser"])
@@ -169,6 +198,7 @@ def run_stages(
                 )
             )
             save(output / "upgrade.json", report)
+            (output / "progress.json").unlink(missing_ok=True)
             (output / "failure.json").unlink(missing_ok=True)
             previous = folder
         except Exception as exc:
