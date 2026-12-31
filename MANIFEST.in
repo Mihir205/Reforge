@@ -24,4 +24,5 @@ include tests/release/validation-pins.json tests/release/validation.json
 include tests/release/review-baseline.json tests/release/production-coverage.json
 include tests/release/application-builds.json
 include tests/release/application-behaviour.json
+include tests/release/discovery-pins.json tests/release/named-discovery.json
 recursive-include tests/release/examples *.json

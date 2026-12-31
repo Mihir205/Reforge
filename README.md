@@ -88,6 +88,29 @@ Use 1–25 steps with `click`, `fill`, `hover` or `wait` for a visible element. 
 
 **Limits.** These are controlled production builds at 480 × 800. The runner uses `placeholder_assets` to replace remote images and stylesheets with placeholders. The CLI rejects remote resources by default. Exact screenshots can vary with rendering or timing. Development builds exposed an unknown DOM property warning in the accordion example, which remains unresolved. These checks cover the recorded flows only.
 
+### Production Phase 4 AI-assisted import rules
+
+The `named` pattern looks for value imports that the standard planner sent to review. It uses the [installed version checks](#phase-3-javascript-and-typescript-import-previews) and a small set of documented APIs.
+
+| Framework | Additional preview | Evidence |
+| --- | --- | --- |
+| React | Move `act` from `react-dom/test-utils` while preserving an existing default React import. | [React guidance](https://react.dev/warnings/react-dom-test-utils) and [React Hooks Testing Library](https://github.com/testing-library/react-hooks-testing-library/blob/v8.0.1/src/dom/pure.ts) |
+| Vue | Move `defineComponent` and `nextTick` from `@vue/composition-api` to `vue`. | [Vue API](https://vuejs.org/api/general.html) and [composition API tests](https://github.com/vuejs/composition-api/blob/v1.7.2/test/setup.spec.js) |
+| Preact | Move `cloneElement` from `preact-compat` to `preact/compat`. | [Preact upgrade guide](https://preactjs.com/guide/v10/upgrade-guide/) and [compatibility tests](https://github.com/preactjs/preact-compat/blob/3.19.0/test/index.js) |
+
+```sh
+automigrate rules discover-imports --pattern named --framework vue --project ./app --model qwen2.5-coder:3b --save ./vue-candidate.json
+automigrate rules discover-imports --pattern named --framework vue --project ./another-app --candidate ./vue-candidate.json
+```
+
+Use an installed local Ollama model and save to a new file outside the project. The model sees version information, verified symbol names and bundled guidance with example summaries. It selects symbols or requests review. Reforge supplies the destination and guards, tests aliases and unsafe cases, then verifies that only the module path changes. Unknown exports, binding conflicts, plugin setup and type-only imports stay in review. Replay checks the candidate contents and scope without contacting the model. All candidates remain inactive and require human review.
+
+The evidence score awards one point for verified scope, one for passing isolated checks and one for matching at least two files with different contents. Only previews passing the first two checks receive a score. A score of 3/3 does not establish application correctness.
+
+The [local model report](tests/release/named-discovery.json) separates three development projects from nine additional projects withheld from candidate generation. Of 12 additional source previews, eight were Vue and four were React. Two React previews came from the withheld group. Neither Preact archive had a matching import. Three controlled examples passed offline Chrome checks. The upstream files were inspected against pinned package metadata without building their applications. The 85–90% target remains unverified.
+
+Run `python -m tests.release.named_discovery` with Chrome, the Angular compiler fixture, npm, network access and local Qwen installed. Run `python -m pytest tests/test_named_discovery.py` to check the saved evidence and refusal paths offline. React still defaults to the [declaration workflow](#phase-5-ai-assisted-discovery-for-skipped-imports) when the pattern is omitted. Angular uses its existing template rule generator.
+
 ## Increasing real-world migration coverage
 
 **16 weeks · 480 hours at 30 hours per week.** The [initial source scan](tests/release/upstream-results.json) examined 1,216 files across four projects. Learned rules changed two of the 131 files containing target syntax. Some files contain multiple migration opportunities and some may need no changes. Eligible coverage is still unmeasured.

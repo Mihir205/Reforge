@@ -1,0 +1,86 @@
+[
+  {
+    "framework": "react",
+    "repo": "mui/material-ui",
+    "tag": "v4.12.4",
+    "sha256": "cf13bf6d82e388b0370a0742915610781c3fd7735dcee24683d77d948ad72dcd",
+    "split": "development"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/pinia",
+    "tag": "v0.5.1",
+    "sha256": "1773aa4f7600886e2328f121c542717c9136a58fbbbb0246b1ce2a17d6346647",
+    "split": "development"
+  },
+  {
+    "framework": "vue",
+    "repo": "nuxt-community/composition-api",
+    "tag": "0.12.4",
+    "sha256": "ab008482325d6372713c418fce74bcc9a6715280ad4ab13105ab348bc78036a1",
+    "split": "development"
+  },
+  {
+    "framework": "react",
+    "repo": "JedWatson/react-select",
+    "tag": "react-select@5.7.3",
+    "sha256": "8d16148c069e43859d713f7505da52c6466a1a59aadef69a9bbb19fb8a2fe8b5",
+    "split": "unseen"
+  },
+  {
+    "framework": "react",
+    "repo": "react-component/util",
+    "tag": "v5.24.0",
+    "sha256": "ec790d0172d8760b7666d7704fe6504fd8f6b3f7610b04d4ab4af15581eb0a93",
+    "split": "unseen"
+  },
+  {
+    "framework": "react",
+    "repo": "reactjs/react-modal",
+    "tag": "v3.16.1",
+    "sha256": "c0634cc53ee62907ee3202af6c37d91ed8af4a5dd0db60969256f5f41598c9ef",
+    "split": "unseen"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact-render-to-string",
+    "tag": "3.8.2",
+    "sha256": "9cad6032095de4e9809c60ef4efa507eb7cfb0e9e3e715e02c8d6d11f3936968",
+    "split": "unseen"
+  },
+  {
+    "framework": "preact",
+    "repo": "preactjs/preact-router",
+    "tag": "2.6.1",
+    "sha256": "564b2b620f3962f06fee6f88f53585101cb03645fcf87c86dcd4f63992a830ed",
+    "split": "unseen"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue-test-utils",
+    "tag": "v1.3.6",
+    "sha256": "7d260ffa553fe01572481efc822288e7a3bf0c3388a818fb73933df7cfb2fb86",
+    "split": "unseen"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vue-router",
+    "tag": "v3.6.5",
+    "sha256": "e2bafdc6c2ce9924baccfa419c2e54dc1e61fa0bd88fe39ce2b6e6bd463aa3f1",
+    "split": "unseen"
+  },
+  {
+    "framework": "vue",
+    "repo": "vuejs/vuex",
+    "tag": "v3.6.2",
+    "sha256": "9db0960aa12a4739eae9cacc6083d24e678f878bbfc3b3c4b013b48b4037023d",
+    "split": "unseen"
+  },
+  {
+    "framework": "react",
+    "repo": "mantinedev/mantine",
+    "tag": "5.10.5",
+    "sha256": "55aa30343934725ead43aa46f32d28449a554c3cb46005844c2aa9144edd44db",
+    "split": "unseen"
+  }
+]

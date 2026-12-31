@@ -52,8 +52,11 @@ MOVES = {
 }
 
 
-def inspect_files(framework, files, *, declaration_rule=False):
+def inspect_files(framework, files, *, declaration_rule=False, named_symbols=()):
     profile = dict(MOVES[framework], destination=PROFILES[framework].destination)
+    if named_symbols:
+        profile["namedSymbols"] = sorted(named_symbols)
+        profile["values"] = sorted(set(profile["values"]).union(named_symbols))
     profile["declarationRule"] = declaration_rule and framework == "react"
     result = subprocess.run(
         ["node", Path(__file__).with_suffix(".mjs"), CompilerParser().root.resolve()],

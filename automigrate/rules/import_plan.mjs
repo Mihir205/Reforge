@@ -109,7 +109,21 @@ function scan(name,source) {
         ts.isIdentifier(e.propertyName ?? e.name) && accept((e.propertyName ?? e.name).text));
   }
   let kind;
-  if (declaration) {
+  if (profile.namedSymbols) {
+    const clause=decl.importClause, bindings=clause?.namedBindings;
+    if (!ts.isImportDeclaration(decl) || decl.parent!==ast || !bindings ||
+        !ts.isNamedImports(bindings) || clause.isTypeOnly || clause.name ||
+        !bindings.elements.every(e=>!e.isTypeOnly && ts.isIdentifier(e.propertyName ?? e.name) &&
+          values.includes((e.propertyName ?? e.name).text)) ||
+        !bindings.elements.some(e=>profile.namedSymbols.includes((e.propertyName ?? e.name).text)))
+      return review('outside named value scope');
+    const old=existing[0]?.parent;
+    if (destination==='react') {
+      if (!old || !ts.isImportDeclaration(old) || old.parent!==ast || old.attributes ||
+          !old.importClause?.name || old.importClause.isTypeOnly || old.importClause.namedBindings)
+        return review('expected one default React import');
+    } else if (old) return review('existing destination requires review');
+  } else if (declaration) {
     const clause=decl.importClause, list=clause?.namedBindings;
     if (!ts.isImportDeclaration(decl) || decl.parent!==ast || clause?.name ||
         clause?.isTypeOnly || !list || !ts.isNamedImports(list) || list.elements.length!==1 ||

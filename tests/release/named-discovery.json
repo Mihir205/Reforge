@@ -1,0 +1,358 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "candidates": {
+    "react": {
+      "scope": {
+        "framework": "react",
+        "source": "18.3.1",
+        "target": "19.2.4",
+        "host": "react-dom/test-utils",
+        "destination": "react",
+        "guard": "default_react_present",
+        "evidence": {
+          "symbols": [
+            "act"
+          ],
+          "guide": "https://react.dev/warnings/react-dom-test-utils",
+          "example": "https://github.com/testing-library/react-hooks-testing-library/blob/v8.0.1/src/dom/pure.ts",
+          "guidance": "Move only act to react and preserve the existing default React import.",
+          "observed": "The React Hooks Testing Library DOM entry imports the named act export."
+        },
+        "base_symbols": [
+          "act"
+        ]
+      },
+      "status": "inactive",
+      "rule": {
+        "operation": "move_named_values",
+        "destination": "react",
+        "symbols": [
+          "act"
+        ],
+        "guard": "default_react_present"
+      },
+      "digest": "a0f9a2af0fdd512c83fc3ec382e4bbae2bb338d20be83e7cd462a4fbf3a82e7d"
+    },
+    "vue": {
+      "scope": {
+        "framework": "vue",
+        "source": "2.6.14",
+        "target": "3.5.22",
+        "host": "@vue/composition-api",
+        "destination": "vue",
+        "guard": "named_values_only",
+        "evidence": {
+          "symbols": [
+            "defineComponent",
+            "nextTick"
+          ],
+          "guide": "https://vuejs.org/api/general.html",
+          "example": "https://github.com/vuejs/composition-api/blob/v1.7.2/test/setup.spec.js",
+          "observed": "The setup tests import defineComponent and await nextTick().",
+          "guidance": "Vue 3 exports defineComponent and nextTick directly from vue."
+        },
+        "base_symbols": [
+          "ref",
+          "computed",
+          "isRef",
+          "inject",
+          "provide",
+          "onBeforeUnmount",
+          "onUnmounted",
+          "onServerPrefetch",
+          "watch",
+          "reactive",
+          "getCurrentInstance"
+        ]
+      },
+      "status": "inactive",
+      "rule": {
+        "operation": "move_named_values",
+        "destination": "vue",
+        "symbols": [
+          "defineComponent",
+          "nextTick"
+        ],
+        "guard": "named_values_only"
+      },
+      "digest": "7cee1f1adfc19825165ae365475685fe471909f4a17870861ca366e73e99e0fe"
+    },
+    "preact": {
+      "scope": {
+        "framework": "preact",
+        "source": "8.5.3",
+        "target": "10.26.4",
+        "host": "preact-compat",
+        "destination": "preact/compat",
+        "guard": "named_values_only",
+        "evidence": {
+          "symbols": [
+            "cloneElement"
+          ],
+          "guide": "https://preactjs.com/guide/v10/upgrade-guide/",
+          "example": "https://github.com/preactjs/preact-compat/blob/3.19.0/test/index.js",
+          "guidance": "The compatibility module moved into preact/compat.",
+          "observed": "The compatibility tests call cloneElement(element, { children })."
+        },
+        "base_symbols": [
+          "Component",
+          "createElement",
+          "isValidElement",
+          "unmountComponentAtNode"
+        ]
+      },
+      "status": "inactive",
+      "rule": {
+        "operation": "move_named_values",
+        "destination": "preact/compat",
+        "symbols": [
+          "cloneElement"
+        ],
+        "guard": "named_values_only"
+      },
+      "digest": "3de7b762899218d7bca4378a4657e2bd938ab06301284187461d5eb491b5cb1f"
+    }
+  },
+  "controlled": {
+    "chrome": "159.0.8154.113",
+    "passed": [
+      "react.js",
+      "vue.js",
+      "preact.js"
+    ]
+  },
+  "projects": [
+    {
+      "framework": "react",
+      "repo": "mui/material-ui",
+      "tag": "v4.12.4",
+      "sha256": "cf13bf6d82e388b0370a0742915610781c3fd7735dcee24683d77d948ad72dcd",
+      "split": "development",
+      "scanned": 8655,
+      "matched": 3,
+      "recovered": [
+        "packages/material-ui-styles/src/makeStyles/makeStyles.test.js",
+        "packages/material-ui-styles/src/withStyles/withStyles.test.js"
+      ],
+      "confidence": {
+        "isolated_checks": 7,
+        "matching_files": 2,
+        "score": 3,
+        "maximum": 3,
+        "level": "corroborated",
+        "requires_review": true
+      },
+      "review": {},
+      "unchanged_or_baseline": 1
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/pinia",
+      "tag": "v0.5.1",
+      "sha256": "1773aa4f7600886e2328f121c542717c9136a58fbbbb0246b1ce2a17d6346647",
+      "split": "development",
+      "scanned": 48,
+      "matched": 18,
+      "recovered": [
+        "__tests__/ssr/app/App.ts",
+        "__tests__/state.spec.ts",
+        "__tests__/store.spec.ts",
+        "__tests__/subscriptions.spec.ts",
+        "__tests__/mapHelpers.spec.ts",
+        "__tests__/onAction.spec.ts"
+      ],
+      "confidence": {
+        "isolated_checks": 8,
+        "matching_files": 6,
+        "score": 3,
+        "maximum": 3,
+        "level": "corroborated",
+        "requires_review": true
+      },
+      "review": {
+        "__tests__/setup.ts": "existing destination import",
+        "__tests__/storePlugins.spec.ts": "unverified named export",
+        "src/rootStore.ts": "existing destination import",
+        "src/store.ts": "unverified named export",
+        "src/types.ts": "unverified named export",
+        "__tests__/lifespan.spec.ts": "default export requires API or plugin migration"
+      },
+      "unchanged_or_baseline": 6
+    },
+    {
+      "framework": "vue",
+      "repo": "nuxt-community/composition-api",
+      "tag": "0.12.4",
+      "sha256": "ab008482325d6372713c418fce74bcc9a6715280ad4ab13105ab348bc78036a1",
+      "split": "development",
+      "scanned": 45,
+      "matched": 11,
+      "recovered": [
+        "src/component.ts",
+        "test/tsd/component.test-d.ts"
+      ],
+      "confidence": {
+        "isolated_checks": 8,
+        "matching_files": 2,
+        "score": 3,
+        "maximum": 3,
+        "level": "corroborated",
+        "requires_review": true
+      },
+      "review": {
+        "src/async.ts": "duplicate source or existing destination",
+        "src/context.ts": "duplicate source or existing destination",
+        "src/entrypoint.ts": "duplicate source or existing destination",
+        "src/fetch.ts": "Vue default API requires review",
+        "src/hooks.ts": "unverified named export",
+        "src/meta.ts": "Vue default API requires review",
+        "src/ssr-ref.ts": "duplicate source or existing destination",
+        "src/static.ts": "duplicate source or existing destination",
+        "test/unit/setup/index.js": "existing destination import"
+      },
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "react",
+      "repo": "JedWatson/react-select",
+      "tag": "react-select@5.7.3",
+      "sha256": "8d16148c069e43859d713f7505da52c6466a1a59aadef69a9bbb19fb8a2fe8b5",
+      "split": "unseen",
+      "scanned": 247,
+      "matched": 0,
+      "recovered": [],
+      "confidence": null,
+      "review": {},
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "react",
+      "repo": "react-component/util",
+      "tag": "v5.24.0",
+      "sha256": "ec790d0172d8760b7666d7704fe6504fd8f6b3f7610b04d4ab4af15581eb0a93",
+      "split": "unseen",
+      "scanned": 76,
+      "matched": 2,
+      "recovered": [
+        "tests/react.test.tsx"
+      ],
+      "confidence": {
+        "isolated_checks": 7,
+        "matching_files": 1,
+        "score": 2,
+        "maximum": 3,
+        "level": "single example",
+        "requires_review": true
+      },
+      "review": {
+        "tests/Portal.test.tsx": "existing destination import"
+      },
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "react",
+      "repo": "reactjs/react-modal",
+      "tag": "v3.16.1",
+      "sha256": "c0634cc53ee62907ee3202af6c37d91ed8af4a5dd0db60969256f5f41598c9ef",
+      "split": "unseen",
+      "scanned": 34,
+      "matched": 1,
+      "recovered": [],
+      "confidence": null,
+      "review": {
+        "specs/helper.js": "existing destination import"
+      },
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/preact-render-to-string",
+      "tag": "3.8.2",
+      "sha256": "9cad6032095de4e9809c60ef4efa507eb7cfb0e9e3e715e02c8d6d11f3936968",
+      "split": "unseen",
+      "scanned": 12,
+      "matched": 0,
+      "recovered": [],
+      "confidence": null,
+      "review": {},
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "preact",
+      "repo": "preactjs/preact-router",
+      "tag": "2.6.1",
+      "sha256": "564b2b620f3962f06fee6f88f53585101cb03645fcf87c86dcd4f63992a830ed",
+      "split": "unseen",
+      "scanned": 14,
+      "matched": 0,
+      "recovered": [],
+      "confidence": null,
+      "review": {},
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vue-test-utils",
+      "tag": "v1.3.6",
+      "sha256": "7d260ffa553fe01572481efc822288e7a3bf0c3388a818fb73933df7cfb2fb86",
+      "split": "unseen",
+      "scanned": 151,
+      "matched": 2,
+      "recovered": [],
+      "confidence": null,
+      "review": {
+        "test/specs/mount.spec.js": "existing destination import",
+        "test/specs/mounting-options/provide.spec.js": "default export requires API or plugin migration"
+      },
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vue-router",
+      "tag": "v3.6.5",
+      "sha256": "e2bafdc6c2ce9924baccfa419c2e54dc1e61fa0bd88fe39ce2b6e6bd463aa3f1",
+      "split": "unseen",
+      "scanned": 126,
+      "matched": 0,
+      "recovered": [],
+      "confidence": null,
+      "review": {},
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "vue",
+      "repo": "vuejs/vuex",
+      "tag": "v3.6.2",
+      "sha256": "9db0960aa12a4739eae9cacc6083d24e678f878bbfc3b3c4b013b48b4037023d",
+      "split": "unseen",
+      "scanned": 74,
+      "matched": 0,
+      "recovered": [],
+      "confidence": null,
+      "review": {},
+      "unchanged_or_baseline": 0
+    },
+    {
+      "framework": "react",
+      "repo": "mantinedev/mantine",
+      "tag": "5.10.5",
+      "sha256": "55aa30343934725ead43aa46f32d28449a554c3cb46005844c2aa9144edd44db",
+      "split": "unseen",
+      "scanned": 2564,
+      "matched": 2,
+      "recovered": [
+        "src/mantine-core/src/NumberInput/NumberInput.test.tsx"
+      ],
+      "confidence": {
+        "isolated_checks": 7,
+        "matching_files": 1,
+        "score": 2,
+        "maximum": 3,
+        "level": "single example",
+        "requires_review": true
+      },
+      "review": {},
+      "unchanged_or_baseline": 1
+    }
+  ]
+}
