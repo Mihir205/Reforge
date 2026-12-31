@@ -1,4 +1,12 @@
-# Unreleased — Real-world validation
+# Unreleased — Production readiness
+
+**v1.0 remains blocked.** The [production scan](tests/release/readiness.json) covers 32 repositories and 29,032 files. All 42 exact-output checks passed and 345 previews were stable on replay. Another 344 files need review. Angular, React, Vue and Preact each need fresh independent application evidence. See the [release decision](README.md#production-phase-6-release-decision).
+
+On Windows, 268 tests passed with browser and Docker checks enabled. Both Angular 16–20 examples, React 18–19, the multi-file React upgrade and Vue 2–3 passed their browser checks. Angular Forms resumed from 16 after an injected failure, rolled back to 19 and reproduced the browser result at 20. Preact still lacks an equivalent end-to-end sample.
+
+The 0.4.0 wheel installed in a clean virtual environment and passed dependency, framework listing and Angular inspection checks. The release workflow can stage a draft after the readiness checks pass. No v1.0 package has been published.
+
+## Historical real-world validation
 
 The [Phase 6 benchmark](README.md#phase-6-real-world-release-validation) covers 16,995 files in 21 repositories. It previews Angular templates in batches and checks source imports for React, Vue and Preact. All 327 changed files stayed stable on replay and 30 matched independent expected text. Another 323 matching files require review.
 

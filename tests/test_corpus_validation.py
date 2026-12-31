@@ -6,6 +6,38 @@ from tests.release import validation as v
 from tests.release.upstream_coverage import sources
 
 
+def test_production_readiness():
+    report = json.loads((v.HERE / "readiness.json").read_bytes())
+    rows = report["projects"]
+    assert len(rows) >= 30
+    assert report == v.production_report(rows)
+    assert all(r["matched"] == r["changed"] + r["review"] for r in rows)
+    assert not any(r["failures"] or r["repeat_edits"] for r in rows)
+    assert all(not r["held_out"] for r in rows[:32])
+    assert "Fewer than 30 projects" in v.production_report(rows[:29])["blockers"]
+    altered = [dict(rows[0], sha256="stale"), *rows[1:]]
+    assert "Incomplete or mismatched production corpus" in v.production_report(altered)["blockers"]
+    repeated = [dict(rows[0], repeat_edits=1), *rows[1:]]
+    assert "Failed output or repeat checks" in v.production_report(repeated)["blockers"]
+
+
+def test_release_command_blocks_without_independent_projects(monkeypatch, tmp_path):
+    import sys
+
+    rows = json.loads((v.HERE / "readiness.json").read_bytes())["projects"][:32]
+    for name in ("rule-coverage.json", "project-wide.json"):
+        (tmp_path / name).write_bytes((v.HERE / name).read_bytes())
+    monkeypatch.setattr(v, "HERE", tmp_path)
+    monkeypatch.setattr(v, "production_pins", lambda: rows)
+    monkeypatch.setattr(v, "scan", lambda pin, cache: pin)
+    monkeypatch.setattr(sys, "argv", ["validation", "--require-release"])
+    with pytest.raises(SystemExit, match="1"):
+        v.main()
+    report = json.loads((tmp_path / "readiness.json").read_bytes())
+    assert report["status"] == "blocked"
+    assert "react: no independent release projects" in report["blockers"]
+
+
 def test_saved_validation():
     report = json.loads((v.HERE / "validation.json").read_bytes())
     pins = json.loads((v.HERE / "validation-pins.json").read_bytes())
@@ -63,7 +95,9 @@ def test_stale_evidence(tmp_path, monkeypatch):
 
 
 def test_strict_exit(tmp_path, monkeypatch):
-    rows = json.loads((v.HERE / "validation.json").read_bytes())["projects"]
+    rows = json.loads((v.HERE / "readiness.json").read_bytes())["projects"]
+    for name in ("discovery-pins.json", "release-holdout.json"):
+        (tmp_path / name).write_bytes((v.HERE / name).read_bytes())
     pins = (v.HERE / "validation-pins.json").read_bytes()
     (tmp_path / "validation-pins.json").write_bytes(pins)
     (tmp_path / "rule-coverage.json").write_bytes((v.HERE / "rule-coverage.json").read_bytes())
@@ -76,7 +110,7 @@ def test_strict_exit(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as caught:
         v.main()
     assert caught.value.code == 1
-    assert json.loads((tmp_path / "validation.json").read_bytes())["blockers"]
+    assert json.loads((tmp_path / "readiness.json").read_bytes())["blockers"]
 
 
 def test_batch():

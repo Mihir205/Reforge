@@ -23,7 +23,7 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 Define eligible migration cases and reserve unseen projects before extending the rules. Calculate coverage as verified migrations divided by all eligible cases, including unsupported cases as misses. Report unresolved cases separately. Keep source previews, successful builds, behaviour checks and rollback results separate so a file edit alone never counts as a verified application migration.
 
-Use trusted applications or isolated environments for early build and browser tests. Before release, run `python -m tests.release.validation --require-release` and review the [validation report](tests/release/validation.json) alongside the application, security and performance results.
+Use trusted applications or isolated environments for early build and browser tests. Before release, run `python -m tests.release.validation --require-release` and review the [production readiness report](tests/release/readiness.json) alongside the application, security and performance results.
 
 ### Production Phase 1 progress
 
@@ -134,6 +134,30 @@ The [Windows benchmark](tests/release/scale-check.json) used a generated TypeScr
 | One value edited | 10.31 s | 326.1 MiB | 9,999 | 100 |
 
 Run `python -m tests.release.scale_check` with the development dependencies and Angular compiler fixture installed to regenerate the report. Memory is the sum of worker and child process RSS sampled every 50 ms. It can count shared pages twice or miss short peaks. The one-file edit used slightly more peak memory than the first scan.
+
+### Production Phase 6 release decision
+
+**v1.0 remains blocked.** The [production scan](tests/release/readiness.json) checked 29,032 source files across 32 distinct repositories. Of 689 matching files, 345 produced previews and 344 need review. All 42 independently specified output checks passed. A second pass produced zero additional edits. These counts measure source previews. The ten React browser examples come from one collection and do not establish application coverage across frameworks.
+
+The historical 21 repositories and 11 additional discovery repositories have informed development. Reserve fresh projects for Angular, React, Vue and Preact in [release-holdout.json](tests/release/release-holdout.json) using the [pin format](tests/release/validation-pins.json) with `held_out` set to true. Each framework needs an independent change with [application evidence](#phase-6-real-world-release-validation). Review eligible-case coverage and critical regressions before approving any release.
+
+From a fresh checkout with Python 3.11 and Node 22.18.0, run the following commands in a virtual environment.
+
+```sh
+python -m pip install ".[dev]"
+npm ci --prefix fixtures/angular-baseline --ignore-scripts
+automigrate --version
+automigrate list-frameworks
+python -m pytest -q
+python -m build
+python -m tests.release.validation --require-release
+```
+
+For a wheel installed outside the checkout, set `REFORGE_ANGULAR_ROOT` to the absolute path of the installed `fixtures/angular-baseline` directory. The final command downloads checksum-pinned source archives, writes the report and exits with an error while blockers remain. Use `--production` alone to refresh the report without requiring release approval.
+
+The Upgrade validation workflow builds the source archive and wheel and tests installation outside the checkout. Manual runs require regression, browser, isolation and package checks before the production scan. The workflow retains the readiness report even when the scan reports blockers. Test distributions are for evaluation only.
+
+The optional `stage_release` input only runs for an existing `v1.0.0` tag after all checks pass. It attaches matching 1.0.0 packages and the report to a GitHub draft for maintainer review. Public release remains manual.
 
 ## Increasing real-world migration coverage
 

@@ -65,6 +65,19 @@ def test_source_archive(tmp_path):
         isolation.prepare(tmp_path, io.BytesIO(), ("test",))
 
 
+def test_docker_error_includes_image_command(tmp_path, monkeypatch):
+    monkeypatch.setattr(isolation, "run", lambda *args: dict(passed=False, exit_code=125))
+    result = CliRunner().invoke(main, ["verify-isolated", str(tmp_path)])
+    assert result.exit_code == 1 and f"docker pull {isolation.IMAGE}" in result.output
+
+
+def test_explicit_node_directory_never_falls_back_to_path(tmp_path):
+    from automigrate.adapters.angular.runner import environment
+
+    with pytest.raises(ValueError, match="--node18"):
+        environment(16, tmp_path)
+
+
 def test_missing_runtime(tmp_path, monkeypatch):
     project(tmp_path)
     monkeypatch.setattr(isolation.shutil, "which", lambda _: None)

@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      stage_release:
+        description: "Stage a private draft for an existing v1.0.0 tag after all checks pass"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +19,89 @@ env:
   REFORGE_ANGULAR_ROOT: ${{ github.workspace }}/fixtures/angular-baseline
 
 jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - run: python -m pip install build
+      - run: python -m build
+      - run: npm ci --prefix fixtures/angular-baseline --ignore-scripts
+      - name: Test installed wheel outside checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/check"
+          source "$RUNNER_TEMP/check/bin/activate"
+          python -m pip install dist/*.whl
+          python -m pip check
+          cd "$RUNNER_TEMP"
+          automigrate --version
+          automigrate list-frameworks
+          automigrate inspect "$REFORGE_ANGULAR_ROOT" -j
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-distributions
+          path: dist/*
+          if-no-files-found: error
+
+  readiness:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [package, regression, isolation, browser]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - run: python -m pip install .
+      - run: npm ci --prefix fixtures/angular-baseline --ignore-scripts
+      - name: Require fresh release evidence
+        run: |
+          Remove-Item -LiteralPath tests/release/readiness.json -ErrorAction SilentlyContinue
+          python -m tests.release.validation --require-release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readiness
+          path: tests/release/readiness.json
+          if-no-files-found: error
+
+  draft:
+    if: inputs.stage_release && github.ref == 'refs/tags/v1.0.0'
+    needs: readiness
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-distributions
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: readiness
+          path: evidence
+      - name: Stage verified packages for maintainer review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Reforge v1.0.0" --generate-notes \
+            dist/automigrate-1.0.0-py3-none-any.whl dist/automigrate-1.0.0.tar.gz evidence/readiness.json
+
   isolation:
     runs-on: ubuntu-latest
     timeout-minutes: 10

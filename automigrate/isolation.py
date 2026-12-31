@@ -97,7 +97,10 @@ def run(root, checks=("build", "test"), *, timeout=120):
         commands, count = prepare(root, stream, checks)
         docker = shutil.which("docker")
         if not docker:
-            raise ValueError("Docker is required for isolated verification")
+            raise ValueError(
+                "Docker is required for isolated verification. Install Docker "
+                "with Linux containers and start the engine."
+            )
         name = "reforge-" + uuid4().hex
         # Only fixed shell syntax. Project arguments are passed as positional parameters.
         script = "tar --no-same-owner -xf - && "
@@ -175,5 +178,9 @@ def verify_isolated(project, test_only):
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(json.dumps(result, indent=2))
+    if result["exit_code"] == 125:
+        raise click.ClickException(
+            f"Docker returned 125. Check the engine and image with docker pull {IMAGE}"
+        )
     if not result["passed"]:
-        raise click.ClickException("Isolated verification failed")
+        raise click.ClickException(f"Isolated verification failed (exit {result['exit_code']})")

@@ -205,18 +205,67 @@ def summarize(rows):
     )
 
 
+def production_pins():
+    # Phase 1 used the historical holdout for development. Preserve the original
+    # split in validation.json only. Fresh release pins must be independent.
+    pins = json.loads((HERE / "validation-pins.json").read_bytes())
+    for pin in pins:
+        pin["held_out"] = False
+    seen = {p["repo"].lower() for p in pins}
+    for p in json.loads((HERE / "discovery-pins.json").read_bytes()):
+        if p["repo"].lower() not in seen:
+            pins.append(
+                dict(
+                    repo=p["repo"],
+                    framework=p["framework"],
+                    tag=p["tag"],
+                    sha256=p["sha256"],
+                    held_out=False,
+                )
+            )
+            seen.add(p["repo"].lower())
+    return pins + json.loads((HERE / "release-holdout.json").read_bytes())
+
+
+def production_report(rows):
+    result = summarize(rows)
+    pins = production_pins()
+    if len(rows) != len(pins) or any(
+        not pin.items() <= row.items() for pin, row in zip(pins, rows)
+    ):
+        result["blockers"].append("Incomplete or mismatched production corpus")
+    if len(rows) < 30:
+        result["blockers"].append("Fewer than 30 projects")
+    for key, framework in result["frameworks"].items():
+        if not framework["held_out"]["projects"]:
+            result["blockers"].remove(f"{key}: no held-out changes")
+            result["blockers"].append(f"{key}: no independent release projects")
+    if any(r["exact_checks"] != r["exact_passed"] or r["repeat_edits"] for r in rows):
+        result["blockers"].append("Failed output or repeat checks")
+    result["status"] = "blocked" if result["blockers"] else "passed"
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--require-release", action="store_true")
+    parser.add_argument("--production", action="store_true", help="Include discovery repositories")
     args = parser.parse_args()
+    args.production = args.production or args.require_release
     rows = []
-    for pin in json.loads((HERE / "validation-pins.json").read_bytes()):
+    pins = (
+        production_pins()
+        if args.production
+        else json.loads((HERE / "validation-pins.json").read_bytes())
+    )
+    for pin in pins:
         row = scan(pin, args.cache)
         rows.append(row)
         print(row["repo"], row["scanned"], row["matched"], row["changed"], flush=True)
-    result = summarize(rows)
-    (HERE / "validation.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
+    result = production_report(rows) if args.production else summarize(rows)
+    filename = "readiness.json" if args.production else "validation.json"
+    (HERE / filename).write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     print(result["totals"], result["blockers"])
     if (args.require_release and result["blockers"]) or any(r["failures"] for r in rows):
         raise SystemExit(1)

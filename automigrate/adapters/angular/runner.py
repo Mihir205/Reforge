@@ -42,8 +42,16 @@ def environment(major, node18):
         npm_config_strict_peer_deps="true",
     )
     if major <= 17 and node18:
-        env["PATH"] = str(node18.resolve()) + os.pathsep + env["PATH"]
-    node = shutil.which("node", path=env["PATH"])
+        directory = node18.resolve()
+        node = shutil.which(str(directory / ("node.exe" if os.name == "nt" else "node")))
+        if not node:
+            raise ValueError(
+                f"No Node executable in {directory}. Set --node18 to the directory "
+                "containing node or node.exe (often bin)."
+            )
+        env["PATH"] = str(directory) + os.pathsep + env["PATH"]
+    else:
+        node = shutil.which("node", path=env["PATH"])
     if not node:
         raise ValueError("Node.js executable missing")
     version = subprocess.check_output([node, "--version"], text=True).strip().lstrip("v")

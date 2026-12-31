@@ -270,13 +270,15 @@ def _print_summary(final_state: dict) -> None:
 # ---------------------------------------------------------------------------
 
 @click.group()
-@click.version_option(version="0.4.0")
+@click.version_option(package_name="automigrate")
 def main():
     """Reforge — Universal Agentic Framework Migration System.
 
     Automatically detects your framework and applies AI-powered migrations.
     """
-    pass
+    # Windows pipes can default to cp1252 even with a Unicode-capable terminal.
+    if sys.platform == "win32" and sys.stdout is sys.__stdout__:
+        sys.stdout.reconfigure(encoding="utf-8")
 
 
 main.add_command(docs)
@@ -429,7 +431,7 @@ def list_frameworks():
                 migration.id,
                 migration.display_name,
                 migration.description,
-                "✓" if migration.default else "",
+                "Yes" if migration.default else "",
             )
 
     console.print(table)
