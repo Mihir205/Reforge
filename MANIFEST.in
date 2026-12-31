@@ -26,6 +26,8 @@ include tests/release/application-builds.json
 include tests/release/scale-check.json
 include tests/release/scale-check-50000.json tests/release/scale-check-100000.json
 include docker/upgrade.Dockerfile docker/upgrade.Dockerfile.dockerignore
+include docker/angular.Dockerfile docker/angular.Dockerfile.dockerignore
+include docker/angular_cache.py docker/angular_run.py
 include tests/release/readiness.json tests/release/release-holdout.json
 include tests/release/release-candidates.json
 include tests/release/candidate-audit.json

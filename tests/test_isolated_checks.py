@@ -150,6 +150,83 @@ def test_upgrade_rejects_unapproved_scripts_and_targets(tmp_path, monkeypatch):
     (tmp_path / "package-lock.json").write_text("{}")
     with pytest.raises(ValueError, match="Unsupported test"):
         isolation.run(tmp_path, upgrade=("preact", 10))
+    with pytest.raises(ValueError, match="angular.json"):
+        isolation.run(tmp_path, upgrade=("angular", 20))
+    with pytest.raises(ValueError, match="retry-once"):
+        isolation.run(tmp_path, upgrade=("vue", 3), retry_once=True)
+    (tmp_path / "angular.json").write_text("{}")
+    with pytest.raises(ValueError, match="Unsupported test"):
+        isolation.run(tmp_path, upgrade=("angular", 20))
+
+
+@pytest.mark.skipif(os.getenv("REFORGE_ANGULAR_DOCKER_TESTS") != "1", reason="Angular image")
+def test_angular_recovery(tmp_path, monkeypatch):
+    import subprocess
+
+    for name in ("package.json", "package-lock.json"):
+        data = subprocess.check_output([
+            "docker", "run", "--rm", "--network=none", "--pull=never",
+            isolation.ANGULAR_IMAGE, "cat", f"/opt/angular/16/{name}",
+        ], timeout=60)
+        (tmp_path / name).write_bytes(data)
+    (tmp_path / "angular.json").write_text(json.dumps({
+        "version": 1, "projects": {"app": {
+            "root": "", "sourceRoot": "src", "projectType": "application",
+            "architect": {"build": {
+                "builder": "@angular-devkit/build-angular:browser",
+                "options": {"main": "src/main.ts", "tsConfig": "tsconfig.json"},
+            }},
+        }},
+    }))
+    (tmp_path / "tsconfig.json").write_text(json.dumps({
+        "compilerOptions": {
+            "target": "ES2022", "moduleResolution": "node", "skipLibCheck": True,
+            "experimentalDecorators": True, "outDir": "dist",
+        }, "files": ["src/main.ts"],
+    }))
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/main.ts").write_text("""
+import {Component} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+@Component({selector:'app-root', standalone:true, template:'<p>Reforge</p>'})
+class App {}
+bootstrapApplication(App);
+""")
+    (tmp_path / "build.cjs").write_text("""
+const base = './node_modules/@angular/compiler-cli/';
+const ngc = require(base + 'package.json').bin.ngc;
+require('node:child_process').execFileSync(process.execPath,
+    [base + ngc, '-p', 'tsconfig.json'], {stdio:'inherit'});
+""")
+    (tmp_path / "test.cjs").write_text("""
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const major = parseInt(require('./node_modules/@angular/core/package.json').version);
+assert.equal(process.versions.node, major <= 17 ? '18.20.8' : '22.18.0');
+assert.equal(process.getuid(), 1000);
+assert.deepEqual(Object.keys(require('node:os').networkInterfaces()), ['lo']);
+assert.equal(process.env.REFORGE_PRIVATE, undefined);
+assert.match(fs.readFileSync('dist/main.js','utf8'), /Reforge/);
+if (major === 17 && !fs.existsSync('/tmp/once')) {
+    fs.writeFileSync('/tmp/once','failed');
+    process.exit(3);
+}
+""")
+    monkeypatch.setenv("REFORGE_PRIVATE", "host only")
+
+    def snapshot():
+        return {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+
+    original = snapshot()
+    result = isolation.run(tmp_path, timeout=600, upgrade=("angular", 20), retry_once=True)
+    assert snapshot() == original
+    assert result["passed"], result["logs"]
+    report = json.loads(result["logs"])
+    assert [s["major"] for s in report["stages"]] == [16, 17, 18, 19, 20]
+    assert all(s["migrations"] for s in report["stages"][1:])
+    assert report["recovery"] == {
+        "resumed_from": 16, "failed": {"framework": "angular", "major": 17, "stage": "test"}
+    }
 
 
 def lock_sample(tmp_path):
@@ -172,7 +249,7 @@ def lock_sample(tmp_path):
 
 
 @pytest.mark.skipif(os.getenv("REFORGE_UPGRADE_TESTS") != "1", reason="Local upgrade image")
-@pytest.mark.parametrize("framework,target", [("react", 19), ("vue", 3)])
+@pytest.mark.parametrize("framework,target", [("react", 18), ("react", 19), ("vue", 3)])
 def test_isolated_mounts(tmp_path, framework, target):
     project(tmp_path)
     package = tmp_path / "package.json"
@@ -180,7 +257,8 @@ def test_isolated_mounts(tmp_path, framework, target):
     src = tmp_path / "src"
     src.mkdir()
     if framework == "react":
-        pkg["dependencies"] = {"react": "18.3.1", "react-dom": "18.3.1"}
+        version = "16.14.0" if target == 18 else "18.3.1"
+        pkg["dependencies"] = {"react": version, "react-dom": version}
         code = "import DOM from 'react-dom'; DOM.render(view, root);"
         mount = "createRoot"
     else:

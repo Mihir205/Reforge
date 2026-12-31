@@ -6,7 +6,7 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 
 ## Release completion roadmap
 
-**v1.0 remains blocked.** Four tasks remain before release. Validate 40 independent applications, isolate Angular upgrades in Docker, resolve compatibility issues found during testing and demonstrate at least 90% verified migration coverage. Keep the scope to Angular, React, Vue and Preact.
+**v1.0 remains blocked.** Validate 40 independent applications, verify Docker isolation on the selected workflows, resolve compatibility issues found during testing and demonstrate at least 90% verified migration coverage. Keep the scope to Angular, React, Vue and Preact.
 
 **Estimated effort is 10 weeks (300 hours)** for one developer working 30 hours per week. Allow another 4–6 weeks if independent testing reveals major compatibility issues. Week 10 is the release decision point.
 
@@ -26,7 +26,7 @@ Reforge is a Python CLI for [Angular dependency upgrades](#automatic-angular-upg
 | Independent applications validated | 0 | 40, ten per framework |
 | Distinct repositories in the release check | 32 development repositories | At least 72, including the 40 independent repositories |
 | Verified migration coverage | Unknown | At least 90% overall |
-| Frameworks with isolated upgrade tests | 3, with limited offline support | 4 within documented workflows |
+| Frameworks with isolated upgrade tests | 4, with controlled offline examples | 4 within documented workflows |
 | Frameworks with controlled end-to-end tests | 4 | 4, with independent application evidence |
 | Known critical regressions | Independent review pending | 0 |
 | Package version | 0.4.0 | 1.0.0 after approval |
@@ -135,7 +135,20 @@ automigrate upgrade-isolated ./download --framework preact --target 10
 
 This command rehearses a project-wide upgrade, including baseline and target installs, builds and tests, in one disposable container. Supported targets are React 18 or 19, Vue 3 and Preact 10 using the pinned project-wide paths. It requires a package lock, the [supported Node scripts and file types](#production-phase-5-isolation-and-scale) and a complete offline npm cache. Lifecycle hooks are disabled. The container has no network or host mounts and runs as a non-root user with one CPU, 2 GiB of memory and a ten-minute timeout. Missing dependencies stop the run. The host receives the exit status and the last 8 KiB of logs. The migrated copy is discarded. Treat script output as untrusted and keep secrets out of the input.
 
-Angular CLI migrations, browser plans, model suggestions and arbitrary npm scripts remain outside this isolated path. The ordinary `upgrade` command still requires trusted projects. After an interruption, inspect `progress.json` in the output directory for the last attempted stage. Use `--resume` with the original settings to retry from the last validated checkpoint in a fresh copy. Missing, linked or corrupt history requires investigation or a new output directory.
+### Release completion Phase 2 Angular isolation
+
+Build the base image above first, then build the [Angular image](docker/angular.Dockerfile) from the same checkout.
+
+```sh
+docker build -f docker/angular.Dockerfile -t reforge-angular:local .
+automigrate upgrade-isolated ./download --framework angular --target 20 --retry-once
+```
+
+The [Docker test](tests/test_isolated_checks.py) upgraded a small standalone application from Angular 16 through 20. It compiled with ngc and ran tests at each stage using Node 18.20.8 through Angular 17 and Node 22.18.0 thereafter. An injected test failure at 17 resumed from 16 in a fresh copy. Host files were unchanged. React 16→18 and 18→19, Vue 2→3 and Preact 8→10 also passed locally.
+
+Use a single Angular CLI application with `angular.json`, `package-lock.json` and the same restricted Node scripts described above. Choose a target from 17 through 20. Angular gets 5 GiB and ten minutes for the entire run. The optional retry applies once to a failed build or test after a validated stage, within the same container. Closing the container discards all checkpoints. Only the [seeded npm packages](docker/angular_cache.py) are available offline. Additional libraries and typical `ng build` or `ng test` scripts require separate support.
+
+Browser plans, model suggestions and arbitrary npm scripts remain outside this isolated path. The ordinary `upgrade` command still requires trusted projects. After an interruption, inspect `progress.json` in the output directory for the last attempted stage. Use `--resume` with the original settings to retry from the last validated checkpoint in a fresh copy. Missing, linked or corrupt history requires investigation or a new output directory.
 
 Run `python -m tests.release.scale_check --large` with development dependencies and the compiler fixture installed. These Linux container measurements used two CPUs, a 5 GiB memory limit and a memory-backed temporary directory. Each generated TypeScript project consists of independent 100-file chains. Times exclude project creation. Peak memory estimates sum worker and child RSS sampled every 50 ms.
 
@@ -154,7 +167,7 @@ The [candidate audit](tests/release/candidate-audit.json) verified all 40 archiv
 | --- | --- | --- |
 | 72 distinct release repositories | 32 development repositories and zero approved independent projects | Approve ten independent projects per framework and reproduce their baseline builds. |
 | At least 90% verified migration coverage | Unknown | Freeze eligible cases, then verify upgrades, browser behaviour and rollback. Include missed cases. |
-| Isolated upgrades | Limited offline React, Vue and Preact checks | Complete Angular isolation and verify all supported workflows before release. |
+| Isolated upgrades | Controlled offline checks for all four frameworks | Verify the selected applications fit the offline cache and script restrictions. |
 | No critical regressions | Controlled samples only | Review failures and require zero critical regressions for every independent application. |
 
 Run `python -m tests.release.candidate_audit` to refresh the screening results. Before scoring, commit a JSON object mapping stable case IDs to source paths in `tests/release/eligibility/<archive-sha256>.json` for each approved archive. Record expected outcomes during review. Add the SHA-256 of that file as `eligibility_sha256` and the list of passing IDs as `verified_cases` to the [application evidence](#phase-6-real-world-release-validation). Missing evidence, changed plans, duplicate IDs and claims for unchanged files prevent a verified score.

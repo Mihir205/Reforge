@@ -96,6 +96,14 @@ def test_single_holdout_cannot_satisfy_framework_quota():
     assert "angular: only 1/10 independent projects" in v.production_report(rows)["blockers"]
 
 
+def test_missing_isolated_target_blocks_release(monkeypatch):
+    from automigrate.isolation import TARGETS
+
+    monkeypatch.setitem(TARGETS, "angular", (17, 18, 20))
+    rows = json.loads((v.HERE / "readiness.json").read_bytes())["projects"]
+    assert "angular: isolated upgrades unavailable" in v.production_report(rows)["blockers"]
+
+
 def test_production_readiness():
     report = json.loads((v.HERE / "readiness.json").read_bytes())
     rows = report["projects"]

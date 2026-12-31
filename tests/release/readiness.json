@@ -3,7 +3,6 @@
   "blockers": [
     "Fewer than 72 release projects",
     "Independent case coverage unverified",
-    "angular: isolated upgrades unavailable",
     "angular: no independent release projects",
     "vue: no independent release projects",
     "react: no independent release projects",

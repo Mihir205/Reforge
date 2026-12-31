@@ -318,8 +318,11 @@ def production_report(rows):
         result["blockers"].append("Independent case coverage unverified")
     elif 10 * coverage["verified"] < 9 * coverage["eligible"]:
         result["blockers"].append("Independent case coverage below 90%")
-    for name in sorted(set(FRAMEWORKS) - set(TARGETS)):
-        result["blockers"].append(f"{name}: isolated upgrades unavailable")
+    # CI separately requires the live Docker job before scoring a release.
+    required = {"angular": (17, 18, 19, 20), "react": (18, 19), "vue": (3,), "preact": (10,)}
+    for name in sorted(FRAMEWORKS):
+        if not required.get(name) or not set(required[name]).issubset(TARGETS.get(name, ())):
+            result["blockers"].append(f"{name}: isolated upgrades unavailable")
     for key, framework in result["frameworks"].items():
         if not framework["controlled_rollback"]["attempts"]:
             result["blockers"].append(f"{key}: missing controlled rollback evidence")

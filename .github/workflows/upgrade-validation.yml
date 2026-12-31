@@ -121,10 +121,18 @@ jobs:
       - run: python -m pip install ".[dev]"
       - run: docker pull node@sha256:752ea8a2f758c34002a0461bd9f1cee4f9a3c36d48494586f60ffce1fc708e0e
       - run: docker build -f docker/upgrade.Dockerfile -t reforge-upgrade:local .
-      - run: python -m pytest tests/test_isolated_checks.py -q
+      - run: docker build -f docker/angular.Dockerfile -t reforge-angular:local .
+      - run: python -m pytest tests/test_isolated_checks.py -q --junitxml=isolation.xml
         env:
           REFORGE_DOCKER_TESTS: "1"
           REFORGE_UPGRADE_TESTS: "1"
+          REFORGE_ANGULAR_DOCKER_TESTS: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-upgrades
+          path: isolation.xml
+          if-no-files-found: error
 
   regression:
     runs-on: windows-latest
